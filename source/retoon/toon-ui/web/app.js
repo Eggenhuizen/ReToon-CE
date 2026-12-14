@@ -13,8 +13,13 @@ const BASE = location.origin + location.pathname.replace(/[^/]*$/, '');
 const API = BASE + 'cgi-bin/api';
 const SUPPORTED = ['tile', 'heading', 'thermostat', 'entities', 'markdown', 'custom:toon-clock',
   'grid', 'vertical-stack', 'horizontal-stack', 'conditional', 'custom:retoon-app', 'history-graph',
+  'custom:stack-in-card', 'custom:vertical-stack-in-card',
   'statistics-graph', 'energy-usage-graph', 'energy-solar-graph', 'energy-gas-graph', 'energy-distribution', 'gauge',
   'alarm-panel'];
+/* the cards that only hold others (custom:stack-in-card and
+   custom:vertical-stack-in-card are drawn as Home Assistant's stacks) */
+const STACKS = ['grid', 'vertical-stack', 'horizontal-stack', 'conditional', 'custom:stack-in-card',
+  'custom:vertical-stack-in-card'];
 const TYPES = { tile: 'Tile', heading: 'Heading', thermostat: 'Thermostat', gauge: 'Gauge', entities: 'List of entities',
   markdown: 'Text', 'custom:toon-clock': 'Clock', 'custom:retoon-app': 'App', 'history-graph': 'Graph' };
 const ENERGY = { 'energy-usage-graph': 'Energy usage', 'energy-solar-graph': 'Solar production', 'energy-gas-graph': 'Gas usage',
@@ -488,7 +493,7 @@ function sizeRules(c) {
     auto = Math.max(1, Math.round((38 + 24 * Math.max(1, (c.content || '').split('\n').length)) / 73));
   } else if (t === 'custom:toon-clock') {
     min = [2, 2];
-  } else if (c.entity && !['grid', 'vertical-stack', 'horizontal-stack', 'conditional'].includes(t)) {
+  } else if (c.entity && !STACKS.includes(t)) {
     auto = 1;	/* a card the Toon shows as a tile (a camera, the weather...) */
   }
   return { auto, min, max, fixed };
@@ -703,8 +708,10 @@ function optionPicker(c, feat) {
 function tapEditor(c) {
   const ta = c.tap_action || {};
   const kind = ta.action === 'none' ? 'none' : ta.action === 'navigate' ? 'navigate' :
+    ta.action === 'more-info' ? 'more-info' :
     ta.action === 'perform-action' || ta.action === 'call-service' ? 'action' : '';
-  const sel = el('select', {}, [['', 'Its usual thing (switch, press...)'], ['none', 'Nothing'], ['navigate', 'Open a page'], ['action', 'Perform an action']]
+  const sel = el('select', {}, [['', 'Its usual thing (switch, press...)'], ['none', 'Nothing'], ['navigate', 'Open a page'], ['action', 'Perform an action'],
+    ['more-info', "Show a group's members"]]
     .map(([k, v]) => el('option', { value: k, textContent: v, selected: kind === k })));
   const out = [el('label', { textContent: 'When tapped' }, sel)];
   const act = el('div', { hidden: kind !== 'action' });
@@ -720,6 +727,7 @@ function tapEditor(c) {
   sel.onchange = () => {
     if (!sel.value) delete c.tap_action;
     else if (sel.value === 'none') c.tap_action = { action: 'none' };
+    else if (sel.value === 'more-info') c.tap_action = { action: 'more-info' };
     else if (sel.value === 'navigate') page.onchange();
     else c.tap_action = { action: 'perform-action', perform_action: '', target: { entity_id: c.entity || '' } };
     act.hidden = sel.value !== 'action';
@@ -1071,7 +1079,7 @@ function countCards(o, acc = { shown: 0, simple: {}, missing: {} }) {
   if (Array.isArray(o)) o.forEach(x => countCards(x, acc));
   else if (o && typeof o === 'object') {
     if (typeof o.type === 'string' && !('views' in o) && !('sections' in o && 'title' in o && !('cards' in o))) {
-      const container = ['grid', 'vertical-stack', 'horizontal-stack', 'conditional', 'sections'].includes(o.type);
+      const container = [...STACKS, 'sections'].includes(o.type);
       if (!container && ('entity' in o || 'entities' in o || 'heading' in o || 'content' in o || o.type.includes('-') || o.type.includes(':'))) {
         if (SUPPORTED.includes(o.type)) acc.shown++;
         else if (shown(o)) acc.simple[o.type] = (acc.simple[o.type] || 0) + 1;

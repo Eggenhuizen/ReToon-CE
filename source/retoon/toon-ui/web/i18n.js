@@ -142,7 +142,7 @@ const NL = {
   'Preset buttons': 'Knoppen voor voorkeuzes', 'Fan speed buttons': 'Knoppen voor ventilatorstand', 'Swing buttons': 'Knoppen voor zwenken', 'Fan preset buttons': 'Knoppen voor ventilatorstanden', 'Fan speed slider': 'Schuif voor ventilatorsnelheid', 'Alarm buttons (arm / disarm)': 'Knoppen voor het alarm (in- / uitschakelen)', 'Buttons (none ticked = all, at most 5)': 'Knoppen (niets aangevinkt = allemaal, hooguit 5)',
   'Buttons (as the entity calls them, separated by commas; empty = all)': 'Knoppen (zoals de entiteit ze noemt, met komma\'s ertussen; leeg = allemaal)',
   'At most {0} buttons fit.': 'Er passen hooguit {0} knoppen.', 'At most {0} pages fit on the Toon.': 'Er passen hooguit {0} pagina\'s op de Toon.', 'When tapped': 'Bij aantikken',
-  'Its usual thing (switch, press...)': 'Het gewone (schakelen, indrukken...)', 'Nothing': 'Niets', 'Perform an action': 'Een actie uitvoeren',
+  'Its usual thing (switch, press...)': 'Het gewone (schakelen, indrukken...)', 'Nothing': 'Niets', 'Perform an action': 'Een actie uitvoeren', "Show a group's members": 'De leden van een groep tonen',
   'Open a page': 'Een pagina openen', 'Page': 'Pagina', 'Choose the page to open.': 'Kies de pagina die moet openen.', 'from a card': 'via een kaart',
   'Not in the navigation bar, only opened from a card': 'Niet in de navigatiebalk, alleen te openen via een kaart',
   'Without the navigation bar (the whole screen)': 'Zonder navigatiebalk (het hele scherm)',
