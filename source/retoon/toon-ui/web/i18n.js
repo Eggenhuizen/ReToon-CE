@@ -89,7 +89,10 @@ const NL = {
   'this page': 'deze pagina', 'Move group back': 'Groep naar voren', 'Move group on': 'Groep naar achteren', 'Remove this group': 'Deze groep verwijderen',
   'Remove this group and its cards?': 'Deze groep en de kaarten erin verwijderen?', 'Remove': 'Verwijderen', '+ Card': '+ Kaart',
   'Not saved yet': 'Nog niet opgeslagen', 'Saved': 'Opgeslagen', 'Home Assistant error': 'Fout van Home Assistant',
-  'App · not installed': 'App · niet geïnstalleerd', 'not shown on the ReToon': 'niet te tonen op de ReToon',
+  'App · not installed': 'App · niet geïnstalleerd', 'hidden on the ReToon': 'verborgen op de ReToon', '{0} · drawn as {1}': '{0} · getekend als {1}',
+  'Not shown on the ReToon ("retoon_card": false); Home Assistant still shows it.': 'Niet op de ReToon ("retoon_card": false); Home Assistant toont hem wel.',
+  'The ReToon draws the card in "retoon_card" instead of this one.': 'De ReToon tekent de kaart in "retoon_card" in plaats van deze.',
+  'not shown on the ReToon': 'niet te tonen op de ReToon',
   'Energy usage': 'Energieverbruik', 'Solar production': 'Zonne-opbrengst', 'Gas usage': 'Gasverbruik',
   'Energy distribution': 'Energieverdeling',
   'Shows how the energy of today flows between the grid, solar panels, battery and the house, with the gas and water used.':

@@ -933,6 +933,24 @@ static void on_slider(lv_event_t *ev)
 	}
 }
 
+/*
+ * A card's own config for the Toon: "retoon_card": { ... } on a card is
+ * drawn instead of the card (a custom card, or a card ReToon cannot draw,
+ * can say what the Toon shows), and "retoon_card": false leaves the card
+ * off the Toon. Home Assistant ignores the key.
+ */
+static cJSON *toon_cfg(cJSON *cfg)
+{
+	cJSON *o = cJSON_GetObjectItemCaseSensitive(cfg, "retoon_card");
+
+	return cJSON_IsObject(o) ? o : cfg;
+}
+
+static bool toon_hidden(cJSON *cfg)
+{
+	return cJSON_IsFalse(cJSON_GetObjectItemCaseSensitive(cfg, "retoon_card"));
+}
+
 /* ---- alarm panels ------------------------------------------------------ */
 
 static lv_obj_t *small_button(lv_obj_t *parent, const char *label, const lv_font_t *font);
@@ -2953,10 +2971,15 @@ static void gauge_update(struct card *c, struct entity *e)
 
 static lv_obj_t *make_card(lv_obj_t *parent, cJSON *cfg, int w)
 {
-	const char *type = jstr(cfg, "type"), *ent = jstr(cfg, "entity");
+	const char *type, *ent;
 	lv_obj_t *o;
 	cJSON *n;
 
+	if (!cfg || toon_hidden(cfg))
+		return NULL;
+	cfg = toon_cfg(cfg);
+	type = jstr(cfg, "type");
+	ent = jstr(cfg, "entity");
 	if (!type)
 		type = "";
 	if ((o = energy_card(parent, cfg, type, w)))
@@ -3036,16 +3059,20 @@ static bool recording;
 
 static void record(lv_obj_t *o, cJSON *cfg)
 {
-	if (recording && o && nrecs < MAX_RECS)
+	/* a card hidden by "retoon_card": false is kept too, under the rest */
+	if (recording && (o || (cfg && toon_hidden(cfg))) && nrecs < MAX_RECS)
 		recs[nrecs++] = (struct rec){ o, cfg };
 }
 
+/* its size from the card itself, else from its retoon_card */
 static cJSON *grid_value(cJSON *cfg, const char *key, const char *old)
 {
 	cJSON *v = cJSON_GetObjectItemCaseSensitive(cJSON_GetObjectItemCaseSensitive(cfg, "grid_options"), key);
 
 	if (!v)
 		v = cJSON_GetObjectItemCaseSensitive(cJSON_GetObjectItemCaseSensitive(cfg, "layout_options"), old);
+	if (!v && toon_cfg(cfg) != cfg)
+		v = grid_value(toon_cfg(cfg), key, old);
 	return v;
 }
 
@@ -3053,7 +3080,7 @@ static cJSON *grid_value(cJSON *cfg, const char *key, const char *old)
 static int card_columns(cJSON *cfg)
 {
 	cJSON *c = grid_value(cfg, "columns", "grid_columns");
-	const char *type = jstr(cfg, "type");
+	const char *type = jstr(toon_cfg(cfg), "type");
 
 	if (cJSON_IsNumber(c))
 		return LV_CLAMP(1, c->valueint, 12);
@@ -3076,13 +3103,14 @@ static int card_rows(cJSON *cfg)
 
 static bool is_type(cJSON *cfg, const char *t)
 {
-	const char *type = jstr(cfg, "type");
+	const char *type = jstr(toon_cfg(cfg), "type");
 
 	return type && !strcmp(type, t);
 }
 
 static bool is_graph(cJSON *cfg)
 {
+	cfg = toon_cfg(cfg);
 	return is_type(cfg, "history-graph") || is_type(cfg, "statistics-graph") ||
 	       energy_is_graph(jstr(cfg, "type")) ||
 	       (is_type(cfg, "sensor") && jstr(cfg, "graph") && !strcmp(jstr(cfg, "graph"), "line"));
@@ -3091,12 +3119,14 @@ static bool is_graph(cJSON *cfg)
 /* the big thermostat, which can be made last to end level with its neighbours */
 static bool is_dial(cJSON *cfg)
 {
+	cfg = toon_cfg(cfg);
 	return is_type(cfg, "thermostat") && (!jstr(cfg, "style") || !strcmp(jstr(cfg, "style"), "dial"));
 }
 
 /* the cards that grow to the rows they are given (fit_h) */
 static bool fills_rows(cJSON *cfg)
 {
+	cfg = toon_cfg(cfg);
 	return is_dial(cfg) || is_type(cfg, "custom:toon-clock") || is_type(cfg, "gauge") ||
 	       (is_type(cfg, "thermostat") && jstr(cfg, "style") &&
 		(!strcmp(jstr(cfg, "style"), "compact") || !strcmp(jstr(cfg, "style"), "classic")));
@@ -3170,8 +3200,11 @@ static void section_add(lv_obj_t *sec, lv_obj_t *o, cJSON *cfg)
 	struct gsec *g = lv_obj_get_user_data(sec);
 	struct gitem *it;
 
-	if (!o || g->n >= MAX_ITEMS)
+	if (!o || g->n >= MAX_ITEMS) {
+		if (!o)
+			record(NULL, cfg);
 		return;
+	}
 	record(o, cfg);
 	it = &g->it[g->n++];
 	it->o = o;
@@ -3475,6 +3508,8 @@ static void convert_view(cJSON *view, lv_obj_t *page)
 		int x, y, w, h;
 		uint16_t mask;
 
+		if (!r->o)
+			continue;
 		lv_obj_get_coords(r->o, &a);
 		x = LV_CLAMP(0, ((a.x1 - pa.x1) * GRID_COLS + pw / 2) / pw, GRID_COLS - 1);
 		w = LV_CLAMP(1, ((lv_area_get_width(&a) + GAP) * GRID_COLS + pw / 2) / pw, GRID_COLS - x);
@@ -3509,6 +3544,27 @@ static void convert_view(cJSON *view, lv_obj_t *page)
 		cJSON_AddNumberToObject(pos, "y", y);
 		cJSON_AddNumberToObject(pos, "w", w);
 		cJSON_AddNumberToObject(pos, "h", h);
+		cJSON_AddItemToArray(list, c);
+	}
+	/* the hidden cards: one row each below the others, for the editor */
+	int bottom = MAX_ROWS;
+
+	while (bottom > 0 && !used[bottom - 1])
+		bottom--;
+	for (int i = 0; i < nrecs; i++) {
+		cJSON *c, *pos;
+
+		if (recs[i].o)
+			continue;
+		c = cJSON_Duplicate(recs[i].cfg, true);
+		cJSON_DeleteItemFromObjectCaseSensitive(c, "grid_options");
+		cJSON_DeleteItemFromObjectCaseSensitive(c, "layout_options");
+		cJSON_DeleteItemFromObjectCaseSensitive(c, "position");
+		pos = cJSON_AddObjectToObject(c, "position");
+		cJSON_AddNumberToObject(pos, "x", 0);
+		cJSON_AddNumberToObject(pos, "y", LV_MIN(bottom++, MAX_ROWS - 1));
+		cJSON_AddNumberToObject(pos, "w", GRID_COLS / 2);
+		cJSON_AddNumberToObject(pos, "h", 1);
 		cJSON_AddItemToArray(list, c);
 	}
 	nrecs = 0;
