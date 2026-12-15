@@ -209,6 +209,33 @@ shown. The file is watched: saving it rebuilds the screen.
 | `custom:toon-clock` | time and date; `"style": "analog"` for a clock with hands: on black (`"background": "card"` for the card colour), colours `dial_color` (the edge, and what the others follow), `hands_color`, `marks_color` (hours) and `minute_marks_color` (a colour name or `#rrggbb`), `"seconds": true` for a seconds hand. `"background": "black"` makes the digital clock black too |
 | anything else | shown as a tile (if it has `entity`) or a list (if it has `entities`), otherwise a note that it is not shown |
 
+### One dashboard for Home Assistant and the Toon: `retoon_card`
+
+A card can say what the Toon shows in its place. Home Assistant ignores the
+key, so the same dashboard keeps working in the browser.
+
+- `"retoon_card": { ... }`: the Toon draws this card instead, for example a
+  tile for a custom card, or for one of Home Assistant's cards that the Toon
+  cannot draw. The card's own size (`grid_options`) still applies; without
+  one, the size in `retoon_card` does.
+- `"retoon_card": false`: the card is not shown on the Toon and takes no
+  room there.
+
+This works for every card, also inside a stack. In YAML:
+
+```yaml
+type: custom:mushroom-light-card
+entity: light.kitchen
+retoon_card:
+  type: tile
+  entity: light.kitchen
+  features:
+    - type: light-brightness
+```
+
+The web interface shows such a card with the card the Toon draws, and opens
+it as JSON.
+
 ### Example: an EV charger
 
 Any charger with a Home Assistant integration that has a select entity for
