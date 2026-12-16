@@ -317,7 +317,9 @@ const NL = {
   'Name of this ReToon': 'Naam van deze ReToon', 'Name on the network': 'Naam in het netwerk', 'About the name': 'Over de naam',
   'Small letters, digits and "-". The ReToon is then found at https://<name>.local/ and makes a new certificate, so the browser warns once more. Your router shows the new name after the next restart. Empty puts the standard name back.':
     'Kleine letters, cijfers en "-". De ReToon is dan te vinden op https://<naam>.local/ en maakt een nieuw certificaat, dus de browser waarschuwt nog één keer. Je router toont de nieuwe naam na de volgende herstart. Leeg zet de standaardnaam terug.',
-  'Sound': 'Geluid', 'Volume (%)': 'Volume (%)', 'Play test sound': 'Testgeluid afspelen', 'Sounds from the command line': 'Geluiden vanaf de opdrachtregel', 'and': 'en',
+  'Sound': 'Geluid', 'Volume (%)': 'Volume (%)', 'Sound when tapping': 'Geluid bij aantikken', 'Click': 'Klik', 'Beep': 'Piep',
+  'Your own sound when tapping: a WAV file in this folder, then it can be chosen above (its first half second):': 'Een eigen geluid bij aantikken: een WAV-bestand in deze map, dan is het hierboven te kiezen (de eerste halve seconde):',
+  'Play test sound': 'Testgeluid afspelen', 'Sounds from the command line': 'Geluiden vanaf de opdrachtregel', 'and': 'en',
   'play sounds at this volume. The Toon 1 has a small speaker; the Toon 2 plays through its buzzer, which sounds thinner and is loudest for high tones.':
     'spelen geluid af op dit volume. De Toon 1 heeft een kleine luidspreker; de Toon 2 speelt via zijn zoemer, die dunner klinkt en het hardst is bij hoge tonen.',
   'Help': 'Help', 'How to use ReToon (in English)': 'Hoe ReToon werkt (in het Engels)',

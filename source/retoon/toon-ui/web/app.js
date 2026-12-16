@@ -1240,6 +1240,11 @@ async function loadSettings() {
   const sd = $('#f-sound');
   sd.hidden = s.sound_available !== '1';
   sd.volume.value = s.sound_volume || '70';
+  const own = (s.sound_files || '').split(',').filter(Boolean), tap = s.sound_tap || 'off';
+  sd.tap.replaceChildren(...[['off', 'Off'], ['click', 'Click'], ['beep', 'Beep']].map(([v, t]) =>
+    el('option', { value: v, textContent: t, selected: v === tap })),
+    ...[...new Set([...own, ...(['off', 'click', 'beep'].includes(tap) ? [] : [tap])])].map(f =>
+      el('option', { value: f, textContent: f, selected: f === tap, translate: false })));
   $('#sound-state').replaceChildren(el('b', { textContent: s.sound_ready === '1' ? T`Volume ${sd.volume.value} %` :
     'Not ready: the sound driver is not running' }));
   sd.volume.oninput = () => { $('#sound-state').firstChild.textContent = T`Volume ${sd.volume.value} %`; };
@@ -1416,7 +1421,7 @@ $('#f-zwave').onsubmit = async ev => {
 $('#f-sound').onsubmit = async ev => {
   ev.preventDefault();
   try {
-    await api('settings/sound', lines({ volume: ev.target.volume.value }));
+    await api('settings/sound', lines({ volume: ev.target.volume.value, tap: ev.target.tap.value }));
     say('Saved', 'ok');
   } catch (e) { fail(e); }
 };

@@ -781,10 +781,12 @@ int main(int argc, char **argv)
 	   when that has more pages than fit, and the page did not open */
 	lv_indev_set_scroll_limit(indev, S(24));
 	calibrate = touchcal_init(indev, touch);
+	tapsound_init(indev);
 	indev = lv_indev_create();
 	lv_indev_set_type(indev, LV_INDEV_TYPE_POINTER);
 	lv_indev_set_read_cb(indev, inject_read);
 	lv_indev_set_scroll_limit(indev, S(24));	/* as the touch screen */
+	tapsound_init(indev);	/* the test taps (retoon/ui/set) too */
 
 	f_small = font("Inter-Regular.ttf", S(16), 256);
 	f_body = font("Inter-Regular.ttf", S(19), 256);

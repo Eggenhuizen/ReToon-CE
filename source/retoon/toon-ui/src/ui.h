@@ -221,6 +221,7 @@ typedef void (*notify_cb)(void *user, const char *event, const char *button);
 bool notify_show(const char *json, notify_cb cb, void *user);
 void notify_command(const char *line);
 void notify_sound(const char *name, int volume);	/* volume -1: the setting */
+void tapsound_init(lv_indev_t *indev);	/* a sound for a tap that does something */
 void notify_poll(void);
 
 /* info screen (main.c) */
