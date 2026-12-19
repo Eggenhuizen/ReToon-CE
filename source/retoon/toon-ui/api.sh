@@ -284,6 +284,11 @@ case "$REQUEST_METHOD $PATH_INFO" in
 "theme_night_bar":"$(esc "$(val $DIR/ui.conf theme_night_bar)")",
 "home_auto":"$(esc "$(val $DIR/ui.conf home_auto)")","home_after":"$(esc "$(val $DIR/ui.conf home_after)")",
 "nav_icons_only":"$(esc "$(val $DIR/ui.conf nav_icons_only)")",
+"nav_status":"$(esc "$(val $DIR/ui.conf nav_status)")",
+"nav_mqtt":"$(esc "$(val $DIR/ui.conf nav_mqtt)")",
+"nav_ha":"$(esc "$(val $DIR/ui.conf nav_ha)")",
+"nav_clock":"$(esc "$(val $DIR/ui.conf nav_clock)")",
+"nav_info":"$(esc "$(val $DIR/ui.conf nav_info)")",
 "page_anim":"$(esc "$(v=$(val $DIR/ui.conf page_anim); [ -n "$v" ] || { grep -q 'Toon 1' /proc/device-tree/model 2>/dev/null && v=0 || v=1; }; echo $v)")",
 "thermostat_buttons":"$(esc "$(val $DIR/ui.conf thermostat_buttons)")",
 "sleep_off":"$(esc "$(val $DIR/ui.conf sleep_off)")","off_from":"$(esc "$(val $DIR/ui.conf off_from)")",
@@ -293,7 +298,7 @@ JSON
 	rm -f $T
 	;;
 "POST /settings/ui")
-	save_conf $DIR/ui.conf brightness dim_after dim_level dim_grey home_auto home_after page_anim nav_icons_only thermostat_buttons \
+	save_conf $DIR/ui.conf brightness dim_after dim_level dim_grey home_auto home_after page_anim nav_icons_only nav_status nav_mqtt nav_ha nav_clock nav_info thermostat_buttons \
 		theme_mode theme_day_from theme_night_from theme_day_bg theme_day_card theme_day_text theme_day_accent theme_night_bg theme_night_card theme_night_text theme_night_accent theme_day_bar theme_night_bar \
 		sleep_off off_from off_to
 	ok
@@ -716,19 +721,34 @@ JSON
 	/usr/bin/toon-ha ws "$cmd" > /tmp/toon-ha.$$
 	ha_reply '{'
 	;;
-"GET /thermostat")
-	reply "200 OK" "application/json"
-	if [ -s $DIR/thermostat.json ]; then cat $DIR/thermostat.json; else echo '{}'; fi
-	;;
-"POST /thermostat")
-	# sensors, presets, week program, smart options: read by toon-boilerd
-	# (and by toon-ui for the sensors) when the file changes
-	tmp=/tmp/toon-th.$$
-	body > $tmp
-	head -c 1 $tmp | grep -q '{' && grep -q '"presets"' $tmp || { rm -f $tmp; fail "Not thermostat settings"; }
+"GET /thermostat"|"POST /thermostat")
+	# The screen can change the file between the browser's read and write.
+	# Snapshot GET so its strong ETag always describes the exact response.
+	tmp=$(mktemp /tmp/toon-th.XXXXXX) || fail "Cannot read the settings" "500 Internal Server Error"
+	trap 'rm -f "$tmp" "$BUS"' EXIT
+	file=$DIR/thermostat.json
+	snapshot() { if [ -s "$file" ]; then cat "$file"; else echo '{}'; fi; }
+	if [ "$REQUEST_METHOD" = GET ]; then
+		snapshot > "$tmp" || fail "Cannot read the settings" "500 Internal Server Error"
+		hash=$(sha256sum "$tmp") || fail "Cannot read the settings" "500 Internal Server Error"
+		printf 'ETag: "%s"\r\n' "${hash%% *}"
+		reply "200 OK" "application/json"
+		cat "$tmp"
+		exit 0
+	fi
+	body > "$tmp" || fail "Cannot read the settings" "500 Internal Server Error"
+	head -c 1 "$tmp" | grep -q '{' && grep -q '"presets"' "$tmp" || fail "Not thermostat settings"
+	# Share the screen editor's lock. Older clients without If-Match still work.
+	exec 9>>/run/toon/thermostat-write.lock
+	flock -n 9 || fail "The thermostat settings just changed. Try saving again." "409 Conflict"
+	if [ -n "$HTTP_IF_MATCH" ]; then
+		hash=$(snapshot | sha256sum) || fail "Cannot read the settings" "500 Internal Server Error"
+		[ "$HTTP_IF_MATCH" = "\"${hash%% *}\"" ] || fail "The thermostat settings just changed. Try saving again." "412 Precondition Failed"
+	fi
 	rw || fail "Cannot write the settings" "500 Internal Server Error"
-	cp $tmp $DIR/thermostat.json.new && mv $DIR/thermostat.json.new $DIR/thermostat.json
-	rm -f $tmp
+	if ! atomic_save "$tmp" "$file"; then
+		ro; fail "Cannot write the settings" "500 Internal Server Error"
+	fi
 	ro
 	ok
 	;;

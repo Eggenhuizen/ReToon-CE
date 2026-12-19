@@ -37,7 +37,6 @@ extern int screen_w, screen_h;
 #define SCREEN_H	screen_h
 #define S(px)		((int)(px) * screen_w / 1024)
 #define BAR_H		S(70)	/* the bar at the bottom: pages left, clock and status right */
-#define STATUS_W	S(252)
 
 enum ui_color {
 	UI_COLOR_BG,
@@ -191,6 +190,15 @@ void wifi_ip(char *out, size_t len);	/* "-" when there is none */
 /* rescue mode, started from the initrd (rescue.c) */
 void rescue_init(lv_obj_t *scr, const char *reason);
 void rescue_poll(void);
+
+/* Built-in temperature app (temperature.c) */
+bool temperature_card(const cJSON *card);
+lv_obj_t *temperature_tile(lv_obj_t *parent, int w);
+void temperature_open(int back);
+void temperature_dismiss(void);
+bool temperature_editing(void);
+void temperature_dim(bool dim);
+void temperature_close(void);
 
 /* apps: JavaScript from p4, see apps.c */
 /* bus.c: the Toon's own MQTT broker, for apps */
