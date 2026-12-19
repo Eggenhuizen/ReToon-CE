@@ -59,6 +59,7 @@ const NL = {
   'Theme': 'Thema', 'Day': 'Dag', 'Night': 'Nacht', 'Automatic': 'Automatisch',
   'Day from': 'Dag vanaf', 'Night from': 'Nacht vanaf', 'Colours': 'Kleuren', 'Default colours': 'Standaardkleuren', 'Night is the dark look ReToon always had, Day a light one. Colours chosen for a single card stay as they are.': 'Nacht is de donkere weergave die ReToon altijd had, Dag een lichte. Kleuren die je voor een losse kaart kiest blijven zoals ze zijn.', 'Automatic follows the sun in Home Assistant; without Home Assistant it uses these times.': 'Automatisch volgt de zon in Home Assistant; zonder Home Assistant gebruikt hij deze tijden.', 
   'Background': 'Achtergrond', 'Card background': 'Kaartachtergrond', 'Text color': 'Tekstkleur', 'Accent color': 'Accentkleur',
+  'All five shortcuts are in use. Move one to the main bar to free a slot.': 'Alle vijf snelkoppelingen zijn in gebruik. Verplaats er één naar de hoofdbalk om ruimte te maken.',
   'Page navigation': 'Paginanavigatie', 'Main navigation': 'Hoofdnavigatie',
   'Information icon': 'Informatie-icoon',
   'Even with the information icon hidden, you can press and hold WiFi to see the IP address, web login and QR code.':
@@ -68,6 +69,10 @@ const NL = {
   'Temperature (built-in)': 'Temperatuur (ingebouwd)',
   'On a separate page with only this card, Temperature opens directly. On Home or a shared page, tap the card.':
     'Als dit de enige kaart op een aparte pagina is, opent Temperatuur direct. Op Start of een gedeelde pagina tik je op de kaart.',
+  'In the navigation bar': 'In de navigatiebalk',
+  'Hold the WiFi icon to see the address and login of the web interface.': 'Houd het wifi-pictogram ingedrukt voor het adres en de inloggegevens van de webinterface.',
+  'Buttons work at once on the dimmed screen': 'Knoppen werken meteen op het gedimde scherm',
+  'Without this, the first touch only wakes the screen. It always does when the screen is off, or shows its own page while dimmed.': 'Zonder deze optie maakt de eerste aanraking het scherm alleen wakker. Dat is altijd zo als het scherm uit is, of gedimd een eigen pagina toont.',
   'Go back to the home page when the screen is not touched': 'Terug naar de startpagina als het scherm niet wordt aangeraakt', 'Go back after (seconds)': 'Terug na (seconden)', 'Show only icons in the navigation bar': 'Alleen pictogrammen in de navigatiebalk tonen', 'Slide the pages when swiping': "Pagina's laten schuiven bij vegen",
   'Presets and week program under the thermostat': 'Standen en weekprogramma onder de thermostaat',
   'Off: the thermostat shows only the dial, and the week program is switched off. Set the temperature on the dial or from Home Assistant.':
@@ -98,7 +103,10 @@ const NL = {
   'this page': 'deze pagina', 'Move group back': 'Groep naar voren', 'Move group on': 'Groep naar achteren', 'Remove this group': 'Deze groep verwijderen',
   'Remove this group and its cards?': 'Deze groep en de kaarten erin verwijderen?', 'Remove': 'Verwijderen', '+ Card': '+ Kaart',
   'Not saved yet': 'Nog niet opgeslagen', 'Saved': 'Opgeslagen', 'Home Assistant error': 'Fout van Home Assistant',
-  'App · not installed': 'App · niet geïnstalleerd', 'not shown on the ReToon': 'niet te tonen op de ReToon',
+  'App · not installed': 'App · niet geïnstalleerd', 'hidden on the ReToon': 'verborgen op de ReToon', '{0} · drawn as {1}': '{0} · getekend als {1}',
+  'Not shown on the ReToon ("retoon_card": false); Home Assistant still shows it.': 'Niet op de ReToon ("retoon_card": false); Home Assistant toont hem wel.',
+  'The ReToon draws the card in "retoon_card" instead of this one.': 'De ReToon tekent de kaart in "retoon_card" in plaats van deze.',
+  'not shown on the ReToon': 'niet te tonen op de ReToon',
   'Energy usage': 'Energieverbruik', 'Solar production': 'Zonne-opbrengst', 'Gas usage': 'Gasverbruik',
   'Energy distribution': 'Energieverdeling',
   'Shows how the energy of today flows between the grid, solar panels, battery and the house, with the gas and water used.':
@@ -151,7 +159,7 @@ const NL = {
   'Preset buttons': 'Knoppen voor voorkeuzes', 'Fan speed buttons': 'Knoppen voor ventilatorstand', 'Swing buttons': 'Knoppen voor zwenken', 'Fan preset buttons': 'Knoppen voor ventilatorstanden', 'Fan speed slider': 'Schuif voor ventilatorsnelheid', 'Alarm buttons (arm / disarm)': 'Knoppen voor het alarm (in- / uitschakelen)', 'Buttons (none ticked = all, at most 5)': 'Knoppen (niets aangevinkt = allemaal, hooguit 5)',
   'Buttons (as the entity calls them, separated by commas; empty = all)': 'Knoppen (zoals de entiteit ze noemt, met komma\'s ertussen; leeg = allemaal)',
   'At most {0} buttons fit.': 'Er passen hooguit {0} knoppen.', 'At most {0} pages fit on the Toon.': 'Er passen hooguit {0} pagina\'s op de Toon.', 'When tapped': 'Bij aantikken',
-  'Its usual thing (switch, press...)': 'Het gewone (schakelen, indrukken...)', 'Nothing': 'Niets', 'Perform an action': 'Een actie uitvoeren',
+  'Its usual thing (switch, press...)': 'Het gewone (schakelen, indrukken...)', 'Nothing': 'Niets', 'Perform an action': 'Een actie uitvoeren', "Show a group's members": 'De leden van een groep tonen',
   'Open a page': 'Een pagina openen', 'Page': 'Pagina', 'Choose the page to open.': 'Kies de pagina die moet openen.', 'from a card': 'via een kaart',
   'Not in the navigation bar, only opened from a card': 'Niet in de navigatiebalk, alleen te openen via een kaart',
   'Without the navigation bar (the whole screen)': 'Zonder navigatiebalk (het hele scherm)',
@@ -326,7 +334,9 @@ const NL = {
   'Name of this ReToon': 'Naam van deze ReToon', 'Name on the network': 'Naam in het netwerk', 'About the name': 'Over de naam',
   'Small letters, digits and "-". The ReToon is then found at https://<name>.local/ and makes a new certificate, so the browser warns once more. Your router shows the new name after the next restart. Empty puts the standard name back.':
     'Kleine letters, cijfers en "-". De ReToon is dan te vinden op https://<naam>.local/ en maakt een nieuw certificaat, dus de browser waarschuwt nog één keer. Je router toont de nieuwe naam na de volgende herstart. Leeg zet de standaardnaam terug.',
-  'Sound': 'Geluid', 'Volume (%)': 'Volume (%)', 'Play test sound': 'Testgeluid afspelen', 'Sounds from the command line': 'Geluiden vanaf de opdrachtregel', 'and': 'en',
+  'Sound': 'Geluid', 'Volume (%)': 'Volume (%)', 'Sound when tapping': 'Geluid bij aantikken', 'Click': 'Klik', 'Beep': 'Piep',
+  'Your own sound when tapping: a WAV file in this folder, then it can be chosen above (its first half second):': 'Een eigen geluid bij aantikken: een WAV-bestand in deze map, dan is het hierboven te kiezen (de eerste halve seconde):',
+  'Play test sound': 'Testgeluid afspelen', 'Sounds from the command line': 'Geluiden vanaf de opdrachtregel', 'and': 'en',
   'play sounds at this volume. The Toon 1 has a small speaker; the Toon 2 plays through its buzzer, which sounds thinner and is loudest for high tones.':
     'spelen geluid af op dit volume. De Toon 1 heeft een kleine luidspreker; de Toon 2 speelt via zijn zoemer, die dunner klinkt en het hardst is bij hoge tonen.',
   'Help': 'Help', 'How to use ReToon (in English)': 'Hoe ReToon werkt (in het Engels)',

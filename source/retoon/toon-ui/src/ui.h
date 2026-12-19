@@ -127,6 +127,8 @@ void ha_restart(void);		/* after a new dashboard or new settings */
 bool ha_ready(void);
 const char *ha_status(void);
 void ha_call(const char *domain, const char *service, const char *entity, cJSON *data);
+/* states of these entities too, for a while (a group's window); n 0: stop */
+void ha_follow(const char *const *ids, int n);
 /* a question over the websocket (o gets its id and is freed); cb gets the
    answer's "result", or NULL when it failed or the link went down. false:
    not connected, cb is not called */
@@ -159,8 +161,11 @@ void dash_show(int view);
 int dash_current(void);		/* the page shown, 0 = the home page */
 bool dash_theme_day(void);	/* the day palette in use (Screen, Theme) */
 uint32_t ui_text_on(uint32_t bg);	/* a readable text colour on that background */
-/* show (true) or hide the home page's dimmed page; false if there is none */
+/* the screen dims or goes off (true) or is awake again: shows or hides the home
+   page's dimmed page (false if there is none), and while dimmed the next touch
+   only wakes the screen */
 bool dash_dim(bool on);
+void dash_touch_pass(bool pass);	/* that touch also presses what is under it */
 int dash_view(void);
 int dash_views(void);
 uint32_t dash_color(const char *name, uint32_t def);	/* "red", "#rrggbb" */
@@ -227,6 +232,7 @@ typedef void (*notify_cb)(void *user, const char *event, const char *button);
 bool notify_show(const char *json, notify_cb cb, void *user);
 void notify_command(const char *line);
 void notify_sound(const char *name, int volume);	/* volume -1: the setting */
+void tapsound_init(lv_indev_t *indev);	/* a sound for a tap that does something */
 void notify_poll(void);
 
 /* info screen (main.c) */

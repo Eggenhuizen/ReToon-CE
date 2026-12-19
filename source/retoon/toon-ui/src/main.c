@@ -473,10 +473,14 @@ static void command(char *line)
 	lv_display_trigger_activity(NULL);
 	if (sscanf(line, "tap %d %d", &a, &b) == 2) {
 		inj = (typeof(inj)){ a, b, a, b, now_ms(), 120, true };
+	} else if (sscanf(line, "hold %d %d", &a, &b) == 2) {
+		inj = (typeof(inj)){ a, b, a, b, now_ms(), 800, true };	/* a long press */
 	} else if (sscanf(line, "swipe %d %d %d %d", &a, &b, &c, &d) == 4) {
 		inj = (typeof(inj)){ a, b, c, d, now_ms(), 250, true };
 	} else if (!strcmp(line, "view dim")) {
-		dash_dim(true);	/* a preview, until the next touch */
+		/* a preview, until the next touch */
+		if (!dash_dim(true))
+			dash_dim(false);
 	} else if (sscanf(line, "view %d", &a) == 1) {
 		dash_dim(false);
 		dash_show(a);
@@ -586,6 +590,7 @@ static void dim_poll(void)
 	static int dim_after, dim_level = 10, saved = -1, normal = -1;
 	static int home_after = 10;	/* back to the home page after; 0 = stay */
 	static bool dim_grey;
+	static bool dim_touch;		/* the touch that wakes a dimmed screen also presses */
 	static int seen = -1;		/* the backlight at the last look */
 	static uint32_t t_bl, raised_at;
 	static uint32_t off_at;		/* when someone else switched it off; 0 not */
@@ -608,6 +613,7 @@ static void dim_poll(void)
 		mt_conf = sb.st_mtim;
 		dim_after = file_value(UI_CONF, "dim_after", buf, sizeof(buf)) ? 0 : atoi(buf);
 		dim_grey = !file_value(UI_CONF, "dim_grey", buf, sizeof(buf)) && atoi(buf) == 1;
+		dim_touch = !file_value(UI_CONF, "dim_touch", buf, sizeof(buf)) && atoi(buf) == 1;
 		/* standard on, after 10 seconds */
 		home_after = !file_value(UI_CONF, "home_auto", buf, sizeof(buf)) && atoi(buf) == 0 ? 0 :
 			     file_value(UI_CONF, "home_after", buf, sizeof(buf)) ? 10 :
@@ -710,8 +716,11 @@ apply:
 			backlight_set(level);
 			seen = -1;	/* our own change */
 			set_grey(dim_grey);
+			cur = level;
 			dash_dim(true);
 		}
+		/* never on a screen that is off, whoever switched it off */
+		dash_touch_pass(dim_touch && cur > 0);
 	}
 	/* untouched for a while: back to the home page (once, it then is) */
 	if (home_after > 0 && idle > (uint32_t)home_after * 1000 && dash_current() != 0 &&
@@ -720,8 +729,8 @@ apply:
 	/* a touch wakes the screen; switched off by someone else, only a touch
 	   after that (also with dimming off) */
 	if (saved >= 0 && (off_at ? idle < now - off_at : idle < 1500 || after <= 0)) {
-		/* the touch that wakes the screen also presses what is under it:
-		   the dimmed screen still shows the page */
+		/* the touch itself went to the layer of dash_dim(): it presses
+		   nothing, unless dim_touch lets it through */
 		backlight_set(saved);
 		set_grey(false);
 		dash_dim(false);
@@ -780,10 +789,12 @@ int main(int argc, char **argv)
 	   when that has more pages than fit, and the page did not open */
 	lv_indev_set_scroll_limit(indev, S(24));
 	calibrate = touchcal_init(indev, touch);
+	tapsound_init(indev);
 	indev = lv_indev_create();
 	lv_indev_set_type(indev, LV_INDEV_TYPE_POINTER);
 	lv_indev_set_read_cb(indev, inject_read);
 	lv_indev_set_scroll_limit(indev, S(24));	/* as the touch screen */
+	tapsound_init(indev);	/* the test taps (retoon/ui/set) too */
 
 	f_small = font("Inter-Regular.ttf", S(16), 256);
 	f_body = font("Inter-Regular.ttf", S(19), 256);
