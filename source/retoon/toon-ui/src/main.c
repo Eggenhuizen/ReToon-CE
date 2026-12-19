@@ -478,7 +478,9 @@ static void command(char *line)
 	} else if (sscanf(line, "swipe %d %d %d %d", &a, &b, &c, &d) == 4) {
 		inj = (typeof(inj)){ a, b, c, d, now_ms(), 250, true };
 	} else if (!strcmp(line, "view dim")) {
-		dash_dim(true);	/* a preview, until the next touch */
+		/* a preview, until the next touch */
+		if (!dash_dim(true))
+			dash_dim(false);
 	} else if (sscanf(line, "view %d", &a) == 1) {
 		dash_dim(false);
 		dash_show(a);
@@ -721,8 +723,8 @@ apply:
 	/* a touch wakes the screen; switched off by someone else, only a touch
 	   after that (also with dimming off) */
 	if (saved >= 0 && (off_at ? idle < now - off_at : idle < 1500 || after <= 0)) {
-		/* the touch that wakes the screen also presses what is under it:
-		   the dimmed screen still shows the page */
+		/* the touch itself went to the layer of dash_dim(): it presses
+		   nothing */
 		backlight_set(saved);
 		set_grey(false);
 		dash_dim(false);
