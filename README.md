@@ -23,7 +23,7 @@ Temperature Manager is built into CE. It uses the same thermostat configuration 
 
 The initial CE build, **1.110-rc2**, was tested on a Toon 2. Toon 1 compatibility is unverified. This repository contains source code. The upstream setup app and the built-in firmware updater download official ReToon images. An official update can remove CE features. Keep automatic firmware installation off if you want to stay on CE.
 
-We check official releases daily on a separate build machine. We verify the source commit because the release tag can point to an earlier revision. For example, the source for 1.110 is [d321e76](https://github.com/ToonSoftwareCollective/ReToon-images/commit/d321e76bcb4ca54e9d86b9471910824f892c20ae). Clean merges go through an ARM build and tests. Conflicts or failures leave the previous CE branch in place. Publishing to GitHub and installing on hardware are separate maintainer actions.
+We check official releases daily on a separate build machine. We verify the source commit because the release tag can point to an earlier revision. For example, the source for 1.110 is [d321e76](https://github.com/ToonSoftwareCollective/ReToon-images/commit/d321e76bcb4ca54e9d86b9471910824f892c20ae). Clean merges go through an ARM build and tests. Conflicts or failures leave the previous CE branch in place. After all automated checks pass, the build machine pushes the CE source to `main` and creates a matching version tag in this private repository. If `main` has independent contributions, publication pauses for review. A failed push is retried during the next daily check. Firmware installation on the Toon remains manual.
 
 ## Start contributing
 
