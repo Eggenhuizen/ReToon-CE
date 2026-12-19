@@ -1,3 +1,4 @@
+/* Modified by ReToon CE, 2026-12-19. */
 /* SPDX-License-Identifier: GPL-2.0-or-later */
 /* Internal helpers shared by the dashboard and built-in temperature app. */
 #ifndef TOON_DASHBOARD_H

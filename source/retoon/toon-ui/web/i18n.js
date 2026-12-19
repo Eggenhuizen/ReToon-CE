@@ -1,3 +1,4 @@
+/* Modified by ReToon CE, 2026-12-19. */
 /* The web interface in Dutch (the default) or English.
  * The page and app.js are written in English. Plain texts are translated as
  * they appear on the page (a MutationObserver looks them up in NL); texts

@@ -1,3 +1,4 @@
+/* Modified by ReToon CE, 2026-12-19. */
 // SPDX-License-Identifier: GPL-2.0-or-later
 /*
  * toon-ui: apps. An app is a folder on p4 (APPS_DIR/<id>) with a

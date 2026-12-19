@@ -1,3 +1,4 @@
+/* Modified by ReToon CE, 2026-12-19. */
 /* Toon web interface: page editor, import from Home Assistant, settings. */
 'use strict';
 const $ = (s, el = document) => el.querySelector(s);

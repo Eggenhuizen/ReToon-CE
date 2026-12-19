@@ -1,3 +1,4 @@
+/* Modified by ReToon CE, 2026-12-19. */
 /* SPDX-License-Identifier: GPL-2.0-or-later */
 /* toon-ui: shared declarations */
 #ifndef TOON_UI_H

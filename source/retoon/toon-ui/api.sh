@@ -1,4 +1,5 @@
 #!/bin/sh
+# Modified by ReToon CE, 2026-12-19.
 # Toon web interface: the small API behind the pages in /usr/share/toon/web.
 # Runs under lighttpd (basic auth for everything, see S51toon-web),
 # started by cgi-bin/api (src/toon-api.c), which answers GET /status,

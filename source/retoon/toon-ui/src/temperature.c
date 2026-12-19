@@ -1,3 +1,4 @@
+/* Modified by ReToon CE, 2026-12-19. */
 // SPDX-License-Identifier: GPL-2.0-or-later
 /* Built-in app. Keep access to thermostat.json local to the display
    without giving third-party JavaScript apps access to the filesystem. */

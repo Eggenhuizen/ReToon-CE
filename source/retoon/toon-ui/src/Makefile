@@ -1,4 +1,5 @@
 # toon-ui: built by Buildroot (package/toon-ui/toon-ui.mk)
+# Modified by ReToon CE, 2026-12-19.
 OBJS = main.o util.o i18n.o ha.o local.o dash.o temperature.o wifi.o mqtt.o rescue.o apps.o touchcal.o notify.o graph.o bus.o energy.o gif.o tapsound.o
 CFLAGS += -Wall -Wextra -Wno-unused-parameter -D_GNU_SOURCE -DLV_CONF_INCLUDE_SIMPLE
 

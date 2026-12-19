@@ -1,18 +1,13 @@
-<!-- Please read CONTRIBUTING.md first. In short:
-     - run the change on a real Toon (a Toon 2 and a Toon 1 if you can),
-     - make it useful for most ReToon users, not only for your own setup,
-     - for a bigger idea, open an issue first. -->
+## What changes for a ReToon CE user?
 
-## What it does
+Link the CE issue and describe the behaviour before and after the change.
 
+## How to verify
 
-## Why other ReToon users need it
+Give reproducible steps and the expected result. Include the CE version and any required settings.
 
+- [ ] Toon 2 tested
+- [ ] Toon 1 tested
+- [ ] Relevant automated checks passed
 
-## Tested on a real Toon
-
-- [ ] Toon 2, ReToon version:
-- [ ] Toon 1, ReToon version:
-
-What I checked on the screen / in the web interface:
-
+List any untested cases, configuration changes and recovery steps. Remove private details from screenshots and logs.
