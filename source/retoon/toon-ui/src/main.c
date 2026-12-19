@@ -584,6 +584,13 @@ static void set_grey(bool on)
 	lv_obj_invalidate(lv_screen_active());	/* everything again, in the new colours */
 }
 
+/* Apply a manual request once, after LVGL has completed the click. */
+static bool dim_requested;
+void dim_now(void)
+{
+	dim_requested = true;
+}
+
 static void dim_poll(void)
 {
 	static uint32_t t_conf;
@@ -593,14 +600,16 @@ static void dim_poll(void)
 	static bool dim_grey;
 	static bool dim_touch;		/* the touch that wakes a dimmed screen also presses */
 	static int seen = -1;		/* the backlight at the last look */
-	static uint32_t t_bl, raised_at;
+	static uint32_t t_bl, raised_at, manual_at;
+	static bool manual;
 	static uint32_t off_at;		/* when someone else switched it off; 0 not */
 	/* the screen off at night: while the thermostat is on Sleep, and/or
 	   between two times (minutes of the day, -1 not set) */
 	static bool sleep_off, off_mode;
 	static int off_from = -1, off_to = -1;
 	static uint32_t t_mode;
-	uint32_t idle = lv_display_get_inactive_time(NULL), now = now_ms();
+	uint32_t now = now_ms();
+	uint32_t idle = lv_display_get_inactive_time(NULL);
 	struct stat sb;
 	char buf[32];
 
@@ -692,11 +701,14 @@ apply:
 	   touch). Switched off while bright: as dimmed, so that a touch wakes
 	   it again, to the normal brightness. The dim timer is only looked at
 	   right after this, or a raise between two looks was dimmed at once. */
-	if (now - t_bl >= 250 || !t_bl) {
+	if (dim_requested || now - t_bl >= 250 || !t_bl) {
+		bool request = dim_requested;
+		dim_requested = false;
 		int cur = backlight_get();
 
 		t_bl = now;
 		if (seen >= 0 && cur > seen) {
+			manual = false;
 			raised_at = now;
 			off_at = 0;
 			if (saved >= 0) {
@@ -710,6 +722,17 @@ apply:
 			dash_dim(true);
 		}
 		seen = cur;
+		/* Manual dim also works without a timer. Never raise brightness. */
+		if (request && saved < 0 && cur > 0) {
+			manual_at = now;
+			manual = true;
+			saved = cur;
+			cur = LV_MIN(cur, level);
+			backlight_set(cur);
+			seen = -1;
+			set_grey(dim_grey);
+			dash_dim(true);
+		}
 		/* untouched for a while: dimmed (or off at night) */
 		if (saved < 0 && after > 0 && idle > (uint32_t)after * 1000 &&
 		    now - raised_at > (uint32_t)after * 1000 && cur > level) {
@@ -729,7 +752,11 @@ apply:
 		dash_show(0);
 	/* a touch wakes the screen; switched off by someone else, only a touch
 	   after that (also with dimming off) */
-	if (saved >= 0 && (off_at ? idle < now - off_at : idle < 1500 || after <= 0)) {
+	/* Only activity newer than the moon click can end manual dim.
+	   The inactivity clock and now_ms() use the same LVGL tick source. */
+	if (saved >= 0 && (manual ? idle < now - manual_at :
+			   off_at ? idle < now - off_at : idle < 1500 || after <= 0)) {
+		manual = false;
 		/* the touch itself went to the layer of dash_dim(): it presses
 		   nothing, unless dim_touch lets it through */
 		backlight_set(saved);

@@ -166,6 +166,7 @@ uint32_t ui_text_on(uint32_t bg);	/* a readable text colour on that background *
    page's dimmed page (false if there is none), and while dimmed the next touch
    only wakes the screen */
 bool dash_dim(bool on);
+void dim_now(void);
 void dash_touch_pass(bool pass);	/* that touch also presses what is under it */
 int dash_view(void);
 int dash_views(void);

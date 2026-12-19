@@ -14,6 +14,7 @@ We share the same foundation and have different priorities for the display. Offi
 | --- | --- |
 | Temperature Manager | Choose **Apps → Available → Temperature Manager → Install** and grant access under **Apps → Installed**. Add an App card in the dashboard editor and choose **Temperature Manager**. Put it alone on a page after Home to open it directly. On a shared page, tap the card. |
 | Presets and weekly schedule | Adjust a preset on the display. Preset changes save immediately. Open the weekly schedule to edit a switching time and apply the change. These controls affect your actual heating settings. |
+| Dim now | Tap the moon in the top-right corner of Home to enter the configured dim mode. Tap again to wake. The moon appears on grid dashboards when the top-right cell is free. Night-time screen-off rules still apply. |
 | Fixed shortcuts | In the page editor, choose **Page navigation → Secondary navigation**. Up to five icons stay next to WiFi. Extra shortcuts from imported dashboards appear in the main bar. |
 | Information shortcut | Under **Screen → Other → Secondary navigation**, toggle **Information icon**. Holding WiFi still opens device information, including web login details. Hiding the icon does not restrict access. |
 

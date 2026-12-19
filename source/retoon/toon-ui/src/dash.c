@@ -58,7 +58,7 @@ static lv_obj_t *views[MAX_VIEWS], *navbtn[MAX_VIEWS];
 static bool subview[MAX_VIEWS], temperature_page[MAX_VIEWS];
 /* a page without the navigation bar: the whole screen, like the dimmed page */
 static bool nobar[MAX_VIEWS];
-static lv_obj_t *dimpage;
+static lv_obj_t *dimpage, *moon;
 static cJSON *doc;
 static struct card *cards;
 static int nviews, cur, columns = 2, std_columns = 2;
@@ -3456,9 +3456,17 @@ static void fit_card(lv_obj_t *o, cJSON *cfg, int want)
 		lv_obj_set_style_pad_top(o, (want - have) / 2, 0);
 }
 
+static void on_moon(lv_event_t *ev)
+{
+	(void)ev;
+	dim_now();
+}
+
 static void build_grid(lv_obj_t *page, cJSON *view)
 {
 	cJSON *c;
+	/* A free corner on Home only. Never cover another card or dimmed view. */
+	bool corner = nviews == 1 && page == views[0];
 
 	lv_obj_set_layout(page, LV_LAYOUT_NONE);
 	cJSON_ArrayForEach(c, cJSON_GetObjectItemCaseSensitive(view, "cards")) {
@@ -3475,8 +3483,20 @@ static void build_grid(lv_obj_t *page, cJSON *view)
 		fit_h = 0;
 		if (!o)
 			continue;
+		if (y == 0 && x + w == GRID_COLS)
+			corner = false;
 		fit_card(o, c, ROW_H(h));
 		lv_obj_set_pos(o, grid_x(x), y * (TILE_H + GAP));
+	}
+	if (corner) {
+		moon = box(page, S(60), S(60));
+		lv_obj_align(moon, LV_ALIGN_TOP_RIGHT, 0, 0);
+		lv_obj_set_style_radius(moon, LV_RADIUS_CIRCLE, 0);
+		lv_obj_set_style_bg_color(moon, lv_color_hex(C_CARD_HI), LV_STATE_PRESSED);
+		lv_obj_set_style_bg_opa(moon, LV_OPA_COVER, LV_STATE_PRESSED);
+		lv_obj_add_flag(moon, LV_OBJ_FLAG_CLICKABLE);
+		lv_obj_add_event_cb(moon, on_moon, LV_EVENT_CLICKED, NULL);
+		lv_obj_center(text(moon, i_mid, C_MUTED, mdi("mdi:weather-night", "Z")));
 	}
 }
 
@@ -3813,6 +3833,10 @@ void dash_touch_pass(bool pass)
    its own for it */
 bool dash_dim(bool on)
 {
+	if (moon) {
+		if (on) lv_obj_add_flag(moon, LV_OBJ_FLAG_HIDDEN);
+		else lv_obj_remove_flag(moon, LV_OBJ_FLAG_HIDDEN);
+	}
 	temperature_dim(on && dimpage);
 	is_dimmed = on;
 	if (on)
@@ -4156,6 +4180,7 @@ void dash_load(void)
 	if (dimpage)
 		lv_obj_delete(dimpage);	/* not on the content: on the screen */
 	dimpage = NULL;
+	moon = NULL;
 	clock_fonts_new();	/* the clocks are gone */
 	lv_obj_remove_flag(bar, LV_OBJ_FLAG_HIDDEN);
 	if (shield) {
