@@ -60,6 +60,7 @@ const NL = {
   'Day from': 'Dag vanaf', 'Night from': 'Nacht vanaf', 'Colours': 'Kleuren', 'Default colours': 'Standaardkleuren', 'Night is the dark look ReToon always had, Day a light one. Colours chosen for a single card stay as they are.': 'Nacht is de donkere weergave die ReToon altijd had, Dag een lichte. Kleuren die je voor een losse kaart kiest blijven zoals ze zijn.', 'Automatic follows the sun in Home Assistant; without Home Assistant it uses these times.': 'Automatisch volgt de zon in Home Assistant; zonder Home Assistant gebruikt hij deze tijden.', 
   'Background': 'Achtergrond', 'Card background': 'Kaartachtergrond', 'Text color': 'Tekstkleur', 'Accent color': 'Accentkleur',
   'All five shortcuts are in use. Move one to the main bar to free a slot.': 'Alle vijf snelkoppelingen zijn in gebruik. Verplaats er één naar de hoofdbalk om ruimte te maken.',
+  'Official updates do not include Community Edition features. Install a matching CE build to keep them.': 'Officiële updates bevatten geen Community Edition-functies. Installeer een bijbehorende CE-versie om ze te behouden.',
   'Page navigation': 'Paginanavigatie', 'Main navigation': 'Hoofdnavigatie',
   'Information icon': 'Informatie-icoon',
   'Even with the information icon hidden, you can press and hold WiFi to see the IP address, web login and QR code.':

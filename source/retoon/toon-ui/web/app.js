@@ -1197,7 +1197,7 @@ async function loadSettings() {
     try { localStorage.lang = lang; kept = localStorage.lang === lang; } catch (e) { /* private window */ }
     if (kept) location.reload();
   }
-  document.title = `ReToon ${s.hostname}`;
+  document.title = `ReToon CE ${s.hostname}`;
   const ha = $('#f-ha'), mq = $('#f-mqtt'), ui = $('#f-ui');
   ha.url.value = s.ha_url || localStorage.haUrl || '';
   ha.verify.checked = s.ha_verify === '1';
@@ -2145,7 +2145,7 @@ $('#reset-dash').onclick = async () => {
 
 async function loadStatus() {
   const s = await (await api('status')).json();
-  const rows = [['ReToon', s.version || 'own build'], ['Name', s.hostname], ['Address', s.ip], ['WiFi signal', s.wifi_signal ? `${s.wifi_signal} dBm` : '-'],
+  const rows = [['ReToon CE', s.version ? s.version + '-rc2' : 'own build'], ['Name', s.hostname], ['Address', s.ip], ['WiFi signal', s.wifi_signal ? `${s.wifi_signal} dBm` : '-'],
     ['Home Assistant', s.ha || '-'], ['MQTT', s.mqtt || '-'], ['Installation', s.boiler_link === 'ok' ? `${s.boiler_mode} — ${s.boiler_message}` : (s.boiler_message || 'not found')],
     ['Room', `${s.temperature} °C` + (s.humidity ? `, ${s.humidity} %` : '')], ['Running for', T`${Math.floor(s.uptime / 3600)} h ${Math.floor(s.uptime % 3600 / 60)} min`],
     ['System', s.system]];
@@ -2554,7 +2554,7 @@ function airText(st) {
 async function loadOverview() {
   const get = p => api(p).then(r => r.json()).catch(() => ({}));
   const [s, st, th, up, cfg] = await Promise.all([get('settings'), get('status'), get('thermostat/state'), get('update'), get('thermostat')]);
-  if (s.hostname) { $('#hostname').textContent = s.hostname; document.title = `ReToon ${s.hostname}`; }
+  if (s.hostname) { $('#hostname').textContent = s.hostname; document.title = `ReToon CE ${s.hostname}`; }
   const on = th.hvac === 'heat', heating = th.heat === '1';
   const preset = th.preset && th.preset !== 'manual' ? T(PRESETS[th.preset] || th.preset) : T('set by hand');
   const tiles = [tile('Thermostat', !th.hvac ? 'bad' : on ? 'ok' : 'off',
