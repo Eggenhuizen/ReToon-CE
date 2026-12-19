@@ -37,7 +37,6 @@ extern int screen_w, screen_h;
 #define SCREEN_H	screen_h
 #define S(px)		((int)(px) * screen_w / 1024)
 #define BAR_H		S(70)	/* the bar at the bottom: pages left, clock and status right */
-#define STATUS_W	S(252)
 
 enum ui_color {
 	UI_COLOR_BG,
@@ -166,6 +165,7 @@ uint32_t ui_text_on(uint32_t bg);	/* a readable text colour on that background *
    page's dimmed page (false if there is none), and while dimmed the next touch
    only wakes the screen */
 bool dash_dim(bool on);
+void dash_touch_pass(bool pass);	/* that touch also presses what is under it */
 int dash_view(void);
 int dash_views(void);
 uint32_t dash_color(const char *name, uint32_t def);	/* "red", "#rrggbb" */

@@ -48,7 +48,8 @@ struct card {
 	struct card *next;
 };
 
-static lv_obj_t *bar, *nav, *content, *clock_lbl, *wifi_icon, *ha_icon, *mqtt_icon;
+static lv_obj_t *bar, *nav, *content, *wifi_icon, *ha_icon, *mqtt_icon;
+static lv_obj_t *nav_wifi, *nav_ha, *nav_mqtt, *clock_lbl;
 static lv_obj_t *views[MAX_VIEWS], *navbtn[MAX_VIEWS];
 /* "subview": true, as in Home Assistant: not in the navigation bar, opened
    from a card (tap_action navigate), and skipped by a swipe */
@@ -3700,6 +3701,7 @@ static void pages_status(cJSON *list)
    dimmed screen or one that is off, with or without such a page */
 static lv_obj_t *shield;
 static bool shield_down, is_dimmed;
+static bool touch_pass;		/* the waking touch may also press (dim_touch) */
 
 /* the bar: not over the dimmed page, and not on a page without it */
 static void bar_update(void)
@@ -3816,6 +3818,26 @@ static void on_shield(lv_event_t *ev)
 	}
 }
 
+/* the layer takes the touch, or lets it through to the page under it: only
+   where that page can be seen, so not with a page for the dimmed screen */
+static void shield_update(void)
+{
+	if (!shield)
+		return;
+	if (touch_pass && !dimpage)
+		lv_obj_remove_flag(shield, LV_OBJ_FLAG_CLICKABLE);
+	else
+		lv_obj_add_flag(shield, LV_OBJ_FLAG_CLICKABLE);
+}
+
+void dash_touch_pass(bool pass)
+{
+	if (pass == touch_pass)
+		return;
+	touch_pass = pass;
+	shield_update();
+}
+
 /* the screen dims or goes off, or is awake again. True: it has a page of
    its own for it */
 bool dash_dim(bool on)
@@ -3838,11 +3860,11 @@ bool dash_dim(bool on)
 		shield = lv_obj_create(lv_layer_sys());
 		lv_obj_remove_style_all(shield);
 		lv_obj_set_size(shield, SCREEN_W, SCREEN_H);
-		lv_obj_add_flag(shield, LV_OBJ_FLAG_CLICKABLE);
 		lv_obj_add_event_cb(shield, on_shield, LV_EVENT_PRESSED, NULL);
 		lv_obj_add_event_cb(shield, on_shield, LV_EVENT_RELEASED, NULL);
 		lv_obj_add_event_cb(shield, on_shield, LV_EVENT_PRESS_LOST, NULL);
 	}
+	shield_update();
 	if (!dimpage)
 		return false;
 	slide_stop();
@@ -4076,6 +4098,45 @@ static void theme_sun_changed(void *user)
 	(void)user;
 }
 
+static bool nav_visible(const char *key)
+{
+	char value[8];
+
+	if (file_value(UI_CONF, key, value, sizeof(value)) || !*value)
+		return true;
+	return strcmp(value, "0") != 0;
+}
+
+static void nav_show(lv_obj_t *obj, bool show)
+{
+	if (show)
+		lv_obj_remove_flag(obj, LV_OBJ_FLAG_HIDDEN);
+	else
+		lv_obj_add_flag(obj, LV_OBJ_FLAG_HIDDEN);
+}
+
+static void layout_navigation(void)
+{
+	bool clock = nav_visible("nav_clock");
+	bool ha = nav_visible("nav_ha");
+	bool mqtt = nav_visible("nav_mqtt");
+	int offset = clock ? S(86) : 0;
+
+	lv_obj_set_style_text_color(clock_lbl, lv_color_hex(C_TEXT), 0);
+	nav_show(clock_lbl, clock);
+	lv_obj_align(nav_wifi, LV_ALIGN_RIGHT_MID, -offset, 0);
+	offset += S(50);
+	nav_show(nav_ha, ha);
+	lv_obj_align(nav_ha, LV_ALIGN_RIGHT_MID, -offset, 0);
+	if (ha)
+		offset += S(52);
+	nav_show(nav_mqtt, mqtt);
+	lv_obj_align(nav_mqtt, LV_ALIGN_RIGHT_MID, -offset, 0);
+	if (mqtt)
+		offset += S(60);
+	lv_obj_set_width(nav, SCREEN_W - offset - S(4));
+}
+
 void dash_load(void)
 {
 	cJSON *v, *list;
@@ -4090,7 +4151,6 @@ void dash_load(void)
 	theme_apply();
 	lv_obj_set_style_bg_color(lv_screen_active(), lv_color_hex(C_BG), 0);
 	lv_obj_set_style_bg_color(bar, lv_color_hex(C_SIDEBAR), 0);
-	lv_obj_set_style_text_color(clock_lbl, lv_color_hex(C_TEXT), 0);
 	while (cards) {
 		struct card *c = cards;
 
@@ -4243,6 +4303,7 @@ void dash_load(void)
 		recording = false;
 		page_rows = FIT_ROWS;
 	}
+	layout_navigation();
 	pages_status(list);
 	dash_show(keep < nviews ? keep : 0);
 	if (was_dimmed)
@@ -4306,7 +4367,8 @@ void dash_poll(void)
 	localtime_r(&t, &tm);
 	strftime(hm, sizeof(hm), "%H:%M", &tm);
 	date_text(date, sizeof(date), &tm);
-	set_text(clock_lbl, tm.tm_year > 120 ? hm : "--:--");
+	if (!lv_obj_has_flag(clock_lbl, LV_OBJ_FLAG_HIDDEN))
+		set_text(clock_lbl, tm.tm_year > 120 ? hm : "--:--");
 	if (cur < nviews)
 		tick_clocks(views[cur], tm.tm_year > 120 ? hm : "--:--", tm.tm_year > 120 ? date : "");
 	if (dimpage && !lv_obj_has_flag(dimpage, LV_OBJ_FLAG_HIDDEN))
@@ -4320,9 +4382,10 @@ void dash_poll(void)
 		set_text(wifi_icon, mdi(wifi_icons[sig > -55 ? 3 : sig > -67 ? 2 : sig > -78 ? 1 : 0], "w"));
 		lv_obj_set_style_text_color(wifi_icon, lv_color_hex(C_MUTED), 0);
 	}
-	lv_obj_set_style_text_color(ha_icon, lv_color_hex(ha_ready() ? C_OK :
-		!strcmp(ha_status(), "Not configured") ? 0x4a5262 : C_WARN), 0);
-	{
+	if (!lv_obj_has_flag(nav_ha, LV_OBJ_FLAG_HIDDEN))
+		lv_obj_set_style_text_color(ha_icon, lv_color_hex(ha_ready() ? C_OK :
+			!strcmp(ha_status(), "Not configured") ? 0x4a5262 : C_WARN), 0);
+	if (!lv_obj_has_flag(nav_mqtt, LV_OBJ_FLAG_HIDDEN)) {
 		uint32_t c = mqtt_state() == 2 ? C_OK : mqtt_state() ? C_WARN : 0x4a5262;
 
 		lv_obj_set_style_text_color(mqtt_icon, lv_color_hex(c), 0);
@@ -4342,7 +4405,7 @@ void dash_init(lv_obj_t *parent)
 	lv_obj_set_style_bg_opa(bar, LV_OPA_COVER, 0);
 
 	/* the pages, left; more than fit can be dragged sideways */
-	nav = box(bar, SCREEN_W - STATUS_W, BAR_H);
+	nav = box(bar, SCREEN_W, BAR_H);
 	lv_obj_add_flag(nav, LV_OBJ_FLAG_SCROLLABLE);
 	lv_obj_set_scroll_dir(nav, LV_DIR_HOR);
 	lv_obj_set_scrollbar_mode(nav, LV_SCROLLBAR_MODE_OFF);
@@ -4351,27 +4414,26 @@ void dash_init(lv_obj_t *parent)
 	lv_obj_set_style_pad_left(nav, S(8), 0);
 	lv_obj_set_style_pad_column(nav, S(4), 0);
 
-	/* status, right; from the corner: clock, WiFi, Home Assistant, MQTT */
-	clock_lbl = text(bar, f_head, C_TEXT, "--:--");
-	lv_obj_align(clock_lbl, LV_ALIGN_RIGHT_MID, -S(16), 0);
-
-	b = box(bar, S(50), BAR_H);
-	lv_obj_align(b, LV_ALIGN_RIGHT_MID, -S(86), 0);
+	b = nav_wifi = box(bar, S(50), BAR_H);
+	lv_obj_align(b, LV_ALIGN_RIGHT_MID, 0, 0);
 	lv_obj_add_flag(b, LV_OBJ_FLAG_CLICKABLE);
-	lv_obj_add_event_cb(b, on_wifi, LV_EVENT_CLICKED, NULL);
+	/* CLICKED also fires on release after a long press. */
+	lv_obj_add_event_cb(b, on_wifi, LV_EVENT_SHORT_CLICKED, NULL);
+	lv_obj_add_event_cb(b, on_info, LV_EVENT_LONG_PRESSED, NULL);
 	wifi_icon = text(b, i_mid, C_MUTED, mdi("mdi:wifi-strength-4", "w"));
 	lv_obj_center(wifi_icon);
 
-	b = box(bar, S(50), BAR_H);
-	lv_obj_align(b, LV_ALIGN_RIGHT_MID, -S(136), 0);
+	clock_lbl = text(bar, f_head, C_TEXT, "--:--");
+	lv_obj_align(clock_lbl, LV_ALIGN_RIGHT_MID, -S(16), 0);
+
+	b = nav_ha = box(bar, S(50), BAR_H);
 	lv_obj_add_flag(b, LV_OBJ_FLAG_CLICKABLE);
 	lv_obj_add_event_cb(b, on_info, LV_EVENT_CLICKED, NULL);
 	ha_icon = text(b, i_mid, C_MUTED, mdi("mdi:home-assistant", "h"));
 	lv_obj_center(ha_icon);
 
 	/* MQTT has no icon of its own that is not mistaken for WiFi: a word */
-	b = box(bar, S(60), BAR_H);
-	lv_obj_align(b, LV_ALIGN_RIGHT_MID, -S(188), 0);
+	b = nav_mqtt = box(bar, S(60), BAR_H);
 	lv_obj_add_flag(b, LV_OBJ_FLAG_CLICKABLE);
 	lv_obj_add_event_cb(b, on_info, LV_EVENT_CLICKED, NULL);
 	mqtt_icon = text(b, f_small, C_MUTED, "MQTT");
