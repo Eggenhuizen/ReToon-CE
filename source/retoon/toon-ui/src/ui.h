@@ -197,14 +197,15 @@ void wifi_ip(char *out, size_t len);	/* "-" when there is none */
 void rescue_init(lv_obj_t *scr, const char *reason);
 void rescue_poll(void);
 
-/* Built-in temperature app (temperature.c) */
+/* CE app lifecycle and restricted heating configuration. */
+char *heating_read(void);
+const char *heating_write(const char *key, const char *json);
+void heating_forget(void);
 bool temperature_card(const cJSON *card);
-lv_obj_t *temperature_tile(lv_obj_t *parent, int w);
 void temperature_open(int back);
 void temperature_dismiss(void);
 bool temperature_editing(void);
 void temperature_dim(bool dim);
-void temperature_close(void);
 
 /* apps: JavaScript from p4, see apps.c */
 /* bus.c: the Toon's own MQTT broker, for apps */

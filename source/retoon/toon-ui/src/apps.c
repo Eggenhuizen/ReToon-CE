@@ -141,6 +141,7 @@
  * (an animation drawn as separate pictures) never waits.
  */
 #include <ctype.h>
+#include <limits.h>
 #include <unistd.h>
 #include <curl/curl.h>
 #include <dirent.h>
@@ -154,9 +155,12 @@
 #include <stdio.h>	/* before jpeglib.h, which needs FILE */
 #include <jpeglib.h>
 #include "src/libs/lodepng/lodepng.h"
+#include <unistd.h>
 #include "gif.h"
 #include "ui.h"
 
+#define TM_ID "retoon-temperature"
+#define TM_PACKAGE "/usr/share/toon/ce-apps/" TM_ID
 #define APPS_API	18
 #define APPS_DIR	"/mnt/data/toon-os/apps"
 #define APPS_CONF	CONFIG_DIR "/apps"
@@ -1508,22 +1512,29 @@ static void draw_card(struct card *c)
 	c->drawing = false;
 }
 
+static struct app *manager;
+static int return_view = -1;
+static int session;
 static cJSON *screen_cfg;	/* the card that opened the screen (a copy) */
 
 static void screen_close(lv_event_t *ev)
 {
 	(void)ev;
+	int back = return_view;
+	return_view = -1;
+	heating_forget();
 	if (screen_win)
 		lv_obj_delete(screen_win);
 	screen_win = screen_area = NULL;
 	screen_app = NULL;
 	cJSON_Delete(screen_cfg);
 	screen_cfg = NULL;
+	if (back >= 0)
+		dash_show(back);
 }
 
 void apps_close(void)
 {
-	temperature_close();
 	screen_close(NULL);
 }
 
@@ -1556,6 +1567,7 @@ static void screen_open(struct app *a, cJSON *cfg)
 	if (screen_win || !JS_IsFunction(a->ctx, a->screen_fn))
 		return;
 	screen_app = a;
+	if (a == manager) session = session == INT_MAX ? 1 : session + 1;
 	screen_cfg = cfg ? cJSON_Duplicate(cfg, true) : NULL;
 	screen_win = lv_obj_create(lv_layer_top());
 	lv_obj_remove_style_all(screen_win);
@@ -1589,6 +1601,71 @@ static void screen_open(struct app *a, cJSON *cfg)
 	draw_screen();
 }
 
+/* Only the verified CE package gets this object in its private context.
+   Reads and writes also require an open editor and an explicit device grant. */
+bool temperature_card(const cJSON *cfg)
+{
+	const char *type = cJSON_GetStringValue(cJSON_GetObjectItemCaseSensitive(cfg,"type"));
+	const char *id = cJSON_GetStringValue(cJSON_GetObjectItemCaseSensitive(cfg,"app"));
+	return manager && type && !strcmp(type,"custom:retoon-app") && id && !strcmp(id,TM_ID);
+}
+
+bool temperature_editing(void) { return manager && manager == screen_app; }
+
+void temperature_open(int back)
+{
+	if (!manager || screen_win) return;
+	screen_open(manager, NULL);
+	if (temperature_editing()) return_view = back;
+}
+
+void temperature_dismiss(void)
+{
+	if (temperature_editing()) {
+		return_view = -1;
+		screen_close(NULL);
+	}
+}
+
+void temperature_dim(bool dim)
+{
+	if (!temperature_editing()) return;
+	if (dim) lv_obj_add_flag(screen_win, LV_OBJ_FLAG_HIDDEN);
+	else lv_obj_remove_flag(screen_win, LV_OBJ_FLAG_HIDDEN);
+}
+
+static JSValue heating_api(JSContext *ctx, JSValueConst self, int argc, JSValueConst *argv)
+{
+	if (app_of(ctx) != manager || !temperature_editing() ||
+	    lv_obj_has_flag(screen_win, LV_OBJ_FLAG_HIDDEN))
+		return JS_NULL;
+	if (!argc) {
+		char *json = heating_read();
+		if (!json) return JS_NULL;
+		JSValue out = JS_ParseJSON(ctx, json, strlen(json), "<heating>");
+		cJSON_free(json);
+		return out;
+	}
+	if (argc != 2 || !JS_IsString(argv[0]) || !JS_IsString(argv[1])) return JS_NULL;
+	size_t nk = 0, nv = 0;
+	const char *key = JS_ToCStringLen(ctx,&nk,argv[0]);
+	const char *value = JS_ToCStringLen(ctx,&nv,argv[1]);
+	const char *result = key && value && nk == strlen(key) && nv == strlen(value) ?
+		heating_write(key,value) : "invalid";
+	JS_FreeCString(ctx,key);
+	JS_FreeCString(ctx,value);
+	return JS_NewString(ctx,result);
+}
+
+static JSValue heating_session(JSContext *ctx, JSValueConst self)
+{
+	return JS_NewInt32(ctx, session);
+}
+static const JSCFunctionListEntry heating_functions[] = {
+	JS_CFUNC_DEF("settings", 0, heating_api),
+	JS_CGETSET_DEF("session", heating_session, NULL),
+};
+
 /* drawn again from apps_poll, not here: this comes in the middle of the
    layout, where the card's new size is not known to its contents yet.
    Only when it really got another height: drawing it sends this too. */
@@ -1617,9 +1694,6 @@ static struct app *find_app(const char *id)
 
 lv_obj_t *apps_card(lv_obj_t *parent, cJSON *cfg, int w)
 {
-	if (temperature_card(cfg))
-		return temperature_tile(parent, w);
-
 	cJSON *app = cJSON_GetObjectItemCaseSensitive(cfg, "app");
 	cJSON *hj = cJSON_GetObjectItemCaseSensitive(cfg, "height");
 	struct app *a = find_app(cJSON_IsString(app) ? app->valuestring : NULL);
@@ -4131,11 +4205,24 @@ static char *read_file(const char *path, size_t *len)
 	fseek(f, 0, SEEK_END);
 	n = ftell(f);
 	rewind(f);
-	buf = malloc(n + 1);
+	if (n < 0 || n > 2000000 || !(buf = malloc(n + 1))) {
+		fclose(f);
+		return NULL;
+	}
 	*len = fread(buf, 1, n, f);
+	if (*len != (size_t)n) { free(buf); fclose(f); return NULL; }
 	buf[*len] = 0;
 	fclose(f);
 	return buf;
+}
+
+static bool same_package_file(const char *path, const char *src, size_t len)
+{
+	size_t expected_len = 0;
+	char *expected = read_file(path, &expected_len);
+	bool same = src && len && expected && expected_len == len && !memcmp(src, expected, len);
+	free(expected);
+	return same;
 }
 
 static void load_app(const char *dir)
@@ -4148,10 +4235,20 @@ static void load_app(const char *dir)
 
 	snprintf(path, sizeof(path), APPS_DIR "/%s/manifest.json", dir);
 	src = read_file(path, &len);
+	bool reserved = !strcmp(dir, TM_ID);
+	if (reserved && (!src || !same_package_file(TM_PACKAGE "/manifest.json",src,len))) {
+		free(src);
+		return;
+	}
 	m = src ? cJSON_Parse(src) : NULL;
 	free(src);
 	if (!m) {
 		fprintf(stderr, "app %s: no readable manifest.json\n", dir);
+		return;
+	}
+	const char *id = cJSON_GetStringValue(cJSON_GetObjectItemCaseSensitive(m, "id"));
+	if (reserved != (id && !strcmp(id, TM_ID))) {
+		cJSON_Delete(m);
 		return;
 	}
 	memset(a, 0, sizeof(*a));
@@ -4214,6 +4311,24 @@ static void load_app(const char *dir)
 		snprintf(a->error, sizeof(a->error), "%s is missing", main_js);
 		a->failed = true;
 		return;
+	}
+	if (reserved) {
+		if (strcmp(main_js, "main.js") || !same_package_file(TM_PACKAGE "/main.js",src,len)) {
+			free(src);
+			a->failed = true;
+			snprintf(a->error, sizeof(a->error), "Reinstall Temperature Manager in Apps");
+			return;
+		}
+		manager = a;
+		g = JS_GetGlobalObject(a->ctx);
+		rt = JS_GetPropertyStr(a->ctx,g,"retoon");
+		JSValue cap = JS_NewObject(a->ctx);
+		JS_SetPropertyFunctionList(a->ctx,cap,heating_functions,
+			sizeof(heating_functions)/sizeof(heating_functions[0]));
+		JS_SetPropertyStr(a->ctx,cap,"nl",JS_NewBool(a->ctx,lang_nl));
+		JS_SetPropertyStr(a->ctx,rt,"heating",cap);
+		JS_FreeValue(a->ctx,rt);
+		JS_FreeValue(a->ctx,g);
 	}
 	a->deadline = now_ms() + CALL_LIMIT_MS;
 	r = JS_Eval(a->ctx, src, len, main_js, JS_EVAL_TYPE_GLOBAL);

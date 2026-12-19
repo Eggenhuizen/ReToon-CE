@@ -305,12 +305,7 @@ function move(arr, i, d) {
 const iconBtn = (txt, title, fn, cls = '') => el('button', { className: 'icon ' + cls, textContent: txt, title,
   onclick: ev => { ev.stopPropagation(); fn(); render(); dirty(); } });
 
-// Only the card picker includes native apps. The installer manages downloaded apps.
 const TEMPERATURE_APP = 'retoon-temperature';
-function cardApps() {
-  return [{ dir: TEMPERATURE_APP, manifest: { name: T('Temperature (built-in)'), tile: { height: 136 } } },
-    ...apps.filter(a => a.dir !== TEMPERATURE_APP)];
-}
 
 /* "retoon_card" on a card: what the Toon draws instead ({...}), or false:
    not on the Toon at all; Home Assistant ignores the key */
@@ -324,7 +319,7 @@ function cardSummary(c) {
   if (t === 'custom:toon-clock') return ['Clock', c.style === 'analog' ? 'Analogue (hands)' : 'Clock'];
   if (ENERGY[t]) return [c.title || ENERGY[t], 'Energy · from Home Assistant'];
   if (t === 'custom:retoon-app') {
-    const a = cardApps().find(x => x.dir === c.app);
+    const a = apps.find(x => x.dir === c.app);
     return [a ? a.manifest.name || c.app : c.app || 'App', a ? 'App' : 'App · not installed'];
   }
   if (Array.isArray(c.entities) && /graph/.test(t))
@@ -503,7 +498,7 @@ function sizeRules(c) {
     if (st === 'dial') { auto = 6; min = [3, 4]; }
     else { auto = { compact: 3, bar: 2, classic: 5 }[st] || 1; min = [3, auto]; }
   } else if (t === 'custom:retoon-app') {
-    const a = cardApps().find(x => x.dir === c.app), tile = a && a.manifest.tile;
+    const a = apps.find(x => x.dir === c.app), tile = a && a.manifest.tile;
     auto = Math.max(1, Math.round(((c.height || (tile && tile.height) || 150) + 10) / 73));
   } else if (t === 'gauge') {
     /* the Toon rounds it up to whole rows: about 3 when half a section
@@ -945,17 +940,17 @@ function editCard(cards, index, at) {
       }
       if (c.type === 'custom:retoon-app') {
         const sel = el('select', {}, el('option', { value: '', textContent: 'Choose…' }),
-          cardApps().map(a => el('option', { value: a.dir, textContent: a.manifest.name || a.dir, selected: c.app === a.dir })));
+          apps.map(a => el('option', { value: a.dir, textContent: a.manifest.name || a.dir, selected: c.app === a.dir })));
         sel.onchange = () => { if (sel.value) c.app = sel.value; else delete c.app; draw(); };
         kids.push(el('label', { textContent: 'App' }, sel));
         if (c.app === TEMPERATURE_APP)
           kids.push(el('p', { className: 'hint', textContent: 'On a separate page with only this card, Temperature opens directly. On Home or a shared page, tap the card.' }));
         /* settings of this card only, over the app's own (level 10) */
-        const cs = ((cardApps().find(a => a.dir === c.app) || {}).manifest || {}).cardSettings;
+        const cs = ((apps.find(a => a.dir === c.app) || {}).manifest || {}).cardSettings;
         if (Array.isArray(cs) && cs.length) {
           const own = c.settings && typeof c.settings === 'object' ? c.settings : {};
           cardInputs = {};
-          const app = cardApps().find(a => a.dir === c.app), appSet = (app.manifest.settings || []);
+          const app = apps.find(a => a.dir === c.app), appSet = (app.manifest.settings || []);
           kids.push(el('p', { className: 'hint', textContent: 'For this card only (the other settings are under Apps):' }),
             settingsForm(cs, s => s.key in own ? own[s.key] : s.default, cardInputs, k => k in (app.values || {}) ?
               app.values[k] : (appSet.find(s => s && s.key === k) || {}).default));
@@ -2146,7 +2141,7 @@ $('#reset-dash').onclick = async () => {
 
 async function loadStatus() {
   const s = await (await api('status')).json();
-  const rows = [['ReToon CE', s.version ? s.version + '-rc2' : 'own build'], ['Name', s.hostname], ['Address', s.ip], ['WiFi signal', s.wifi_signal ? `${s.wifi_signal} dBm` : '-'],
+  const rows = [['ReToon CE', s.version ? s.version + '-rc3' : 'own build'], ['Name', s.hostname], ['Address', s.ip], ['WiFi signal', s.wifi_signal ? `${s.wifi_signal} dBm` : '-'],
     ['Home Assistant', s.ha || '-'], ['MQTT', s.mqtt || '-'], ['Installation', s.boiler_link === 'ok' ? `${s.boiler_mode} — ${s.boiler_message}` : (s.boiler_message || 'not found')],
     ['Room', `${s.temperature} °C` + (s.humidity ? `, ${s.humidity} %` : '')], ['Running for', T`${Math.floor(s.uptime / 3600)} h ${Math.floor(s.uptime % 3600 / 60)} min`],
     ['System', s.system]];
@@ -2423,6 +2418,15 @@ async function drawApps() {
   await loadApps();
   if (run !== appsDraw) return;
   const manages = {};
+  const available = !apps.some(a => a.dir === TEMPERATURE_APP);
+  const local = $('#ce-available');
+  local.replaceChildren();
+  if (available) {
+    const install = el('button', { type: 'button', className: 'primary', textContent: 'Install' });
+    install.onclick = appAction('install', TEMPERATURE_APP, 'Temperature Manager', install);
+    local.append(el('div', { className: 'card' }, el('h2', { textContent: 'Temperature Manager · CE' }),
+      el('p', { className: 'hint', textContent: T('After installation, allow heating access under Installed. Access starts off.') }), install));
+  }
   if ($('#catalogue').dataset.done !== '1')
     $('#catalogue').replaceChildren(el('p', { className: 'hint', textContent: 'Loading…' }));
   const box = $('#apps');
@@ -2437,6 +2441,21 @@ async function drawApps() {
     manages[a.dir] = { manage, name, version: m.version };
     const rm = el('button', { type: 'button', className: 'danger', textContent: 'Remove' });
     rm.onclick = appAction('remove', a.dir, name, rm);
+    if (a.dir === TEMPERATURE_APP) {
+      const allow = el('input', {type: 'checkbox', checked: !!a.heatingAllowed});
+      allow.onchange = async () => {
+        const grant = allow.checked;
+        allow.disabled = true;
+        try {
+          await api('apps/retoon-temperature/' + (grant ? 'grant' : 'revoke'), grant ? 'allow-heating-presets-and-week' : '');
+          a.heatingAllowed = grant;
+          say(T('Reopen Temperature Manager on the display.'), 'ok');
+        } catch (e) { allow.checked = !grant; fail(e); }
+        finally { allow.disabled = false; }
+      };
+      rows.push(el('label', {className: 'check'}, allow,
+        el('span', {textContent: T('Allow Temperature Manager to read and change heating presets and the weekly schedule, including turning it on or off.') })));
+    }
     manage.append(rm);
     const form = el('form', { className: 'card' },
       el('h2', { textContent: `${name} ` }, el('small', { textContent: m.version || '' })),
@@ -2444,7 +2463,7 @@ async function drawApps() {
       appServices(m.services),
       appCameras(m.cameras),
       ...rows,
-      rows.length ? el('button', { className: 'primary', textContent: 'Save' }) : el('p', { className: 'hint', textContent: 'This app has no settings.' }),
+      a.dir === TEMPERATURE_APP ? '' : rows.length ? el('button', { className: 'primary', textContent: 'Save' }) : el('p', { className: 'hint', textContent: 'This app has no settings.' }),
       manage);
     form.onsubmit = async ev => {
       ev.preventDefault();
@@ -2464,7 +2483,7 @@ async function drawApps() {
   const got = await cat;
   if (run !== appsDraw) return;
   const offered = {}, level = got.api || 1;
-  for (const c of (got.index || {}).apps || []) offered[c.id] = c;
+  for (const c of (got.index || {}).apps || []) if (c.id !== TEMPERATURE_APP) offered[c.id] = c;
   for (const [id, { manage, name, version }] of Object.entries(manages)) {
     const c = offered[id];
     if (!c || cmpVersion(c.version, version) <= 0) continue;
@@ -2474,10 +2493,10 @@ async function drawApps() {
     manage.prepend(b);
   }
   const more = Object.values(offered).filter(c => !apps.some(a => a.dir === c.id));
-  apCount('available', more.length);
+  apCount('available', more.length + Number(available));
   $('#catalogue').dataset.done = '1';
   const hint = got.error ? got.error :
-    !more.length ? 'Every app in the catalogue is installed.' : '';
+    !available && !more.length ? 'Every app in the catalogue is installed.' : '';
   $('#catalogue').replaceChildren(hint ? el('p', { className: 'hint', textContent: hint }) : '', ...more.map(c => {
     const b = el('button', { className: 'primary', type: 'button', textContent: 'Install' });
     if (c.api > level) Object.assign(b, { disabled: true, textContent: 'Needs a newer ReToon' });

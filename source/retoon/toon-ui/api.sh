@@ -155,6 +155,9 @@ case "$REQUEST_METHOD $PATH_INFO" in
 		id=$(basename "$(dirname "$m")")
 		printf '%s{"dir":"%s","manifest":' "$sep" "$(esc "$id")"
 		cat "$m"
+		if [ "$id" = retoon-temperature ] && [ -f "$DIR/temperature-manager.allowed" ]; then
+			printf ',"heatingAllowed":true'
+		fi
 		printf ',"values":'
 		if [ -s "$DIR/apps/$id.json" ]; then cat "$DIR/apps/$id.json"; else printf '{}'; fi
 		printf '}'
@@ -174,6 +177,45 @@ case "$REQUEST_METHOD $PATH_INFO" in
 	cat $tmp
 	printf '}'
 	rm -f $tmp $tmp.err
+	;;
+"POST /apps/retoon-temperature/install"|"POST /apps/retoon-temperature/remove"|"POST /apps/retoon-temperature/grant"|"POST /apps/retoon-temperature/revoke")
+	# The CE package is supplied by the read-only image, never by a remote index.
+	umask 077
+	pkg=/usr/share/toon/ce-apps/retoon-temperature
+	dest=/mnt/data/toon-os/apps/retoon-temperature
+	grant=$DIR/temperature-manager.allowed
+	action=${PATH_INFO##*/}
+	exec 9>>/run/toon/thermostat-write.lock
+	flock -n 9 || fail "Try again" "409 Conflict"
+	[ ! -d /run/toon/update.lock ] || fail "Update in progress" "409 Conflict"
+	if [ "$action" = grant ]; then
+		[ "$(body)" = "allow-heating-presets-and-week" ] || fail "Consent required" "403 Forbidden"
+		cmp "$pkg/main.js" "$dest/main.js" >/dev/null && cmp "$pkg/manifest.json" "$dest/manifest.json" >/dev/null ||
+			fail "Reinstall Temperature Manager" "409 Conflict"
+	fi
+	rw || fail "Cannot write to the data partition" "500 Internal Server Error"
+	trap 'ro' EXIT
+	case "$action" in
+	install)
+		[ ! -e "$dest" ] || fail "Already installed" "409 Conflict"
+		mkdir -p /mnt/data/toon-os/apps || fail "Cannot prepare apps"
+		stage=$(mktemp -d /mnt/data/toon-os/apps/.temperature.XXXXXX) || fail "Cannot stage app"
+		if ! (cp "$pkg/main.js" "$pkg/manifest.json" "$stage/" && rm -f "$grant" && mv "$stage" "$dest"); then
+			rm -rf "$stage"; fail "Cannot install Temperature Manager" "500 Internal Server Error"
+		fi ;;
+	grant) touch "$grant" || fail "Cannot grant access" "500 Internal Server Error" ;;
+	revoke|remove)
+		rm -f "$grant" || fail "Cannot revoke access" "500 Internal Server Error"
+		if [ "$action" = remove ]; then
+			rm -rf "$dest" "$DIR/apps/retoon-temperature.json" || fail "Cannot remove app"
+		fi ;;
+	esac
+	ro; trap - EXIT
+	exec 9>&-
+	case "$action" in
+	install|remove) (/etc/init.d/S50toon-ui restart >/dev/null 2>&1 </dev/null &) ;;
+	esac
+	ok
 	;;
 "POST /apps/"*"/install"|"POST /apps/"*"/remove")
 	id=${PATH_INFO#/apps/}

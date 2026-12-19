@@ -12,16 +12,20 @@ We share the same foundation and have different priorities for the display. Offi
 
 | Feature | How to use it |
 | --- | --- |
-| Temperature Manager | In the web dashboard editor, add an App card and choose **Temperature (built-in)**. Put it alone on a page after Home to open it directly. On a shared page, tap the card. |
+| Temperature Manager | Choose **Apps → Available → Temperature Manager → Install** and grant access under **Apps → Installed**. Add an App card in the dashboard editor and choose **Temperature Manager**. Put it alone on a page after Home to open it directly. On a shared page, tap the card. |
 | Presets and weekly schedule | Adjust a preset on the display. Preset changes save immediately. Open the weekly schedule to edit a switching time and apply the change. These controls affect your actual heating settings. |
 | Fixed shortcuts | In the page editor, choose **Page navigation → Secondary navigation**. Up to five icons stay next to WiFi. Extra shortcuts from imported dashboards appear in the main bar. |
 | Information shortcut | Under **Screen → Other → Secondary navigation**, toggle **Information icon**. Holding WiFi still opens device information, including web login details. Hiding the icon does not restrict access. |
 
-Temperature Manager is built into CE. It uses the same thermostat configuration as the web editor. It does not grant third-party JavaScript apps access to the schedule.
+### Moving from the built-in editor
+
+Starting with **1.110-rc3**, [Temperature Manager](source/retoon/toon-ui/ce-apps/retoon-temperature) is an optional JavaScript app supplied in the CE image. Install it once and explicitly grant permission. The old card ID is preserved. Existing shortcuts show an uninstalled card until you install the app. You can revoke permission or remove the app without deleting presets, the schedule or the card. The web editor and thermostat continue working independently.
+
+The restricted CE API is available only to the verified Temperature Manager package. It does not change the official app interface level. Installation starts with access off. The local package can be installed without access to GitHub.
 
 ## Versions and updates
 
-The initial CE build, **1.110-rc2**, was tested on a Toon 2. Toon 1 compatibility is unverified. This repository contains source code. The upstream setup app and the built-in firmware updater download official ReToon images. An official update can remove CE features. Keep automatic firmware installation off if you want to stay on CE.
+The earlier **1.110-rc2** build was tested on a Toon 2. The optional app in **1.110-rc3** still needs testing on a physical device. Toon 1 compatibility is unverified. This repository contains source code. The upstream setup app and the built-in firmware updater download official ReToon images. An official update can remove CE features. Keep automatic firmware installation off if you want to stay on CE.
 
 We check official releases daily on a separate build machine. We verify the source commit because the release tag can point to an earlier revision. For example, the source for 1.110 is [d321e76](https://github.com/ToonSoftwareCollective/ReToon-images/commit/d321e76bcb4ca54e9d86b9471910824f892c20ae). Clean merges go through an ARM build and tests. Conflicts or failures leave the previous CE branch in place. After all automated checks pass, the build machine pushes the CE source to `main` and creates a matching version tag in this private repository. If `main` has independent contributions, publication pauses for review. A failed push is retried during the next daily check. Firmware installation on the Toon remains manual.
 
@@ -48,7 +52,7 @@ We check official releases daily on a separate build machine. We verify the sour
 
 ## Find your way around
 
-- [Temperature editor](source/retoon/toon-ui/src/temperature.c) and [screen navigation](source/retoon/toon-ui/src/dash.c)
+- [Temperature editor](source/retoon/toon-ui/ce-apps/retoon-temperature/main.js), [storage adapter](source/retoon/toon-ui/src/temperature.c) and [screen navigation](source/retoon/toon-ui/src/dash.c)
 - [Web editor and translations](source/retoon/toon-ui/web) and [settings API](source/retoon/toon-ui/api.sh)
 - [Device tests](source/retoon/toon-ui/test) and [Buildroot integration](source/buildroot)
 - [Official documentation](docs/index.md) for shared functionality. CE-specific behaviour is described above.

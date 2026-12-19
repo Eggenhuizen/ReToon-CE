@@ -68,7 +68,10 @@ const NL = {
     'Ook als je het info-icoon verbergt, toont lang indrukken van het wifi-icoon het IP-adres, de inloggegevens en de QR-code.',
   'Secondary navigation': 'Secundaire navigatie', 'Only from a card': 'Alleen via een kaart',
   'Secondary navigation · icon on the right': 'Secundaire navigatie · icoon rechts',
-  'Temperature (built-in)': 'Temperatuur (ingebouwd)',
+  'After installation, allow heating access under Installed. Access starts off.': 'Geef na installatie toestemming onder Geïnstalleerd. Toegang staat standaard uit.',
+  'Allow Temperature Manager to read and change heating presets and the weekly schedule, including turning it on or off.': 'Temperature Manager mag temperatuurstanden en het weekprogramma lezen en wijzigen, inclusief het programma aan- en uitzetten.',
+  'Reopen Temperature Manager on the display.': 'Open Temperature Manager opnieuw op het scherm.',
+  'Edit heating presets and the weekly schedule on the display.': 'Bewerk temperatuurstanden en het weekprogramma op het scherm.',
   'On a separate page with only this card, Temperature opens directly. On Home or a shared page, tap the card.':
     'Als dit de enige kaart op een aparte pagina is, opent Temperatuur direct. Op Start of een gedeelde pagina tik je op de kaart.',
   'In the navigation bar': 'In de navigatiebalk',
