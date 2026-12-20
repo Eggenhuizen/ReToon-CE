@@ -3711,7 +3711,13 @@ static bool dim_full;
 
 static void bar_update(void)
 {
-	bool dimmed = dimpage && !lv_obj_has_flag(dimpage, LV_OBJ_FLAG_HIDDEN);
+	bool dimmed = is_dimmed && dimpage;
+
+	/* The primary strip is independent of the fixed shortcuts and WiFi. */
+	if (is_dimmed)
+		lv_obj_add_flag(nav, LV_OBJ_FLAG_HIDDEN);
+	else
+		lv_obj_remove_flag(nav, LV_OBJ_FLAG_HIDDEN);
 
 	if (dimmed ? dim_full : (nviews && nobar[cur]))
 		lv_obj_add_flag(bar, LV_OBJ_FLAG_HIDDEN);
@@ -3880,8 +3886,10 @@ bool dash_dim(bool on)
 		lv_obj_add_event_cb(shield, on_shield, LV_EVENT_PRESS_LOST, NULL);
 	}
 	shield_update();
-	if (!dimpage)
+	if (!dimpage) {
+		bar_update();
 		return false;
+	}
 	slide_stop();
 	lv_obj_remove_flag(dimpage, LV_OBJ_FLAG_HIDDEN);
 	lv_obj_move_foreground(dimpage);

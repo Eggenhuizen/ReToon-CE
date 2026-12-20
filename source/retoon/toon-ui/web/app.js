@@ -476,7 +476,7 @@ function render() {
     $('#cards-title').textContent = T`Cards on "${T('Home page (dimmed)')}"`;
     props.replaceChildren(
       el('p', { className: 'hint', textContent: pageRows() === 7 ?
-        'The navigation bar stays visible. The first tap only wakes the screen.' :
+        'Only the secondary shortcuts and status area remain visible in the navigation bar. The first tap only wakes the screen.' :
         'Full screen. Cards in row eight or below hide the navigation bar.' }),
       el('p', { className: 'hint', textContent: 'Shown while the screen is dimmed (Screen, Brightness). A touch wakes the screen and shows the home page, without pressing anything.' }));
   } else {
@@ -2234,7 +2234,7 @@ $('#reset-dash').onclick = async () => {
 
 async function loadStatus() {
   const s = await (await api('status')).json();
-  const rows = [['ReToon CE', s.version ? s.version + '-rc10' : 'own build'], ['Name', s.hostname], ['Address', s.ip], ['WiFi signal', s.wifi_signal ? `${s.wifi_signal} dBm` : '-'],
+  const rows = [['ReToon CE', s.version ? s.version + '-rc11' : 'own build'], ['Name', s.hostname], ['Address', s.ip], ['WiFi signal', s.wifi_signal ? `${s.wifi_signal} dBm` : '-'],
     ['Home Assistant', s.ha || '-'], ['MQTT', s.mqtt || '-'], ['Installation', s.boiler_link === 'ok' ? `${s.boiler_mode} — ${s.boiler_message}` : (s.boiler_message || 'not found')],
     ['Room', `${s.temperature} °C` + (s.humidity ? `, ${s.humidity} %` : '')], ['Running for', T`${Math.floor(s.uptime / 3600)} h ${Math.floor(s.uptime % 3600 / 60)} min`],
     ['System', s.system]];

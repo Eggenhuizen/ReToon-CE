@@ -12,7 +12,7 @@ try { LANG = localStorage.lang || 'nl'; } catch (e) { /* private window */ }
 document.documentElement.lang = LANG;
 
 const NL = {
-  'The navigation bar stays visible. The first tap only wakes the screen.': 'De navigatiebalk blijft zichtbaar. De eerste tik wekt alleen het scherm.',
+  'Only the secondary shortcuts and status area remain visible in the navigation bar. The first tap only wakes the screen.': 'In de navigatiebalk blijven alleen de secundaire snelkoppelingen en statusiconen zichtbaar. De eerste tik wekt alleen het scherm.',
   'Full screen. Cards in row eight or below hide the navigation bar.': 'Volledig scherm. Kaarten op rij acht of lager verbergen de navigatiebalk.',
   'The dashboard changed elsewhere. Your edits are still here. Copy them before reloading.': 'Het dashboard is elders gewijzigd. Je aanpassingen staan hier nog. Neem ze over voordat je opnieuw laadt.',
   'Load latest dashboard': 'Nieuwste dashboard laden',

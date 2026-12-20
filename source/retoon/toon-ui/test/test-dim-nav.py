@@ -13,10 +13,11 @@ run(r"""
 #define FIT_ROWS 7
 static bool dim_full, visible, nobar[1], dimpage=true;
 static int cur, nviews=1;
-static bool sleeping;
-#define lv_obj_has_flag(o,f) (!sleeping)
-#define lv_obj_add_flag(o,f) (visible=false)
-#define lv_obj_remove_flag(o,f) (visible=true)
+static bool is_dimmed, primary;
+#define bar visible
+#define nav primary
+#define lv_obj_add_flag(o,f) ((o)=false)
+#define lv_obj_remove_flag(o,f) ((o)=true)
 """ + ''.join(function(src,k) for k in ('jstr','pos_int','is_grid_view','dim_fullscreen','bar_update')) + r"""
 int main(void){
  cJSON *v=cJSON_Parse("{\"type\":\"retoon-grid\",\"cards\":[{\"position\":{\"y\":5,\"h\":2}}]}");
@@ -28,9 +29,11 @@ int main(void){
  cJSON_AddBoolToObject(v,"hide_bar",true);
  assert(dim_fullscreen(v));
  cJSON_Delete(v);
- for(int mask=0;mask<8;mask++){
-   nobar[0]=mask&1; dim_full=mask&2; sleeping=mask&4;
-   bar_update(); assert(visible == !(sleeping ? dim_full : nobar[0]));
+ for(int mask=0;mask<16;mask++){
+   nobar[0]=mask&1; dim_full=mask&2; is_dimmed=mask&4; dimpage=mask&8;
+   bar_update(); assert(visible == !(is_dimmed && dimpage ? dim_full : nobar[0]));
+   assert(primary == !is_dimmed);
+   is_dimmed=false; bar_update(); assert(primary && visible == !nobar[0]);
  }
 }
 """, ['-lcjson'])
