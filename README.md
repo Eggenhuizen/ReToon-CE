@@ -26,9 +26,13 @@ The restricted CE API is available only to the verified Temperature Manager pack
 
 ## Versions and updates
 
-### 1.110-rc9
+### 1.110-rc9 · tested on Toon 2
 
-**Screen → Brightness** groups the normal and dimmed levels in two columns, **Day** and **Night**. **Theme settings** opens the theme selector. The dim timer applies to both columns.
+**Screen → Brightness** now shows **Day** and **Night** side by side. Each column groups the normal and dimmed brightness levels. Both share one dim timer. Choose **Theme settings** to go straight to the theme selector.
+
+We installed rc9 on a physical Toon 2 and verified that all four brightness values and the dim timer stayed unchanged. We also checked that the dashboard, heating and sound settings matched the pre-update backup.
+
+All 21 automated ReToon tests passed. In a separate browser test, we checked the layout at widths of 320, 375, 768, 1024 and 1440 pixels. We also verified keyboard navigation to the theme selector and saved a 0% night dim level without changing the other values. Toon 1 hardware remains unverified for this release.
 
 ### 1.110-rc8 · tested on Toon 2
 
