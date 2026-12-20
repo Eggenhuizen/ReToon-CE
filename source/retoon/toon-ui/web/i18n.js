@@ -67,7 +67,11 @@ const NL = {
   'All five shortcuts are in use. Move one to the main bar to free a slot.': 'Alle vijf snelkoppelingen zijn in gebruik. Verplaats er één naar de hoofdbalk om ruimte te maken.',
   'Official updates do not include Community Edition features. Install a matching CE build to keep them.': 'Officiële updates bevatten geen Community Edition-functies. Installeer een bijbehorende CE-versie om ze te behouden.',
   'Page navigation': 'Paginanavigatie', 'Main navigation': 'Hoofdnavigatie',
-  'Information icon': 'Informatie-icoon',
+  'Information page or icon': 'Infopagina of -icoon',
+  'This page shows the device name, version, web address and connection status. Tap Show login details on the Toon to see the password and QR code.':
+    'Hier zie je de apparaatnaam, versie, het webadres en de verbindingsstatus. Tik op de Toon op Inloggegevens tonen voor het wachtwoord en de QR-code.',
+  'Turn Info on or off under Screen → Other → Information page or icon.':
+    'Zet Info aan of uit via Scherm → Overig → Infopagina of -icoon.',
   'Even with the information icon hidden, you can press and hold WiFi to see the IP address, web login and QR code.':
     'Ook als je het info-icoon verbergt, toont lang indrukken van het wifi-icoon het IP-adres, de inloggegevens en de QR-code.',
   'Secondary navigation': 'Secundaire navigatie', 'Only from a card': 'Alleen via een kaart',

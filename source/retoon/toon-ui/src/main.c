@@ -292,7 +292,13 @@ static void info_line(lv_obj_t *parent, int y, const char *key, const char *valu
 	lv_obj_set_pos(l, S(300), y);
 }
 
-void info_open(void)
+static void show_login(lv_event_t *ev)
+{
+	(void)ev;
+	info_open();
+}
+
+static void build_info(lv_obj_t *panel, bool details)
 {
 	char host[64] = "", ip[64] = "-", url[96], pw[64] = "-", fp[128] = "", mode[16] = "";
 	char version[32] = "", st1[96], st2[96];
@@ -301,8 +307,6 @@ void info_open(void)
 	struct ifaddrs *ifa, *i;
 	lv_obj_t *l, *b;
 
-	if (info_win)
-		return;
 	/* written into the image by the release build */
 	if ((f = fopen("/etc/retoon-version", "r"))) {
 		if (fgets(version, sizeof(version), f))
@@ -318,35 +322,47 @@ void info_open(void)
 					  ip, sizeof(ip));
 		freeifaddrs(ifa);
 	}
-	file_value(WEB_CONF, "password", pw, sizeof(pw));
 	file_value(WEB_CONF, "http", mode, sizeof(mode));
 	file_value("/run/toon/web", "fingerprint", fp, sizeof(fp));
 	scheme = fp[0] && strcmp(mode, "on") ? "https" : "http";
 
-	info_win = lv_obj_create(lv_layer_top());
-	lv_obj_remove_style_all(info_win);
-	lv_obj_set_size(info_win, SCREEN_W, SCREEN_H);
-	lv_obj_set_style_bg_color(info_win, lv_color_hex(C_BG), 0);
-	lv_obj_set_style_bg_opa(info_win, LV_OPA_COVER, 0);
-	lv_obj_add_flag(info_win, LV_OBJ_FLAG_CLICKABLE);
-	lv_obj_remove_flag(info_win, LV_OBJ_FLAG_SCROLLABLE);
-
-	l = lv_label_create(info_win);
+	l = lv_label_create(panel);
 	lv_obj_set_style_text_font(l, f_head, 0);
 	lv_obj_set_style_text_color(l, lv_color_hex(C_TEXT), 0);
 	lv_label_set_text(l, "ReToon CE");
 	lv_obj_set_pos(l, S(40), S(28));
 	b = l;
-	l = lv_label_create(info_win);
+	l = lv_label_create(panel);
 	lv_obj_set_style_text_font(l, f_body, 0);
 	lv_obj_set_style_text_color(l, lv_color_hex(C_MUTED), 0);
 	if (version[0])
-		lv_label_set_text_fmt(l, "%s-rc5", version);
+		lv_label_set_text_fmt(l, "%s-rc6", version);
 	else
 		lv_label_set_text(l, tr("own build"));
 	lv_obj_align_to(l, b, LV_ALIGN_OUT_RIGHT_BOTTOM, S(16), 0);
 
-	l = lv_label_create(info_win);
+	/* Keep credentials out of swipeable pages, including their LVGL trees. */
+	if (!details) {
+		info_line(panel, S(116), tr("Name"), host);
+		snprintf(url, sizeof(url), "%s://%s/", scheme, ip);
+		info_line(panel, S(178), tr("Web interface"), url);
+		info_line(panel, S(240), "Home Assistant", status_text(ha_status(), st1, sizeof(st1)));
+		info_line(panel, S(302), "MQTT", status_text(mqtt_status(), st2, sizeof(st2)));
+		b = lv_button_create(panel);
+		lv_obj_set_size(b, S(330), S(64));
+		lv_obj_align(b, LV_ALIGN_BOTTOM_RIGHT, -S(30), -S(28));
+		lv_obj_set_style_bg_color(b, lv_color_hex(C_CARD_HI), 0);
+		lv_obj_set_style_shadow_width(b, 0, 0);
+		lv_obj_add_event_cb(b, show_login, LV_EVENT_CLICKED, NULL);
+		l = lv_label_create(b);
+		lv_obj_set_style_text_font(l, f_body, 0);
+		lv_obj_set_style_text_color(l, lv_color_hex(ui_text_on(C_CARD_HI)), 0);
+		lv_label_set_text(l, tr("Show login details"));
+		lv_obj_center(l);
+		return;
+	}
+	file_value(WEB_CONF, "password", pw, sizeof(pw));
+	l = lv_label_create(panel);
 	lv_obj_set_style_text_font(l, f_body, 0);
 	lv_obj_set_style_text_color(l, lv_color_hex(C_MUTED), 0);
 	lv_label_set_long_mode(l, LV_LABEL_LONG_WRAP);
@@ -356,14 +372,14 @@ void info_open(void)
 	lv_obj_set_pos(l, S(40), S(76));
 
 	snprintf(url, sizeof(url), "%s://%s/", scheme, ip);
-	info_line(info_win, S(160), tr("Web interface"), url);
+	info_line(panel, S(160), tr("Web interface"), url);
 	snprintf(url, sizeof(url), "%s://%s.local/", scheme, host);
-	info_line(info_win, S(200), tr("or"), url);
-	info_line(info_win, S(240), tr("User name"), "admin");
-	info_line(info_win, S(280), tr("Password"), pw);
-	info_line(info_win, S(330), "Home Assistant", status_text(ha_status(), st1, sizeof(st1)));
-	info_line(info_win, S(366), "MQTT", status_text(mqtt_status(), st2, sizeof(st2)));
-	info_line(info_win, S(402), tr("Name"), host);
+	info_line(panel, S(200), tr("or"), url);
+	info_line(panel, S(240), tr("User name"), "admin");
+	info_line(panel, S(280), tr("Password"), pw);
+	info_line(panel, S(330), "Home Assistant", status_text(ha_status(), st1, sizeof(st1)));
+	info_line(panel, S(366), "MQTT", status_text(mqtt_status(), st2, sizeof(st2)));
+	info_line(panel, S(402), tr("Name"), host);
 
 	/* scan to open the web interface already logged in: the address, not
 	   the .local name, which not every phone can look up */
@@ -374,7 +390,7 @@ void info_open(void)
 		url_part(user, sizeof(user), "admin");
 		url_part(pass, sizeof(pass), pw);
 		snprintf(login, sizeof(login), "%s://%s:%s@%s/", scheme, user, pass, ip);
-		frame = lv_obj_create(info_win);
+		frame = lv_obj_create(panel);
 		lv_obj_remove_style_all(frame);
 		lv_obj_set_size(frame, S(236), S(236));
 		lv_obj_set_style_bg_color(frame, lv_color_white(), 0);
@@ -387,7 +403,7 @@ void info_open(void)
 		lv_qrcode_set_light_color(qr, lv_color_white());
 		lv_qrcode_update(qr, login, strlen(login));
 		lv_obj_center(qr);
-		l = lv_label_create(info_win);
+		l = lv_label_create(panel);
 		lv_obj_set_style_text_font(l, f_small, 0);
 		lv_obj_set_style_text_color(l, lv_color_hex(C_MUTED), 0);
 		lv_obj_set_style_text_align(l, LV_TEXT_ALIGN_CENTER, 0);
@@ -397,7 +413,7 @@ void info_open(void)
 	}
 	if (fp[0]) {
 		/* to compare with what the browser shows in its certificate warning */
-		l = lv_label_create(info_win);
+		l = lv_label_create(panel);
 		lv_obj_set_style_text_font(l, f_small, 0);
 		lv_obj_set_style_text_color(l, lv_color_hex(C_MUTED), 0);
 		lv_label_set_long_mode(l, LV_LABEL_LONG_WRAP);
@@ -407,7 +423,7 @@ void info_open(void)
 		lv_obj_set_pos(l, S(40), S(440));
 	}
 
-	b = lv_button_create(info_win);
+	b = lv_button_create(panel);
 	lv_obj_set_size(b, S(160), S(52));
 	lv_obj_align(b, LV_ALIGN_BOTTOM_RIGHT, -S(24), -S(20));
 	lv_obj_set_style_bg_color(b, lv_color_hex(C_CARD_HI), 0);
@@ -419,7 +435,7 @@ void info_open(void)
 	lv_label_set_text(l, tr("Close"));
 	lv_obj_center(l);
 
-	b = lv_button_create(info_win);
+	b = lv_button_create(panel);
 	lv_obj_set_size(b, S(160), S(52));
 	lv_obj_align(b, LV_ALIGN_BOTTOM_RIGHT, -S(24) - S(160) - S(16), -S(20));
 	lv_obj_set_style_bg_color(b, lv_color_hex(C_CARD_HI), 0);
@@ -430,6 +446,29 @@ void info_open(void)
 	lv_obj_set_style_text_color(l, lv_color_hex(ui_text_on(C_CARD_HI)), 0);
 	lv_label_set_text(l, tr("Restart"));
 	lv_obj_center(l);
+}
+
+void info_page_render(lv_obj_t *page)
+{
+	lv_obj_clean(page);
+	lv_obj_set_layout(page, LV_LAYOUT_NONE);
+	lv_obj_set_style_pad_all(page, 0, 0);
+	build_info(page, false);
+}
+
+void info_open(void)
+{
+	if (info_win)
+		return;
+	info_win = lv_obj_create(lv_layer_top());
+	lv_obj_remove_style_all(info_win);
+	lv_obj_set_size(info_win, SCREEN_W, SCREEN_H);
+	lv_obj_set_style_bg_color(info_win, lv_color_hex(C_BG), 0);
+	lv_obj_set_style_bg_opa(info_win, LV_OPA_COVER, 0);
+	lv_obj_add_flag(info_win, LV_OBJ_FLAG_CLICKABLE);
+	lv_obj_remove_flag(info_win, LV_OBJ_FLAG_SCROLLABLE);
+
+	build_info(info_win, true);
 }
 
 /* ---- injected touches and the command pipe ------------------------------ */

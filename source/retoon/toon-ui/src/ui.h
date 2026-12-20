@@ -240,5 +240,6 @@ void notify_poll(void);
 
 /* info screen (main.c) */
 void info_open(void);
+void info_page_render(lv_obj_t *page);
 
 #endif

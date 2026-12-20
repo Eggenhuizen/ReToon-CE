@@ -149,6 +149,7 @@ static const char *const nl[][2] = {
 	{ "Temporary until %s", "Tijdelijk tot %s" },
 	{ "Then %s at %s", "Daarna %s om %s" },
 	/* information and restart */
+	{ "Show login details", "Inloggegevens tonen" },
 	{ "Restarting...", "Herstarten…" },
 	{ "Restart", "Herstarten" },
 	{ "Cancel", "Annuleren" },

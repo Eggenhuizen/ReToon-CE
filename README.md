@@ -16,7 +16,7 @@ We share the same foundation and have different priorities for the display. Offi
 | Presets and weekly schedule | Adjust a preset on the display. Preset changes save immediately. Open the weekly schedule to edit a switching time and apply the change. These controls affect your actual heating settings. |
 | Dim now | Tap the moon in the top-right corner of Home to enter the configured dim mode. Tap again to wake. The moon appears on grid dashboards when the top-right cell is free. Night-time screen-off rules still apply. |
 | Fixed shortcuts | In the page editor, choose **Page navigation → Secondary navigation**. Up to five icons stay next to WiFi. Extra shortcuts from imported dashboards appear in the main bar. |
-| Information shortcut | Under **Screen → Other → Secondary navigation**, toggle **Information icon**. Holding WiFi still opens device information, including web login details. Hiding the icon does not restrict access. |
+| Information shortcut | Under **Screen → Other → Secondary navigation**, toggle **Information page or icon**. Holding WiFi still opens device information, including web login details. Hiding the icon does not restrict access. |
 
 ### Moving from the built-in editor
 
@@ -25,6 +25,10 @@ Starting with **1.110-rc3**, [Temperature Manager](source/retoon/toon-ui/ce-apps
 The restricted CE API is available only to the verified Temperature Manager package. It does not change the official app interface level. Installation starts with access off. The local package can be installed without access to GitHub.
 
 ## Versions and updates
+
+### 1.110-rc6
+
+Choose **Screen → Pages → + Info** and save. This replaces the fixed shortcut with a page you can rename, reorder and move between navigation bars. It uses a secondary slot when available. Tap **Show login details** on the Toon to open the existing sign-in screen. Swiping to Info shows only the device name, CE version, web address and connection status.
 
 ### 1.110-rc5
 

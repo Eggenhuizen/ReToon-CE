@@ -412,6 +412,18 @@ function duplicatePage(source, index) {
   dirty();
 }
 
+function addInfoPage() {
+  if (!dash.views.length || dash.views.length >= MAX_VIEWS || dash.views.some(v => v.ce_info)) return;
+  const page = { type: 'retoon-grid', title: 'Info', icon: 'mdi:information-outline', ce_info: true, cards: [] };
+  if (!secondaryFull()) page.secondary_nav = true;
+  pagePath(page);
+  cur = dash.views.push(page) - 1;
+  curDim = false;
+  render();
+  dirty();
+  $('#page-nav').focus();
+}
+
 function copyCard(card, target, limit = Infinity) {
   const cards = cardsOf(target), copy = JSON.parse(JSON.stringify(card));
   const { w, h } = card.position || defaultSize(card);
@@ -433,7 +445,7 @@ function chooseCardDestination(card, source) {
   const targets = dash.views.map((v, i) => ({ view: v, label: v.title || T`Page ${i + 1}` }));
   if (dash.views[0]?.dimmed)
     targets.push({ view: dash.views[0].dimmed, label: T('Home page (dimmed)'), limit: 8 });
-  const choices = targets.filter(t => t.view !== source);
+  const choices = targets.filter(t => t.view !== source && !t.view.ce_info);
   select.replaceChildren(...choices.map((t, i) => el('option', { value: i, textContent: t.label, translate: false })));
   $('#copy-card-form').onsubmit = ev => {
     ev.preventDefault();
@@ -446,15 +458,18 @@ function chooseCardDestination(card, source) {
 
 function render() {
   keepDimHome();
+  $('#add-info').hidden = dash.views.some(v => v.ce_info);
+  $('#add-info').disabled = !dash.views.length || dash.views.length >= MAX_VIEWS;
   const vl = $('#views');
   vl.replaceChildren(...dash.views.flatMap((v, i) => [el('li', { className: i === cur && !curDim ? 'on' : '', onclick: () => selectView(i) },
     el('span', { className: 't' }, el('span', { textContent: v.title || T`Page ${i + 1}`, translate: false }),
       ...(i && (v.subview || v.secondary_nav) ? [el('small', { textContent: T(v.subview ? 'from a card' : 'Secondary navigation') })] : [])),
-    iconBtn('↑', 'Move up', () => { move(dash.views, i, -1); if (cur === i) cur--; else if (cur === i - 1) cur++; }),
-    iconBtn('↓', 'Move down', () => { move(dash.views, i, 1); if (cur === i) cur++; else if (cur === i + 1) cur--; }),
+    iconBtn('↑', 'Move up', () => { if (i === 1 && v.ce_info) return; move(dash.views, i, -1); if (cur === i) cur--; else if (cur === i - 1) cur++; }),
+    iconBtn('↓', 'Move down', () => { if (!i && dash.views[1]?.ce_info) return; move(dash.views, i, 1); if (cur === i) cur++; else if (cur === i + 1) cur--; }),
     iconBtn('✕', 'Remove this page', () => {
       if (!confirm(T`Remove the page "${v.title || i + 1}"?`)) return;
       dash.views.splice(i, 1);
+      if (dash.views[0]?.ce_info) { const info = dash.views.shift(); if (dash.views.length) dash.views.push(info); }
       cur = Math.max(0, Math.min(cur, dash.views.length - 1));
     }, 'danger')),
     ...(i === 0 && v.dimmed ? [el('li', { className: 'sub' + (curDim ? ' on' : ''), onclick: selectDim },
@@ -462,7 +477,7 @@ function render() {
   cur = Math.max(0, Math.min(cur, dash.views.length - 1));
 
   const v = view(), props = $('#view-props'), secs = $('#sections');
-  $('#add-section').hidden = !v;
+  $('#add-section').hidden = !v || !!v.ce_info;
   if (!v) {
     props.replaceChildren();
     secs.replaceChildren(el('p', { className: 'hint', textContent: 'Add a page, or copy one with "Copy pages from Home Assistant".' }));
@@ -483,7 +498,7 @@ function render() {
       $('#cards-title').textContent = T`Cards on "${x || T`Page ${cur + 1}`}"`;
     }),
     field('Icon', v.icon || '', x => { if (x) v.icon = x; else delete v.icon; }, 'mdi:home'),
-    el('button', { type: 'button', textContent: 'Duplicate page', onclick: () => duplicatePage(v, cur) }),
+    ...(v.ce_info ? [] : [el('button', { type: 'button', textContent: 'Duplicate page', onclick: () => duplicatePage(v, cur) })]),
     el('p', { className: 'hint' }, 'Icon names come from ',
       el('a', { href: 'https://pictogrammers.com/library/mdi/', target: '_blank', textContent: 'Material Design Icons', style: 'color:var(--accent)' }),
       ', for example mdi:sofa.'),
@@ -514,9 +529,15 @@ function render() {
       return el('div', {}, el('label', { textContent: 'Page navigation' }, select),
         ...(full ? [el('p', { className: 'hint', textContent: 'All five shortcuts are in use. Move one to the main bar to free a slot.' })] : []),
         ...(v.subview ? [el('p', { className: 'hint', textContent: 'Give a tile "Open a page" under "When tapped" to open it. Back with a page in the bar, or by itself after a while (Screen, Other).' })] : []));
-    })()]), hideBarBox(v));
+    })()]), ...(v.ce_info ? [] : [hideBarBox(v)]));
   }
 
+  if (v.ce_info) {
+    $('#cards-title').textContent = 'Info';
+    secs.replaceChildren(el('p', { textContent: 'This page shows the device name, version, web address and connection status. Tap Show login details on the Toon to see the password and QR code.' }),
+      el('p', { className: 'hint', textContent: 'Turn Info on or off under Screen → Other → Information page or icon.' }));
+    return;
+  }
   const cards = cardsOf(v);
   const rows = Math.max(pageRows(), ...cards.map(c => c.position.y + c.position.h)) + 1;
   const grid = el('div', { className: 'pgrid' });
@@ -609,7 +630,7 @@ function gridCard(cards, ci) {
     el('div', { className: 'tools' },
       el('button', { type: 'button', className: 'icon', textContent: '⧉', title: 'Duplicate card',
         onclick: ev => { ev.stopPropagation(); copyCard(c, view(), curDim ? 8 : Infinity); } }),
-      ...(dash.views.length > 1 || dash.views[0]?.dimmed ? [
+      ...(dash.views.some(v => v !== view() && !v.ce_info) || dash.views[0]?.dimmed ? [
         el('button', { type: 'button', className: 'icon', textContent: '↗', title: 'Copy card to another page',
           onclick: ev => { ev.stopPropagation(); chooseCardDestination(c, view()); } })
       ] : []),
@@ -2216,7 +2237,7 @@ $('#reset-dash').onclick = async () => {
 
 async function loadStatus() {
   const s = await (await api('status')).json();
-  const rows = [['ReToon CE', s.version ? s.version + '-rc5' : 'own build'], ['Name', s.hostname], ['Address', s.ip], ['WiFi signal', s.wifi_signal ? `${s.wifi_signal} dBm` : '-'],
+  const rows = [['ReToon CE', s.version ? s.version + '-rc6' : 'own build'], ['Name', s.hostname], ['Address', s.ip], ['WiFi signal', s.wifi_signal ? `${s.wifi_signal} dBm` : '-'],
     ['Home Assistant', s.ha || '-'], ['MQTT', s.mqtt || '-'], ['Installation', s.boiler_link === 'ok' ? `${s.boiler_mode} — ${s.boiler_message}` : (s.boiler_message || 'not found')],
     ['Room', `${s.temperature} °C` + (s.humidity ? `, ${s.humidity} %` : '')], ['Running for', T`${Math.floor(s.uptime / 3600)} h ${Math.floor(s.uptime % 3600 / 60)} min`],
     ['System', s.system]];
@@ -2829,6 +2850,7 @@ $('#save').onclick = () => saveDash();
 $('#revert').onclick = () => {
   if (!$('#dash-conflict').hidden) return $('#dash-reload').click();
   dash = JSON.parse(saved); render(); dirty(); };
+$('#add-info').onclick = addInfoPage;
 $('#add-view').onclick = () => {
   if (dash.views.length >= MAX_VIEWS) return alert(T`At most ${MAX_VIEWS} pages fit on the Toon.`);
   dash.views.push({ title: 'New page', type: 'retoon-grid', cards: [] }); cur = dash.views.length - 1; curDim = false; render(); dirty(); };
