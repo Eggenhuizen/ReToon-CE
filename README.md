@@ -26,6 +26,10 @@ The restricted CE API is available only to the verified Temperature Manager pack
 
 ## Versions and updates
 
+### 1.110-rc5
+
+The page editor checks for dashboard changes when you return to it and every ten seconds while visible. Unchanged dashboards stay in place. If someone saves a different version while you are editing, your unsaved changes stay on screen. Copy any edits you want to keep before choosing **Load latest dashboard**. The editor asks before discarding them.
+
 ### 1.110-rc4 · tested on Toon 2
 
 - The dashboard editor and the Toon display now ignore climate preset buttons on read-only sensor tiles. This frees up the empty second row.

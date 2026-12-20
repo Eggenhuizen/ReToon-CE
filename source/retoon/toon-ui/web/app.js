@@ -74,7 +74,7 @@ async function api(path, body, etag) {
     { method: 'POST', headers: { 'Content-Type': 'application/x-toon' }, body };
   if (etag) opt.headers['If-Match'] = etag;
   const r = await fetch(`${API}/${path}`, opt);
-  if (!r.ok) throw new Error((await r.text()).trim() || r.statusText);
+  if (!r.ok) throw Object.assign(new Error((await r.text()).trim() || r.statusText), { status: r.status });
   return r;
 }
 const lines = o => Object.entries(o).map(([k, v]) => `${k}=${String(v).replace(/[\r\n]/g, '')}`).join('\n') + '\n';
@@ -96,32 +96,91 @@ const fail = e => say(e.message || String(e), 'bad');
 
 function dirty() {
   const d = JSON.stringify(dash) !== saved;
-  $('#save').disabled = $('#revert').disabled = !d;
+  $('#revert').disabled = !d || writingDash;
+  $('#save').disabled = !d || writingDash || !dashTag || !$('#dash-conflict').hidden;
   if (d) say('Not saved yet');
   else if ($('#msg').dataset.en === 'Not saved yet') say('');
 }
 
-async function loadDash() {
-  dash = await (await api('dashboard')).json();
-  if (!Array.isArray(dash.views)) dash.views = [];
-  saved = JSON.stringify(dash);
-  /* older pages (the standard ones) as grids; saving them keeps that */
-  dash.views.forEach(toGrid);
+let dashTag = '', dashRequest = 0, checkingDash = false, writingDash = false;
+const dashVisible = () => !document.hidden && !$('#tab-screen').hidden && scPage === 'pages';
+const dashEditing = () => !!$('dialog[open], .gcard.sizing, .gcard.moving, .gcard:active, #view-props :focus');
+
+function conflictDash() {
+  $('#dash-conflict').hidden = false;
+  $('#save').disabled = true;
+}
+
+async function loadDash(auto = false, before) {
+  const request = ++dashRequest;
+  const r = await fetch(API + '/dashboard', { cache: 'no-store',
+    headers: auto ? { 'If-None-Match': dashTag } : {} });
+  if (r.status === 304) return;
+  if (!r.ok) throw new Error(r.statusText);
+  const next = await r.json(), tag = r.headers.get('ETag');
+  if (request !== dashRequest || (auto && (!dashVisible() || dashEditing() || tag === dashTag))) return;
+  if (before !== undefined && (JSON.stringify(dash) !== before || dashEditing())) return conflictDash();
+  if (!tag) throw new Error(T('Reload the dashboard editor.'));
+  if (auto && JSON.stringify(dash) !== saved) return conflictDash();
+  if (!Array.isArray(next.views)) next.views = [];
+  next.views.forEach(toGrid);
+  dash = next;
+  dashTag = tag;
+  $('#dash-conflict').hidden = true;
   cur = Math.min(cur, Math.max(0, dash.views.length - 1));
   render();
+  saved = JSON.stringify(dash);
   dirty();
 }
 
-async function saveDash() {
+async function checkDash() {
+  if (!dashTag || checkingDash || writingDash || !dashVisible() ||
+      !$('#dash-conflict').hidden || dashEditing()) return;
+  checkingDash = true;
+  try { await loadDash(true); }
+  catch (e) { /* Retry on focus or at the next visible interval. */ }
+  finally { checkingDash = false; }
+}
+
+async function saveDash(reset = false) {
+  if (!dashTag || writingDash || !$('#dash-conflict').hidden) return say(T('Reload the dashboard editor.'), 'bad');
+  writingDash = true;
+  ++dashRequest;
+  const body = JSON.stringify(dash);
+  dirty();
   try {
-    await api('dashboard', JSON.stringify(dash));
-    saved = JSON.stringify(dash);
-    dirty();
-    say('Saved', 'ok');
+    const r = await api(reset ? 'dashboard/reset' : 'dashboard', reset ? '' : body, dashTag);
+    if (reset) {
+      await loadDash(false, body);
+      if ($('#dash-conflict').hidden) say('Done', 'ok');
+      return;
+    }
+    dashTag = r.headers.get('ETag');
+    if (!dashTag) return conflictDash();
+    saved = body;
+    if (JSON.stringify(dash) === saved) say('Saved', 'ok');
     await api('ui', `view ${cur}\n`);
     setTimeout(refreshScreen, 1500);
-  } catch (e) { fail(e); }
+  } catch (e) {
+    if (e.status === 412) conflictDash();
+    else fail(e);
+  } finally { writingDash = false; dirty(); }
 }
+
+$('#dash-reload').onclick = async () => {
+  if (JSON.stringify(dash) !== saved && !confirm(T('Discard your changes and load the latest dashboard?'))) return;
+  const before = JSON.stringify(dash);
+  writingDash = true;
+  try {
+    await loadDash(false, before);
+    if ($('#dash-conflict').hidden) $('#add-view').focus();
+  } catch (e) { fail(e); }
+  finally { writingDash = false; dirty(); }
+};
+document.addEventListener('visibilitychange', checkDash);
+window.addEventListener('focus', checkDash);
+window.addEventListener('pageshow', checkDash);
+setInterval(checkDash, 10000);
 
 /* ---- what can be shown: the Toon's own values, Home Assistant, MQTT ------ */
 
@@ -1578,7 +1637,7 @@ function scShow(page, init) {
   if (!$(`#sc-nav button[data-sub=${scPage}]`)) scPage = 'pages';
   for (const x of document.querySelectorAll('#sc-nav button')) x.classList.toggle('on', x.dataset.sub === scPage);
   for (const x of document.querySelectorAll('.sc-page')) x.hidden = x.dataset.page !== scPage;
-  if (!init) masonry();	/* at the start the tab lays itself out when it opens */
+  if (!init) { masonry(); checkDash(); }	/* at the start the tab lays itself out when it opens */
   try { localStorage.setItem('scPage', scPage); } catch (e) {}
 }
 for (const b of document.querySelectorAll('#sc-nav button')) b.onclick = () => scShow(b.dataset.sub);
@@ -2152,12 +2211,12 @@ $('#note-popup').onclick = () => notify({ title: T('Test'), message: T('A messag
   level: 'warning', buttons: [T('OK'), T('Later')] });
 $('#reset-dash').onclick = async () => {
   if (!confirm(T('Remove your pages and put back the standard ones?'))) return;
-  try { await api('dashboard/reset', ''); await loadDash(); say('Done', 'ok'); } catch (e) { fail(e); }
+  await saveDash(true);
 };
 
 async function loadStatus() {
   const s = await (await api('status')).json();
-  const rows = [['ReToon CE', s.version ? s.version + '-rc4' : 'own build'], ['Name', s.hostname], ['Address', s.ip], ['WiFi signal', s.wifi_signal ? `${s.wifi_signal} dBm` : '-'],
+  const rows = [['ReToon CE', s.version ? s.version + '-rc5' : 'own build'], ['Name', s.hostname], ['Address', s.ip], ['WiFi signal', s.wifi_signal ? `${s.wifi_signal} dBm` : '-'],
     ['Home Assistant', s.ha || '-'], ['MQTT', s.mqtt || '-'], ['Installation', s.boiler_link === 'ok' ? `${s.boiler_mode} — ${s.boiler_message}` : (s.boiler_message || 'not found')],
     ['Room', `${s.temperature} °C` + (s.humidity ? `, ${s.humidity} %` : '')], ['Running for', T`${Math.floor(s.uptime / 3600)} h ${Math.floor(s.uptime % 3600 / 60)} min`],
     ['System', s.system]];
@@ -2747,7 +2806,7 @@ function showTab(name) {
   for (const s of document.querySelectorAll('main > section')) s.hidden = s.id !== `tab-${name}`;
   $('#savebar').hidden = name !== 'screen';
   if (name === 'overview') loadOverview().catch(fail);
-  if (name === 'screen') { loadSettings().catch(fail); refreshScreen(); }
+  if (name === 'screen') { checkDash(); loadSettings().catch(fail); refreshScreen(); }
   if (name === 'thermostat') loadThermostat();
   if (name === 'connections') { loadSettings().catch(fail); loadTopics(); loadConnStatus().catch(() => {}); }
   if (name === 'apps') drawApps().catch(fail);
@@ -2766,8 +2825,10 @@ $('#lang').onchange = async () => {
     location.reload();
   } catch (e) { $('#lang').value = LANG; fail(e); }
 };
-$('#save').onclick = saveDash;
-$('#revert').onclick = () => { dash = JSON.parse(saved); render(); dirty(); };
+$('#save').onclick = () => saveDash();
+$('#revert').onclick = () => {
+  if (!$('#dash-conflict').hidden) return $('#dash-reload').click();
+  dash = JSON.parse(saved); render(); dirty(); };
 $('#add-view').onclick = () => {
   if (dash.views.length >= MAX_VIEWS) return alert(T`At most ${MAX_VIEWS} pages fit on the Toon.`);
   dash.views.push({ title: 'New page', type: 'retoon-grid', cards: [] }); cur = dash.views.length - 1; curDim = false; render(); dirty(); };

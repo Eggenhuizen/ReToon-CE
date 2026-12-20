@@ -242,25 +242,47 @@ case "$REQUEST_METHOD $PATH_INFO" in
 	ro
 	ok
 	;;
-"GET /dashboard")
-	reply "200 OK" "application/json"
-	if [ -s $DIR/dashboard.json ]; then cat $DIR/dashboard.json; else cat $DEFAULT; fi
-	;;
-"POST /dashboard")
-	tmp=/tmp/toon-dash.$$
-	body > $tmp || { rm -f $tmp; fail "Cannot read the dashboard" "500 Internal Server Error"; }
-	/usr/share/toon/web/cgi-bin/api --check-json dashboard "$tmp" || { rm -f $tmp; fail "Not a dashboard"; }
-	rw || fail "Cannot write the dashboard" "500 Internal Server Error"
-	if ! atomic_save "$tmp" "$DIR/dashboard.json"; then
-		rm -f $tmp; ro; fail "Cannot write the dashboard" "500 Internal Server Error"
+"GET /dashboard"|"POST /dashboard"|"POST /dashboard/reset")
+	# Pin the inode across hashing and reading. Writers replace it atomically.
+	dash_hash() {
+		file=$DIR/dashboard.json
+		[ -s "$file" ] || file=$DEFAULT
+		exec 8<"$file"
+		hash=$(sha256sum /proc/self/fd/8) || fail "Cannot read the dashboard" "500 Internal Server Error"
+		tag="\"${hash%% *}\""
+	}
+	if [ "$REQUEST_METHOD" = GET ]; then
+		dash_hash
+		printf 'ETag: %s\r\n' "$tag"
+		if [ "$HTTP_IF_NONE_MATCH" = "$tag" ]; then
+			reply "304 Not Modified" "application/json"
+		else
+			reply "200 OK" "application/json"
+			cat <&8
+		fi
+		exit 0
 	fi
-	rm -f $tmp
+	if [ "$PATH_INFO" = /dashboard ]; then
+		tmp=$(mktemp /tmp/toon-dash.XXXXXX) || fail "Cannot stage dashboard" "500 Internal Server Error"
+		trap 'rm -f "$tmp" "$BUS"' EXIT
+		body > "$tmp" || fail "Cannot read the dashboard" "500 Internal Server Error"
+		/usr/share/toon/web/cgi-bin/api --check-json dashboard "$tmp" || fail "Not a dashboard"
+	fi
+	exec 9>>/run/toon/dashboard-write.lock
+	flock -n 9 || fail "Try again" "409 Conflict"
+	if [ -n "$HTTP_IF_MATCH" ]; then
+		dash_hash
+		[ "$HTTP_IF_MATCH" = "$tag" ] || fail "Dashboard changed" "412 Precondition Failed"
+	fi
+	rw || fail "Cannot write the dashboard" "500 Internal Server Error"
+	if [ "$PATH_INFO" = /dashboard/reset ]; then
+		rm -f "$DIR/dashboard.json"
+	else
+		atomic_save "$tmp" "$DIR/dashboard.json"
+	fi || { ro; fail "Cannot write the dashboard" "500 Internal Server Error"; }
 	ro
-	ok
-	;;
-"POST /dashboard/reset")
-	rw && rm -f $DIR/dashboard.json
-	ro
+	dash_hash
+	printf 'ETag: %s\r\n' "$tag"
 	ok
 	;;
 "GET /settings")
