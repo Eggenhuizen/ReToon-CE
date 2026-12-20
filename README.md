@@ -26,7 +26,9 @@ The restricted CE API is available only to the verified Temperature Manager pack
 
 ## Versions and updates
 
-### 1.110-rc10
+### 1.110-rc10 · tested on Toon 2
+
+Verified on a physical Toon 2. The running display software and installed files matched this build. The settings service responded and the boiler connection was healthy.
 
 Keep the navigation bar and secondary shortcuts visible on dimmed Home grids up to seven rows. The first tap wakes the screen. Eight-row layouts stay full screen.
 
