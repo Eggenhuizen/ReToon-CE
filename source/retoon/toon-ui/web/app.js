@@ -269,7 +269,7 @@ function keepDimHome() {
   if (!dash.views[0] || !dash.views[0].dimmed) curDim = false;
 }
 const newDimmed = () => ({ type: 'retoon-grid',
-  cards: [{ type: 'custom:toon-clock', position: { x: 0, y: 0, w: 12, h: 8 } }] });
+  cards: [{ type: 'custom:toon-clock', position: { x: 0, y: 0, w: 12, h: 7 } }] });
 
 /* a page without the navigation bar: the whole screen, a row more */
 function hideBarBox(v) {
@@ -284,10 +284,13 @@ function hideBarBox(v) {
 
 /* ---- pages as a grid --------------------------------------------------------
    A page is a grid of 12 columns over its width; a row is a tile high (on
-   the screen 7 rows above the bar, 8 on the dimmed page). Each card has its
+   the screen 7 rows above the bar, 8 in full screen). Each card has its
    place: position { x, y, w, h } in cells. */
 const GRID_COLS = 12;
-const pageRows = () => curDim || (dash.views[cur] && dash.views[cur].hide_bar) ? 8 : 7;
+function dimRows(v) {
+  return v.hide_bar || (v.cards || []).some(c => (c.position?.y ?? 0) + (c.position?.h ?? 2) > 7) ? 8 : 7;
+}
+const pageRows = () => curDim ? dimRows(view()) : (dash.views[cur]?.hide_bar ? 8 : 7);
 const posOf = c => c.position;
 function overlaps(a, b) {
   return a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
@@ -432,7 +435,7 @@ function chooseCardDestination(card, source) {
   const dialog = $('#copy-card-dialog'), select = $('#copy-card-page');
   const targets = dash.views.map((v, i) => ({ view: v, label: v.title || T`Page ${i + 1}` }));
   if (dash.views[0]?.dimmed)
-    targets.push({ view: dash.views[0].dimmed, label: T('Home page (dimmed)'), limit: 8 });
+    targets.push({ view: dash.views[0].dimmed, label: T('Home page (dimmed)'), limit: dimRows(dash.views[0].dimmed) });
   const choices = targets.filter(t => t.view !== source);
   select.replaceChildren(...choices.map((t, i) => el('option', { value: i, textContent: t.label, translate: false })));
   $('#copy-card-form').onsubmit = ev => {
@@ -472,6 +475,9 @@ function render() {
   if (curDim) {
     $('#cards-title').textContent = T`Cards on "${T('Home page (dimmed)')}"`;
     props.replaceChildren(
+      el('p', { className: 'hint', textContent: pageRows() === 7 ?
+        'The navigation bar stays visible. The first tap only wakes the screen.' :
+        'Full screen. Cards in row eight or below hide the navigation bar.' }),
       el('p', { className: 'hint', textContent: 'Shown while the screen is dimmed (Screen, Brightness). A touch wakes the screen and shows the home page, without pressing anything.' }));
   } else {
   $('#cards-title').textContent = T`Cards on "${v.title || T`Page ${cur + 1}`}"`;
@@ -608,7 +614,7 @@ function gridCard(cards, ci) {
     el('span', { className: 'grip', textContent: '⠿', title: 'Drag to move' }),
     el('div', { className: 'tools' },
       el('button', { type: 'button', className: 'icon', textContent: '⧉', title: 'Duplicate card',
-        onclick: ev => { ev.stopPropagation(); copyCard(c, view(), curDim ? 8 : Infinity); } }),
+        onclick: ev => { ev.stopPropagation(); copyCard(c, view(), curDim ? pageRows() : Infinity); } }),
       ...(dash.views.length > 1 || dash.views[0]?.dimmed ? [
         el('button', { type: 'button', className: 'icon', textContent: '↗', title: 'Copy card to another page',
           onclick: ev => { ev.stopPropagation(); chooseCardDestination(c, view()); } })
@@ -2228,7 +2234,7 @@ $('#reset-dash').onclick = async () => {
 
 async function loadStatus() {
   const s = await (await api('status')).json();
-  const rows = [['ReToon CE', s.version ? s.version + '-rc9' : 'own build'], ['Name', s.hostname], ['Address', s.ip], ['WiFi signal', s.wifi_signal ? `${s.wifi_signal} dBm` : '-'],
+  const rows = [['ReToon CE', s.version ? s.version + '-rc10' : 'own build'], ['Name', s.hostname], ['Address', s.ip], ['WiFi signal', s.wifi_signal ? `${s.wifi_signal} dBm` : '-'],
     ['Home Assistant', s.ha || '-'], ['MQTT', s.mqtt || '-'], ['Installation', s.boiler_link === 'ok' ? `${s.boiler_mode} — ${s.boiler_message}` : (s.boiler_message || 'not found')],
     ['Room', `${s.temperature} °C` + (s.humidity ? `, ${s.humidity} %` : '')], ['Running for', T`${Math.floor(s.uptime / 3600)} h ${Math.floor(s.uptime % 3600 / 60)} min`],
     ['System', s.system]];

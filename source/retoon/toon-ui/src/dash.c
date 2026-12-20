@@ -22,7 +22,7 @@
    rows fill the page above the bar exactly (on a Toon 2 63 pixels); set
    in dash_init() from the screen. */
 #define FIT_ROWS	7
-#define DIM_ROWS	8	/* the dimmed page has no bar under it */
+#define DIM_ROWS	8	/* full-screen layouts */
 static int page_rows = FIT_ROWS;	/* of the page being built */
 #define TILE_H	tile_h
 #define ROW_H(n)	((n) * (TILE_H + GAP) - GAP)
@@ -3692,12 +3692,28 @@ static lv_obj_t *shield;
 static bool shield_down, is_dimmed;
 static bool touch_pass;		/* the waking touch may also press (dim_touch) */
 
-/* the bar: not over the dimmed page, and not on a page without it */
+/* Preserve full-screen dashboards whose bottom row would be covered. */
+static bool dim_fullscreen(cJSON *v)
+{
+	cJSON *c;
+
+	if (!is_grid_view(v) || cJSON_IsTrue(cJSON_GetObjectItemCaseSensitive(v, "hide_bar")))
+		return true;
+	cJSON_ArrayForEach(c, cJSON_GetObjectItemCaseSensitive(v, "cards")) {
+		cJSON *p = cJSON_GetObjectItemCaseSensitive(c, "position");
+		if (pos_int(p, "y", 0, MAX_ROWS - 1, 0) + pos_int(p, "h", 1, 16, 2) > FIT_ROWS)
+			return true;
+	}
+	return false;
+}
+
+static bool dim_full;
+
 static void bar_update(void)
 {
 	bool dimmed = dimpage && !lv_obj_has_flag(dimpage, LV_OBJ_FLAG_HIDDEN);
 
-	if (dimmed || (nviews && nobar[cur]))
+	if (dimmed ? dim_full : (nviews && nobar[cur]))
 		lv_obj_add_flag(bar, LV_OBJ_FLAG_HIDDEN);
 	else
 		lv_obj_remove_flag(bar, LV_OBJ_FLAG_HIDDEN);
@@ -3869,7 +3885,9 @@ bool dash_dim(bool on)
 	slide_stop();
 	lv_obj_remove_flag(dimpage, LV_OBJ_FLAG_HIDDEN);
 	lv_obj_move_foreground(dimpage);
-	lv_obj_add_flag(bar, LV_OBJ_FLAG_HIDDEN);
+	bar_update();
+	if (!dim_full)
+		lv_obj_move_foreground(bar);
 	t_tick = 0;	/* its clock at once */
 	return true;
 }
@@ -4312,16 +4330,17 @@ void dash_load(void)
 	if (nviews && cJSON_IsObject(v)) {
 		/* Keep the home grid origin when dimming. Only the bottom
 		   margin absorbs the difference between the bar and row eight. */
-		dimpage = new_page(lv_obj_get_parent(content), SCREEN_H);
+		dim_full = dim_fullscreen(v);
+		dimpage = new_page(lv_obj_get_parent(content), dim_full ? SCREEN_H : SCREEN_H - BAR_H);
 		int space = LV_MAX(0, SCREEN_H - ROW_H(DIM_ROWS));
 		int top = nobar[0] ? space / 2 : LV_MIN(S(14), space);
 		lv_obj_set_style_pad_top(dimpage, top, 0);
-		lv_obj_set_style_pad_bottom(dimpage, space - top, 0);
+		lv_obj_set_style_pad_bottom(dimpage, dim_full ? space - top : S(14), 0);
 		/* over the pages: covered where it has no cards */
 		lv_obj_set_style_bg_color(dimpage, lv_color_hex(C_BG), 0);
 		lv_obj_set_style_bg_opa(dimpage, LV_OPA_COVER, 0);
 		lv_obj_add_flag(dimpage, LV_OBJ_FLAG_HIDDEN);
-		page_rows = DIM_ROWS;
+		page_rows = dim_full ? DIM_ROWS : FIT_ROWS;
 		recording = !is_grid_view(v);
 		nrecs = 0;
 		build_view(dimpage, v);

@@ -1,0 +1,36 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+"""Check row boundaries and bar visibility on dim and wake."""
+from pathlib import Path
+from test_support import function, run
+src = (Path(__file__).parent/'../src/dash.c').read_text()
+run(r"""
+#include <assert.h>
+#include <stdbool.h>
+#include <cjson/cJSON.h>
+#include <string.h>
+#define LV_CLAMP(lo,v,hi) ((v)<(lo)?(lo):(v)>(hi)?(hi):(v))
+#define MAX_ROWS 64
+#define FIT_ROWS 7
+static bool dim_full, visible, nobar[1], dimpage=true;
+static int cur, nviews=1;
+static bool sleeping;
+#define lv_obj_has_flag(o,f) (!sleeping)
+#define lv_obj_add_flag(o,f) (visible=false)
+#define lv_obj_remove_flag(o,f) (visible=true)
+""" + ''.join(function(src,k) for k in ('jstr','pos_int','is_grid_view','dim_fullscreen','bar_update')) + r"""
+int main(void){
+ cJSON *v=cJSON_Parse("{\"type\":\"retoon-grid\",\"cards\":[{\"position\":{\"y\":5,\"h\":2}}]}");
+ assert(v && !dim_fullscreen(v));
+ cJSON *p=cJSON_GetObjectItem(cJSON_GetArrayItem(cJSON_GetObjectItem(v,"cards"),0),"position");
+ cJSON_SetNumberValue(cJSON_GetObjectItem(p,"h"),3);
+ assert(dim_fullscreen(v));
+ cJSON_SetNumberValue(cJSON_GetObjectItem(p,"h"),1);
+ cJSON_AddBoolToObject(v,"hide_bar",true);
+ assert(dim_fullscreen(v));
+ cJSON_Delete(v);
+ for(int mask=0;mask<8;mask++){
+   nobar[0]=mask&1; dim_full=mask&2; sleeping=mask&4;
+   bar_update(); assert(visible == !(sleeping ? dim_full : nobar[0]));
+ }
+}
+""", ['-lcjson'])
