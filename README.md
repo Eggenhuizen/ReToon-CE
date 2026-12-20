@@ -26,6 +26,10 @@ The restricted CE API is available only to the verified Temperature Manager pack
 
 ## Versions and updates
 
+### 1.110-rc11
+
+Hide primary navigation while dimmed. Keep secondary shortcuts and WiFi in place and restore primary navigation on wake.
+
 ### 1.110-rc10 · tested on Toon 2
 
 Verified on a physical Toon 2. The running display software and installed files matched this build. The settings service responded and the boiler connection was healthy.
