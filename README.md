@@ -26,11 +26,15 @@ The restricted CE API is available only to the verified Temperature Manager pack
 
 ## Versions and updates
 
-### 1.110-rc7
+### 1.110-rc7 · tested on Toon 2
 
 Set **Day brightness** and **Night brightness** separately under **Screen → Brightness**. Both follow the active theme. Automatic mode follows the Home Assistant sun state and falls back to the configured times. Switching themes leaves a dimmed or sleeping screen undisturbed. Existing installations retain their previous brightness for both themes until you change it.
 
 Tap **WiFi → Info** next to **Search again** to open the existing device information screen. Closing Info returns to the WiFi list. A long press on WiFi still opens Info directly. The separate navigation icon remains optional under **Screen → Other → Secondary navigation → Information icon**. Hiding it does not restrict access to login details. This replaces the separate status page tried in rc6.
+
+On a physical Toon 2, we measured the backlight at 30% while dimmed and 90% after waking the display in day mode. We also confirmed that the device stored the 50% night setting and that the separate Info icon was disabled. These percentages were the test settings.
+
+All 21 automated tests passed. They covered switching between day and night, keeping a dimmed or sleeping screen undisturbed, and the WiFi Info button’s layout and action. This release remains unverified on Toon 1 hardware.
 
 ### 1.110-rc5
 
