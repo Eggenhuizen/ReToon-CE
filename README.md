@@ -24,6 +24,34 @@ Starting with **1.110-rc3**, [Temperature Manager](source/retoon/toon-ui/ce-apps
 
 The restricted CE API is available only to the verified Temperature Manager package. It does not change the official app interface level. Installation starts with access off. The local package can be installed without access to GitHub.
 
+## Development and Stable
+
+Both channels are tracked on the local build machine. **Changing a channel never installs an update on a Toon.**
+
+| Channel | How it changes |
+| --- | --- |
+| **Development** | The build machine checks official ReToon releases daily. After a successful merge, ARM build and automated tests, it publishes the CE source to `main` with a release candidate tag such as `ce-1.110-rc11`. Development follows that tag. |
+| **Stable** | A maintainer selects a specific candidate for review. It stays fixed even if Development advances. A Stable release requires a review of the hardware tests and monitoring results, followed by explicit approval. It gets its own version, such as `1.110-CE.1`. |
+
+**The first Stable release is pending.** We selected `1.110-rc11` for a week of monitoring on a physical Toon 2. We check for restarts, loss of the boiler connection, memory growth and gaps in the measurements. We also check the controls on the display. A **tested on Toon 2** label in the [release notes](#versions-and-updates) records a hardware check. It does not by itself qualify a build for Stable.
+
+### Local installation on Toon 2
+
+GitHub hosts the source and version tags. The maintainer keeps the installation package on the local build machine and transfers it directly to the Toon over SSH. The Toon needs no GitHub account or internet access for this step.
+
+The current package updates an existing CE installation on ReToon 1.110 with a matching previous version and an authorised Temperature Manager app. **Do not flash the package as a firmware image.** For a fresh build, see [Start contributing](#start-contributing). The local deployment tools are separate from this repository.
+
+1. Back up the configuration and confirm how to restore the previous version. Check the Toon model, base firmware and installed CE files against the package requirements.
+2. Verify the package checksums and compare the display and API binaries with the selected local build.
+3. After explicit approval, transfer the package and restart the display software. The heating service stays running.
+4. Verify the running version, settings, boiler connection and app permissions. Test the changed controls on the display before recording the hardware test.
+
+The upstream setup app and built-in firmware updater install official ReToon images. An official update can remove CE features. Keep automatic firmware installation off to stay on CE.
+
+### How we track upstream changes
+
+We verify the source commit because an official release tag can point to an earlier revision. For example, the source for 1.110 is [d321e76](https://github.com/ToonSoftwareCollective/ReToon-images/commit/d321e76bcb4ca54e9d86b9471910824f892c20ae). Merge conflicts or failed checks leave the previous CE version in place. If `main` has independent contributions, publication pauses for review. The next daily check retries a failed push.
+
 ## Versions and updates
 
 ### 1.110-rc11 · tested on Toon 2
@@ -86,12 +114,6 @@ On a physical Toon 2, we used simulated taps to confirm that both 3×1 air condi
 - The moon shortcut on Home activates the configured dim mode with one tap.
 
 On a physical Toon 2 we opened Temperature Manager from an existing shortcut, checked all four presets and the weekly overview, and tested dimming and waking the display. Heating settings and the schedule stayed unchanged. Automated tests covered saving changes, validation, conflicting edits and permission checks. Toon 1 remains unverified for this release.
-
-### Updating CE
-
-This repository contains source code. The upstream setup app and the built-in firmware updater download official ReToon images. An official update can remove CE features. Keep automatic firmware installation off if you want to stay on CE.
-
-We check official releases daily on a separate build machine. We verify the source commit because the release tag can point to an earlier revision. For example, the source for 1.110 is [d321e76](https://github.com/ToonSoftwareCollective/ReToon-images/commit/d321e76bcb4ca54e9d86b9471910824f892c20ae). Clean merges go through an ARM build and tests. Conflicts or failures leave the previous CE branch in place. After all automated checks pass, the build machine pushes the CE source to `main` and creates a matching version tag in this private repository. If `main` has independent contributions, publication pauses for review. A failed push is retried during the next daily check. Firmware installation on the Toon remains manual.
 
 ## Start contributing
 
