@@ -1,5 +1,5 @@
 #!/bin/sh
-# Modified by ReToon CE, 2026-12-19.
+# Modified by ReToon CE, 2026-12-20.
 # Toon web interface: the small API behind the pages in /usr/share/toon/web.
 # Runs under lighttpd (basic auth for everything, see S51toon-web),
 # started by cgi-bin/api (src/toon-api.c), which answers GET /status,
@@ -114,7 +114,17 @@ save_conf() {	# file, allowed keys...
 	body | tr -d '\r' > $tmp.in || fail "Cannot read the settings" "500 Internal Server Error"
 	: > $tmp
 	for key in "$@"; do
-		line=$(grep -m 1 "^$key=" $tmp.in) && echo "$line" >> $tmp
+		line=$(grep -m 1 "^$key=" $tmp.in)
+		if [ "$key" = dashboard_font ]; then
+			# Older settings forms omit the font. Keep the existing choice.
+			choice=${line:-dashboard_font=${old_font:-inter}}
+			case "${choice#dashboard_font=}" in
+			inter|sourcesans3|nunito|lato|notosans|rubik|montserrat|mulish|plusjakartasans|roboto) ;;
+			*) rm -f "$tmp" "$tmp.in"; fail "Unknown dashboard font" ;;
+			esac
+			line=$choice
+		fi
+		[ -z "$line" ] || printf '%s\n' "$line" >> "$tmp"
 	done
 	rm -f $tmp.in
 	rw || fail "Cannot write the settings" "500 Internal Server Error"
@@ -337,6 +347,7 @@ case "$REQUEST_METHOD $PATH_INFO" in
 "brightness":"$(esc "$(val $DIR/ui.conf brightness)")","dim_after":"$(esc "$(val $DIR/ui.conf dim_after)")",
 "night_dim_level":"$(esc "$(val $DIR/ui.conf night_dim_level)")",
 "dim_level":"$(esc "$(val $DIR/ui.conf dim_level)")","dim_grey":"$(esc "$(val $DIR/ui.conf dim_grey)")","dim_touch":"$(esc "$(val $DIR/ui.conf dim_touch)")",
+"dashboard_font":"$(esc "$(val $DIR/ui.conf dashboard_font)")",
 "theme_mode":"$(esc "$(val $DIR/ui.conf theme_mode)")",
 "theme_day_from":"$(esc "$(val $DIR/ui.conf theme_day_from)")",
 "theme_night_from":"$(esc "$(val $DIR/ui.conf theme_night_from)")",
@@ -366,9 +377,14 @@ JSON
 	rm -f $T
 	;;
 "POST /settings/ui")
+	old_font=$(val "$DIR/ui.conf" dashboard_font)
 	save_conf $DIR/ui.conf brightness night_brightness dim_after dim_level night_dim_level dim_grey dim_touch home_auto home_after page_anim nav_icons_only nav_status nav_mqtt nav_ha nav_clock nav_info thermostat_buttons \
-		theme_mode theme_day_from theme_night_from theme_day_bg theme_day_card theme_day_text theme_day_accent theme_night_bg theme_night_card theme_night_text theme_night_accent theme_day_bar theme_night_bar \
+		dashboard_font theme_mode theme_day_from theme_night_from theme_day_bg theme_day_card theme_day_text theme_day_accent theme_night_bg theme_night_card theme_night_text theme_night_accent theme_day_bar theme_night_bar \
 		sleep_off off_from off_to
+	new_font=$(val "$DIR/ui.conf" dashboard_font)
+	if [ "${old_font:-inter}" != "${new_font:-inter}" ]; then
+		(/etc/init.d/S50toon-ui restart >/dev/null 2>&1 &)
+	fi
 	ok
 	;;
 "POST /settings/language")

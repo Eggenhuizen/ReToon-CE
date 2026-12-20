@@ -1,4 +1,4 @@
-/* Modified by ReToon CE, 2026-12-19. */
+/* Modified by ReToon CE, 2026-12-20. */
 /* Toon web interface: page editor, import from Home Assistant, settings. */
 'use strict';
 const $ = (s, el = document) => el.querySelector(s);
@@ -2156,7 +2156,7 @@ $('#f-topics').onsubmit = async ev => {
 };
 
 /* brightness, screen off and the pages are one settings file: each Save sends all */
-const themeDefaults = {"theme_mode":"night","theme_day_from":"07:00","theme_night_from":"20:00","theme_day_bg":"#f1f4f8","theme_day_card":"#ffffff","theme_day_text":"#172335","theme_day_accent":"#145f9e","theme_night_bg":"#000000","theme_night_card":"#1c222d","theme_night_text":"#e9edf3","theme_night_accent":"#4da3ff","theme_day_bar":"#dce5ef","theme_night_bar":"#151a23"};
+const themeDefaults = {"dashboard_font":"inter","theme_mode":"night","theme_day_from":"07:00","theme_night_from":"20:00","theme_day_bg":"#f1f4f8","theme_day_card":"#ffffff","theme_day_text":"#172335","theme_day_accent":"#145f9e","theme_night_bg":"#000000","theme_night_card":"#1c222d","theme_night_text":"#e9edf3","theme_night_accent":"#4da3ff","theme_day_bar":"#dce5ef","theme_night_bar":"#151a23"};
 const saveUi = async ev => {
   ev.preventDefault();
   const f = $('#f-ui'), h = $('#f-home'), o = $('#f-off');
@@ -2234,7 +2234,7 @@ $('#reset-dash').onclick = async () => {
 
 async function loadStatus() {
   const s = await (await api('status')).json();
-  const rows = [['ReToon CE', s.version ? s.version + '-rc11' : 'own build'], ['Name', s.hostname], ['Address', s.ip], ['WiFi signal', s.wifi_signal ? `${s.wifi_signal} dBm` : '-'],
+  const rows = [['ReToon CE', s.version ? s.version + '-rc12' : 'own build'], ['Name', s.hostname], ['Address', s.ip], ['WiFi signal', s.wifi_signal ? `${s.wifi_signal} dBm` : '-'],
     ['Home Assistant', s.ha || '-'], ['MQTT', s.mqtt || '-'], ['Installation', s.boiler_link === 'ok' ? `${s.boiler_mode} — ${s.boiler_message}` : (s.boiler_message || 'not found')],
     ['Room', `${s.temperature} °C` + (s.humidity ? `, ${s.humidity} %` : '')], ['Running for', T`${Math.floor(s.uptime / 3600)} h ${Math.floor(s.uptime % 3600 / 60)} min`],
     ['System', s.system]];

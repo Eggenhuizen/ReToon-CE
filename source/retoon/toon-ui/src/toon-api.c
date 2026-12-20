@@ -1,4 +1,4 @@
-/* Modified by ReToon CE, 2026-12-19. */
+/* Modified by ReToon CE, 2026-12-20. */
 // SPDX-License-Identifier: GPL-2.0-or-later
 /*
  * toon-api: cgi-bin/api of the web interface. The pages ask GET /status
@@ -557,6 +557,7 @@ static void settings(void)
 	js("nav_ha", v(ui, "nav_ha"), 0);
 	js("nav_clock", v(ui, "nav_clock"), 0);
 	js("nav_info", v(ui, "nav_info"), 0);
+	js("dashboard_font", v(ui, "dashboard_font"), 0);
 	js("theme_mode", v(ui, "theme_mode"), 0);
 	js("theme_day_from", v(ui, "theme_day_from"), 0);
 	js("theme_night_from", v(ui, "theme_night_from"), 0);

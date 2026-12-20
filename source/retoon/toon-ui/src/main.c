@@ -1,4 +1,4 @@
-/* Modified by ReToon CE, 2026-12-19. */
+/* Modified by ReToon CE, 2026-12-20. */
 // SPDX-License-Identifier: GPL-2.0-or-later
 /*
  * toon-ui: the Toon 2 screen.
@@ -37,6 +37,7 @@ extern lv_obj_t *test_ta;
 
 static volatile sig_atomic_t stop;
 static void on_signal(int sig) { (void)sig; stop = 1; }
+static bool custom_dashboard_font;
 
 /* ---- fonts and icons --------------------------------------------------- */
 
@@ -65,10 +66,82 @@ static void *load_file(const char *name, size_t *len)
 
 static lv_font_t *font(const char *file, int size, int cache)
 {
+	/* Each size needs its own glyph cache. Share the immutable TTF bytes. */
+	static struct { char name[48]; void *data; size_t len; } faces[8];
+	for (size_t i = 0; i < sizeof(faces) / sizeof(faces[0]); ++i) {
+		if (!faces[i].data) {
+			faces[i].data = load_file(file, &faces[i].len);
+			snprintf(faces[i].name, sizeof(faces[i].name), "%s", file);
+		}
+		if (!strcmp(faces[i].name, file))
+			return lv_tiny_ttf_create_data_ex(faces[i].data, faces[i].len, size,
+							 LV_FONT_KERNING_NONE, cache);
+	}
+	/* Keep working if a future screen needs more faces. */
 	size_t len;
 	void *data = load_file(file, &len);
-
 	return lv_tiny_ttf_create_data_ex(data, len, size, LV_FONT_KERNING_NONE, cache);
+}
+
+static void dashboard_fonts(bool rescue)
+{
+	static const char *const families[] = {
+		"sourcesans3", "nunito", "lato", "notosans", "rubik", "montserrat", "mulish", "plusjakartasans", "roboto"
+	};
+	const char *regular = "Inter-Regular.ttf", *heading = "Inter-SemiBold.ttf";
+	const char *medium = rescue ? heading : "Inter-Medium.ttf";
+	char selected[32], regular_file[48], heading_file[48];
+	char path[128];
+
+	if (!rescue && !file_value(UI_CONF, "dashboard_font", selected, sizeof(selected))) {
+		for (size_t i = 0; i < sizeof(families) / sizeof(families[0]); i++) {
+			if (strcmp(selected, families[i]))
+				continue;
+			snprintf(regular_file, sizeof(regular_file), "%s-Regular.ttf", families[i]);
+			snprintf(heading_file, sizeof(heading_file), "%s-Heading.ttf", families[i]);
+			snprintf(path, sizeof(path), FONT_DIR "/%s", regular_file);
+			if (access(path, R_OK))
+				break;
+			snprintf(path, sizeof(path), FONT_DIR "/%s", heading_file);
+			if (access(path, R_OK))
+				break;
+			regular = regular_file;
+			heading = medium = heading_file;
+			custom_dashboard_font = true;
+			break;
+		}
+	}
+	f_small = font(regular, S(16), 256);
+	f_body = font(regular, S(19), 256);
+	f_head = font(heading, S(22), 160);
+	f_mid = font(medium, S(34), 48);
+}
+
+const lv_font_t *clock_text_font(const lv_font_t *normal)
+{
+	static lv_font_t *small, *body, *head, *mid;
+	lv_font_t **original;
+	const char *file;
+	int size, cache;
+
+	if (!custom_dashboard_font)
+		return normal;
+	if (normal == f_small) {
+		original = &small; file = "Inter-Regular.ttf"; size = 16; cache = 256;
+	} else if (normal == f_body) {
+		original = &body; file = "Inter-Regular.ttf"; size = 19; cache = 256;
+	} else if (normal == f_head) {
+		original = &head; file = "Inter-SemiBold.ttf"; size = 22; cache = 160;
+	} else if (normal == f_mid) {
+		original = &mid; file = "Inter-Medium.ttf"; size = 34; cache = 48;
+	} else {
+		return normal;
+	}
+	if (!*original) {
+		*original = font(file, S(size), cache);
+		(*original)->fallback = normal->fallback;
+	}
+	return *original;
 }
 
 /* the icon font: the file once (1.3 MB), shared by every size */
@@ -341,7 +414,7 @@ void info_open(void)
 	lv_obj_set_style_text_font(l, f_body, 0);
 	lv_obj_set_style_text_color(l, lv_color_hex(C_MUTED), 0);
 	if (version[0])
-		lv_label_set_text_fmt(l, "%s-rc11", version);
+		lv_label_set_text_fmt(l, "%s-rc12", version);
 	else
 		lv_label_set_text(l, tr("own build"));
 	lv_obj_align_to(l, b, LV_ALIGN_OUT_RIGHT_BOTTOM, S(16), 0);
@@ -843,11 +916,7 @@ int main(int argc, char **argv)
 	lv_indev_set_scroll_limit(indev, S(24));	/* as the touch screen */
 	tapsound_init(indev);	/* the test taps (retoon/ui/set) too */
 
-	f_small = font("Inter-Regular.ttf", S(16), 256);
-	f_body = font("Inter-Regular.ttf", S(19), 256);
-	f_head = font("Inter-SemiBold.ttf", S(22), 160);
-	/* the initrd carries only the two fonts its screens need */
-	f_mid = font(rescue ? "Inter-SemiBold.ttf" : "Inter-Medium.ttf", S(34), 48);
+	dashboard_fonts(rescue);
 	f_big = rescue ? f_mid : font("InterDisplay-Light.ttf", S(78), 24);
 	i_tiny = icon_size(S(18), 8);	/* badges */
 	i_small = icon_size(S(26), 128);

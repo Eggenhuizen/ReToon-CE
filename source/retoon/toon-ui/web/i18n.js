@@ -1,4 +1,4 @@
-/* Modified by ReToon CE, 2026-12-19. */
+/* Modified by ReToon CE, 2026-12-20. */
 /* The web interface in Dutch (the default) or English.
  * The page and app.js are written in English. Plain texts are translated as
  * they appear on the page (a MutationObserver looks them up in NL); texts
@@ -462,6 +462,7 @@ const NL = {
   'Keep a log of thermostat changes': 'Wijzigingen van de thermostaat bijhouden',
   'A line for each change of the target, preset, hold or week program, with where it came from: the screen, the web interface, Home Assistant, an app, or the week program itself. Kept on the Toon, also over a restart. Off by default.': 'Een regel voor elke wijziging van de doeltemperatuur, stand, tijdelijke of vaste keuze of het weekprogramma, met waar die vandaan kwam: het scherm, de webinterface, Home Assistant, een app of het weekprogramma zelf. Bewaard op de Toon, ook na een herstart. Standaard uit.',
   'Show the log': 'Log tonen', 'Nothing logged yet.': 'Nog niets bijgehouden.', 'The log is off.': 'Het bijhouden staat uit.',
+  'Dashboard font': 'Dashboardlettertype', 'Inter is the default. Changing the font restarts the screen interface. Clocks keep their existing font.': 'Inter is de standaard. Een ander lettertype herstart de scherminterface. Klokken behouden hun lettertype.',
 };
 
 /* texts the Toon's programs make with values in them */
