@@ -1355,7 +1355,9 @@ async function loadSettings() {
     bbox.append(zrow('Address', lanIps.split(/\s+/).map(a => a + ':1883').join(', ')));
   ui.brightness.value = s.brightness || 80;
   ui.night_brightness.value = s.night_brightness || ui.brightness.value;
-  ui.dim_after.value = s.dim_after; ui.dim_level.value = s.dim_level; ui.dim_grey.checked = s.dim_grey === '1'; ui.dim_touch.checked = s.dim_touch === '1';
+  ui.dim_after.value = s.dim_after; ui.dim_level.value = s.dim_level || '10';
+  ui.night_dim_level.value = s.night_dim_level || ui.dim_level.value;
+  ui.dim_grey.checked = s.dim_grey === '1'; ui.dim_touch.checked = s.dim_touch === '1';
   const off = $('#f-off'); off.sleep_off.checked = s.sleep_off === '1'; off.off_from.value = s.off_from || ''; off.off_to.value = s.off_to || '';
   const theme = $('#f-theme');
   for (const [key, fallback] of Object.entries(themeDefaults)) theme.elements[key].value = s[key] || fallback; themeTimes();
@@ -2153,7 +2155,9 @@ const saveUi = async ev => {
   try {
     await api('settings/ui', lines({ brightness: Math.min(100, Math.max(5, parseInt(f.brightness.value) || 80)),
       night_brightness: Math.min(100, Math.max(5, parseInt(f.night_brightness.value) || parseInt(f.brightness.value) || 80)),
-      dim_after: parseInt(f.dim_after.value) || 0, dim_level: Math.min(100, Math.max(0, isNaN(parseInt(f.dim_level.value)) ? 10 : parseInt(f.dim_level.value))), dim_grey: f.dim_grey.checked ? 1 : 0, dim_touch: f.dim_touch.checked ? 1 : 0, sleep_off: o.sleep_off.checked ? 1 : 0, off_from: o.off_from.value || '', off_to: o.off_to.value || '', home_auto: h.home_auto.checked ? 1 : 0, home_after: Math.min(3600, Math.max(3, parseInt(h.home_after.value) || 10)), page_anim: h.page_anim.checked ? 1 : 0, nav_icons_only: h.nav_icons_only.checked ? 1 : 0,
+      dim_after: parseInt(f.dim_after.value) || 0, dim_level: Math.min(100, Math.max(0, Number(f.dim_level.value || 10))),
+      night_dim_level: Math.min(100, Math.max(0, Number(f.night_dim_level.value || f.dim_level.value || 10))),
+      dim_grey: f.dim_grey.checked ? 1 : 0, dim_touch: f.dim_touch.checked ? 1 : 0, sleep_off: o.sleep_off.checked ? 1 : 0, off_from: o.off_from.value || '', off_to: o.off_to.value || '', home_auto: h.home_auto.checked ? 1 : 0, home_after: Math.min(3600, Math.max(3, parseInt(h.home_after.value) || 10)), page_anim: h.page_anim.checked ? 1 : 0, nav_icons_only: h.nav_icons_only.checked ? 1 : 0,
       nav_mqtt: h.nav_mqtt.checked ? 1 : 0, nav_ha: h.nav_ha.checked ? 1 : 0, nav_clock: h.nav_clock.checked ? 1 : 0,
       nav_info: h.nav_info.checked ? 1 : 0,
       ...theme,
@@ -2220,7 +2224,7 @@ $('#reset-dash').onclick = async () => {
 
 async function loadStatus() {
   const s = await (await api('status')).json();
-  const rows = [['ReToon CE', s.version ? s.version + '-rc7' : 'own build'], ['Name', s.hostname], ['Address', s.ip], ['WiFi signal', s.wifi_signal ? `${s.wifi_signal} dBm` : '-'],
+  const rows = [['ReToon CE', s.version ? s.version + '-rc8' : 'own build'], ['Name', s.hostname], ['Address', s.ip], ['WiFi signal', s.wifi_signal ? `${s.wifi_signal} dBm` : '-'],
     ['Home Assistant', s.ha || '-'], ['MQTT', s.mqtt || '-'], ['Installation', s.boiler_link === 'ok' ? `${s.boiler_mode} — ${s.boiler_message}` : (s.boiler_message || 'not found')],
     ['Room', `${s.temperature} °C` + (s.humidity ? `, ${s.humidity} %` : '')], ['Running for', T`${Math.floor(s.uptime / 3600)} h ${Math.floor(s.uptime % 3600 / 60)} min`],
     ['System', s.system]];

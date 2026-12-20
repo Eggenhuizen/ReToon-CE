@@ -108,9 +108,10 @@
       <h2>Brightness</h2>
       <label>Day brightness (%) <input name="brightness" type="number" min="5" max="100" required inputmode="numeric"></label>
       <label>Night brightness (%) <input name="night_brightness" type="number" min="5" max="100" required inputmode="numeric"></label>
-      <p class="hint">Brightness follows the active theme. Choose Automatic under Theme to switch between day and night. Dimmed brightness applies to both.</p>
+      <p class="hint">Brightness follows the active theme. Choose Automatic under Theme to switch between day and night. Set dimmed brightness to 0% to turn the screen off when dimmed.</p>
       <label>Dim after (seconds, 0 = never) <input name="dim_after" inputmode="numeric" placeholder="0"></label>
-      <label>Dimmed brightness (%) <input name="dim_level" inputmode="numeric" placeholder="10"></label>
+      <label>Dimmed by day (%) <input name="dim_level" type="number" min="0" max="100" required inputmode="numeric"></label>
+      <label>Dimmed at night (%) <input name="night_dim_level" type="number" min="0" max="100" required inputmode="numeric"></label>
       <label class="check"><input type="checkbox" name="dim_grey">Grey instead of colour while dimmed</label>
       <label class="check"><input type="checkbox" name="dim_touch">Buttons work at once on the dimmed screen</label>
       <p class="hint">Without this, the first touch only wakes the screen. It always does when the screen is off, or shows its own page while dimmed.</p>

@@ -335,6 +335,7 @@ case "$REQUEST_METHOD $PATH_INFO" in
 "broker_listening":"$(esc "$(cut -d' ' -f2 /run/toon/broker.ips 2>/dev/null | tr '\n' ' ')")",
 "night_brightness":"$(esc "$(val $DIR/ui.conf night_brightness)")",
 "brightness":"$(esc "$(val $DIR/ui.conf brightness)")","dim_after":"$(esc "$(val $DIR/ui.conf dim_after)")",
+"night_dim_level":"$(esc "$(val $DIR/ui.conf night_dim_level)")",
 "dim_level":"$(esc "$(val $DIR/ui.conf dim_level)")","dim_grey":"$(esc "$(val $DIR/ui.conf dim_grey)")","dim_touch":"$(esc "$(val $DIR/ui.conf dim_touch)")",
 "theme_mode":"$(esc "$(val $DIR/ui.conf theme_mode)")",
 "theme_day_from":"$(esc "$(val $DIR/ui.conf theme_day_from)")",
@@ -365,7 +366,7 @@ JSON
 	rm -f $T
 	;;
 "POST /settings/ui")
-	save_conf $DIR/ui.conf brightness night_brightness dim_after dim_level dim_grey dim_touch home_auto home_after page_anim nav_icons_only nav_status nav_mqtt nav_ha nav_clock nav_info thermostat_buttons \
+	save_conf $DIR/ui.conf brightness night_brightness dim_after dim_level night_dim_level dim_grey dim_touch home_auto home_after page_anim nav_icons_only nav_status nav_mqtt nav_ha nav_clock nav_info thermostat_buttons \
 		theme_mode theme_day_from theme_night_from theme_day_bg theme_day_card theme_day_text theme_day_accent theme_night_bg theme_night_card theme_night_text theme_night_accent theme_day_bar theme_night_bar \
 		sleep_off off_from off_to
 	ok

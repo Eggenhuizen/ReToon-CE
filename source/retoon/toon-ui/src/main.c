@@ -341,7 +341,7 @@ void info_open(void)
 	lv_obj_set_style_text_font(l, f_body, 0);
 	lv_obj_set_style_text_color(l, lv_color_hex(C_MUTED), 0);
 	if (version[0])
-		lv_label_set_text_fmt(l, "%s-rc7", version);
+		lv_label_set_text_fmt(l, "%s-rc8", version);
 	else
 		lv_label_set_text(l, tr("own build"));
 	lv_obj_align_to(l, b, LV_ALIGN_OUT_RIGHT_BOTTOM, S(16), 0);
@@ -596,7 +596,8 @@ static void dim_poll(void)
 	static uint32_t t_conf;
 	static struct timespec mt_conf = { -1, 0 };
 	static int day_level = -1, night_level = -1;
-	static int dim_after, dim_level = 10, saved = -1, normal = -1;
+	static int day_dim = 10, night_dim = 10, dim_level = 10;
+	static int dim_after, saved = -1, normal = -1;
 	static int home_after = 10;	/* back to the home page after; 0 = stay */
 	static bool dim_grey;
 	static bool dim_touch;		/* the touch that wakes a dimmed screen also presses */
@@ -631,8 +632,10 @@ static void dim_poll(void)
 			     LV_CLAMP(3, atoi(buf), 3600);
 		if (saved >= 0)
 			set_grey(dim_grey);
-		int level = file_value(UI_CONF, "dim_level", buf, sizeof(buf)) ? 10 :
-			    LV_CLAMP(0, atoi(buf), 100);
+		day_dim = file_value(UI_CONF, "dim_level", buf, sizeof(buf)) ? 10 :
+			  LV_CLAMP(0, atoi(buf), 100);
+		night_dim = file_value(UI_CONF, "night_dim_level", buf, sizeof(buf)) || !*buf ?
+			    day_dim : LV_CLAMP(0, atoi(buf), 100);
 
 		sleep_off = !file_value(UI_CONF, "sleep_off", buf, sizeof(buf)) && atoi(buf) == 1;
 		off_from = off_to = -1;
@@ -644,12 +647,6 @@ static void dim_poll(void)
 			off_from = off_to = -1;
 		t_mode = 0;	/* look again at once */
 
-		/* a new dimmed level shows at once when the screen is dimmed */
-		if (level != dim_level && saved >= 0 && !off_mode) {
-			backlight_set(level);
-			seen = -1;	/* our own change, no wake */
-		}
-		dim_level = level;
 		/* Older dashboards use the same brightness for both themes. */
 		day_level = night_level = -1;
 		if (!file_value(UI_CONF, "brightness", buf, sizeof(buf)) && atoi(buf) > 0)
@@ -661,7 +658,8 @@ apply:
 	/* Follow the active palette, including sun changes without a config write.
 	   Never wake a dimmed or switched-off screen at sunrise. */
 	{
-		int target = dash_theme_day() || night_level < 0 ? day_level : night_level;
+		bool day = dash_theme_day();
+		int target = day || night_level < 0 ? day_level : night_level;
 
 		if (target > 0 && target != normal) {
 			bool first = normal < 0;
@@ -671,6 +669,16 @@ apply:
 				saved = target;
 			else if (first || backlight_get() > 0) {
 				backlight_set(target);
+				seen = -1;
+			}
+		}
+		int dim = day ? day_dim : night_dim;
+		if (dim != dim_level) {
+			dim_level = dim;
+			/* Change the dimmed level without treating it as a wake.
+			   Respect scheduled shutdown and external screen-off commands. */
+			if (saved >= 0 && !off_mode && !off_at) {
+				backlight_set(LV_MIN(saved, dim_level));
 				seen = -1;
 			}
 		}
@@ -698,7 +706,7 @@ apply:
 		}
 		/* already dimmed: off now, or back to the dimmed level */
 		if (off_mode != was && saved >= 0 && !off_at) {
-			backlight_set(off_mode ? 0 : dim_level);
+			backlight_set(off_mode ? 0 : LV_MIN(saved, dim_level));
 			seen = -1;	/* our own change, no wake */
 		}
 	}

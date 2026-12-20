@@ -26,6 +26,10 @@ The restricted CE API is available only to the verified Temperature Manager pack
 
 ## Versions and updates
 
+### 1.110-rc8
+
+Under **Screen → Brightness**, set **Dimmed by day** and **Dimmed at night** separately. Both follow the active theme, including when you tap the moon. A theme change updates an already dimmed screen without waking it. Scheduled screen-off periods still take priority. Set either dimmed level to 0% to switch the screen off when it dims. Until you choose a night value, the existing dimmed level applies to both themes.
+
 ### 1.110-rc7 · tested on Toon 2
 
 Set **Day brightness** and **Night brightness** separately under **Screen → Brightness**. Both follow the active theme. Automatic mode follows the Home Assistant sun state and falls back to the configured times. Switching themes leaves a dimmed or sleeping screen undisturbed. Existing installations retain their previous brightness for both themes until you change it.
