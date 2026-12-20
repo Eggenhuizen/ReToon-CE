@@ -26,9 +26,12 @@ The restricted CE API is available only to the verified Temperature Manager pack
 
 ## Versions and updates
 
-### 1.110-rc4
+### 1.110-rc4 · tested on Toon 2
 
-Sensor tiles with an unused climate preset control can now shrink to one row. Drag the resize handle upwards and save the dashboard. Existing layouts keep their dimensions until you resize them. Tiles with working preset buttons still need two rows.
+- The dashboard editor and the Toon display now ignore climate preset buttons on read-only sensor tiles. This frees up the empty second row.
+- To shrink a **3×2** sensor tile to **3×1**, drag the resize handle upwards and save the dashboard. Existing layouts keep their dimensions until you resize them. Tiles with working preset buttons still need two rows.
+
+On a physical Toon 2, we used simulated taps to confirm that both 3×1 air conditioning tiles on Home opened the correct page. Temperature Manager retained its permission and heating settings stayed unchanged. All 19 automated ReToon tests passed. A separate automated drag test confirmed the resize behaviour in the editor. Toon 1 remains unverified for this release.
 
 ### 1.110-rc3 · tested on Toon 2
 
