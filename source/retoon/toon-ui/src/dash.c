@@ -1768,8 +1768,11 @@ static lv_obj_t *add_stepper(struct card *c, lv_obj_t *parent, int w, int h, con
 
 /* ---- cards ------------------------------------------------------------- */
 
-static bool known_feature(const char *t)
+static bool known_feature(const char *t, const char *entity)
 {
+	/* A sensor cannot offer climate presets. Keep its tile one row high. */
+	if (entity && !strncmp(entity, "sensor.", 7) && t && !strcmp(t, "climate-preset-modes"))
+		return false;
 	return t && (!strcmp(t, "light-brightness") || !strcmp(t, "media-player-volume-slider") ||
 		     !strcmp(t, "cover-position") || !strcmp(t, "cover-open-close") ||
 		     !strcmp(t, "target-temperature") || !strcmp(t, "select-options") ||
@@ -1809,7 +1812,7 @@ static lv_obj_t *tile(lv_obj_t *parent, cJSON *cfg, const char *entity, int w)
 		h += FEAT_H - 4;
 	}
 	cJSON_ArrayForEach(f, cJSON_GetObjectItemCaseSensitive(cfg, "features"))
-		if (known_feature(jstr(f, "type")) && !c->feature) {
+		if (known_feature(jstr(f, "type"), entity) && !c->feature) {
 			c->feature = jstr(f, "type");
 			c->feat = f;
 			h += FEAT_H - 4;

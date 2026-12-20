@@ -484,12 +484,21 @@ let screenSize = [1024, 600];	/* the Toon's, as its screen picture says */
 /* the rows a card shows itself in on the Toon (its first size), and how far
    it can be made smaller or larger ([columns, rows], columns of the page's
    12); fixed: its height cannot change */
+// Match known_feature in dash.c without changing imported card data.
+function tileFeatureAllowed(c, type) {
+  return type !== 'climate-preset-modes' || !String(c.entity || '').startsWith('sensor.');
+}
+
+function tileControl(c) {
+  return (c.features || []).find(f => f && f.type && FEATURES[f.type] && tileFeatureAllowed(c, f.type));
+}
+
 function sizeRules(c) {
   if (toonCard(c) !== c) c = { grid_options: c.grid_options, ...toonCard(c) };
   const t = c.type || '';
   let auto = 2, min = [2, 1], max = [12, 16], fixed = false;
   if (t === 'tile') {
-    auto = (c.features || []).some(f => f.type && FEATURES[f.type]) ? 2 : 1;
+    auto = tileControl(c) ? 2 : 1;
     min = [2, auto];
   } else if (t === 'heading') {
     auto = 1; fixed = true;
@@ -825,10 +834,12 @@ function editCard(cards, index, at) {
         i.oninput = () => { if (i.value.trim()) c[key] = i.value.trim(); else delete c[key]; };
         return el('label', { textContent: label }, i);
       };
+      let refreshTileControls;
       if (c.type === 'tile' || c.type === 'thermostat') {
         const want = c.type === 'thermostat' ? e => e.id.startsWith('climate.') || e.id === 'toon.thermostat' : null;
         kids.push(el('label', { textContent: 'Shows' }), ...entityPicker(() => c.entity, id => {
           c.entity = id;
+          if (refreshTileControls) refreshTileControls();
           if (OPTION_LISTS[((c.features || [])[0] || {}).type] && entities.some(e => e.id === id)) setTimeout(draw);
           /* the display is of little use without its slider: put it there */
           if (id === 'toon.display' && c.type === 'tile' && !c.features) { c.features = [{ type: 'light-brightness' }]; draw(); }
@@ -957,8 +968,13 @@ function editCard(cards, index, at) {
         }
       }
       if (c.type === 'tile') {
-        const feat = (c.features || [])[0] || {};
+        const feat = tileControl(c) || {};
         const fs = el('select', {}, Object.entries(FEATURES).map(([k, v]) => el('option', { value: k, textContent: v, selected: (feat.type || '') === k })));
+        refreshTileControls = () => {
+          for (const option of fs.options) option.disabled = !tileFeatureAllowed(c, option.value);
+          fs.value = (tileControl(c) || {}).type || '';
+        };
+        refreshTileControls();
         fs.onchange = () => { if (fs.value) c.features = [{ type: fs.value }]; else delete c.features; draw(); };
         const hide = el('input', { type: 'checkbox', checked: !!c.hide_state });
         hide.onchange = () => { if (hide.checked) c.hide_state = true; else delete c.hide_state; };
@@ -2141,7 +2157,7 @@ $('#reset-dash').onclick = async () => {
 
 async function loadStatus() {
   const s = await (await api('status')).json();
-  const rows = [['ReToon CE', s.version ? s.version + '-rc3' : 'own build'], ['Name', s.hostname], ['Address', s.ip], ['WiFi signal', s.wifi_signal ? `${s.wifi_signal} dBm` : '-'],
+  const rows = [['ReToon CE', s.version ? s.version + '-rc4' : 'own build'], ['Name', s.hostname], ['Address', s.ip], ['WiFi signal', s.wifi_signal ? `${s.wifi_signal} dBm` : '-'],
     ['Home Assistant', s.ha || '-'], ['MQTT', s.mqtt || '-'], ['Installation', s.boiler_link === 'ok' ? `${s.boiler_mode} — ${s.boiler_message}` : (s.boiler_message || 'not found')],
     ['Room', `${s.temperature} °C` + (s.humidity ? `, ${s.humidity} %` : '')], ['Running for', T`${Math.floor(s.uptime / 3600)} h ${Math.floor(s.uptime % 3600 / 60)} min`],
     ['System', s.system]];

@@ -26,7 +26,20 @@ The restricted CE API is available only to the verified Temperature Manager pack
 
 ## Versions and updates
 
-The earlier **1.110-rc2** build was tested on a Toon 2. The optional app in **1.110-rc3** still needs testing on a physical device. Toon 1 compatibility is unverified. This repository contains source code. The upstream setup app and the built-in firmware updater download official ReToon images. An official update can remove CE features. Keep automatic firmware installation off if you want to stay on CE.
+### 1.110-rc4
+
+Sensor tiles with an unused climate preset control can now shrink to one row. Drag the resize handle upwards and save the dashboard. Existing layouts keep their dimensions until you resize them. Tiles with working preset buttons still need two rows.
+
+### 1.110-rc3 · tested on Toon 2
+
+- Temperature Manager 1.0.0 moved out of the built-in editor into an optional app with a separate permission for presets and the weekly schedule.
+- The moon shortcut on Home activates the configured dim mode with one tap.
+
+On a physical Toon 2 we opened Temperature Manager from an existing shortcut, checked all four presets and the weekly overview, and tested dimming and waking the display. Heating settings and the schedule stayed unchanged. Automated tests covered saving changes, validation, conflicting edits and permission checks. Toon 1 remains unverified for this release.
+
+### Updating CE
+
+This repository contains source code. The upstream setup app and the built-in firmware updater download official ReToon images. An official update can remove CE features. Keep automatic firmware installation off if you want to stay on CE.
 
 We check official releases daily on a separate build machine. We verify the source commit because the release tag can point to an earlier revision. For example, the source for 1.110 is [d321e76](https://github.com/ToonSoftwareCollective/ReToon-images/commit/d321e76bcb4ca54e9d86b9471910824f892c20ae). Clean merges go through an ARM build and tests. Conflicts or failures leave the previous CE branch in place. After all automated checks pass, the build machine pushes the CE source to `main` and creates a matching version tag in this private repository. If `main` has independent contributions, publication pauses for review. A failed push is retried during the next daily check. Firmware installation on the Toon remains manual.
 
