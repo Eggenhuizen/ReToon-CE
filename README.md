@@ -26,6 +26,10 @@ The restricted CE API is available only to the verified Temperature Manager pack
 
 ## Versions and updates
 
+### 1.110-rc10
+
+Keep the navigation bar and secondary shortcuts visible on dimmed Home grids up to seven rows. The first tap wakes the screen. Eight-row layouts stay full screen.
+
 ### 1.110-rc9 · tested on Toon 2
 
 **Screen → Brightness** now shows **Day** and **Night** side by side. Each column groups the normal and dimmed brightness levels. Both share one dim timer. Choose **Theme settings** to go straight to the theme selector.
