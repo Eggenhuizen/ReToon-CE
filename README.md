@@ -54,7 +54,9 @@ We verify the source commit because an official release tag can point to an earl
 
 ## Versions and updates
 
-### 1.110-rc12
+### 1.110-rc12 · tested on Toon 2
+
+Verified on a physical Toon 2. The running display software and installed files matched this build. The settings service responded and the boiler connection was healthy.
 
 Choose from ten offline dashboard fonts under Screen / Theme. Inter remains the default. Changing the font restarts the display interface. Native clocks and Clock Studio keep their fonts.
 
