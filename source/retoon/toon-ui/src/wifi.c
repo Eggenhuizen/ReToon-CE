@@ -177,6 +177,7 @@ static void close_win(void)
 
 /* Closed while there is no connection: do not come back until it was up again. */
 static void on_close(lv_event_t *ev) { (void)ev; dismissed = !connected; close_win(); }
+static void on_info(lv_event_t *ev) { (void)ev; info_open(); }
 static void on_rescan(lv_event_t *ev) { (void)ev; scan(); show_list(); }
 static void on_back(lv_event_t *ev) { (void)ev; show_list(); }
 
@@ -362,6 +363,9 @@ static void show_list(void)
 	b = button(body, tr(scanning ? "Searching…" : "Search again"), on_rescan, NULL);
 	lv_obj_set_size(b, S(200), S(52));
 	lv_obj_align(b, LV_ALIGN_BOTTOM_LEFT, S(24), -S(10));
+	b = button(body, "Info", on_info, NULL);
+	lv_obj_set_size(b, S(160), S(52));
+	lv_obj_align(b, LV_ALIGN_BOTTOM_LEFT, S(240), -S(10));
 	b = button(body, tr("Close"), on_close, NULL);
 	lv_obj_set_size(b, S(160), S(52));
 	lv_obj_align(b, LV_ALIGN_BOTTOM_RIGHT, -S(24), -S(10));

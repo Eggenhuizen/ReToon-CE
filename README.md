@@ -16,7 +16,7 @@ We share the same foundation and have different priorities for the display. Offi
 | Presets and weekly schedule | Adjust a preset on the display. Preset changes save immediately. Open the weekly schedule to edit a switching time and apply the change. These controls affect your actual heating settings. |
 | Dim now | Tap the moon in the top-right corner of Home to enter the configured dim mode. Tap again to wake. The moon appears on grid dashboards when the top-right cell is free. Night-time screen-off rules still apply. |
 | Fixed shortcuts | In the page editor, choose **Page navigation → Secondary navigation**. Up to five icons stay next to WiFi. Extra shortcuts from imported dashboards appear in the main bar. |
-| Information shortcut | Under **Screen → Other → Secondary navigation**, toggle **Information page or icon**. Holding WiFi still opens device information, including web login details. Hiding the icon does not restrict access. |
+| Information shortcut | Under **Screen → Other → Secondary navigation**, toggle **Information icon**. Holding WiFi still opens device information, including web login details. Hiding the icon does not restrict access. |
 
 ### Moving from the built-in editor
 
@@ -26,9 +26,11 @@ The restricted CE API is available only to the verified Temperature Manager pack
 
 ## Versions and updates
 
-### 1.110-rc6
+### 1.110-rc7
 
-Choose **Screen → Pages → + Info** and save. This replaces the fixed shortcut with a page you can rename, reorder and move between navigation bars. It uses a secondary slot when available. Tap **Show login details** on the Toon to open the existing sign-in screen. Swiping to Info shows only the device name, CE version, web address and connection status.
+Set **Day brightness** and **Night brightness** separately under **Screen → Brightness**. Both follow the active theme. Automatic mode follows the Home Assistant sun state and falls back to the configured times. Switching themes leaves a dimmed or sleeping screen undisturbed. Existing installations retain their previous brightness for both themes until you change it.
+
+Tap **WiFi → Info** next to **Search again** to open the existing device information screen. Closing Info returns to the WiFi list. A long press on WiFi still opens Info directly. The separate navigation icon remains optional under **Screen → Other → Secondary navigation → Information icon**. Hiding it does not restrict access to login details. This replaces the separate status page tried in rc6.
 
 ### 1.110-rc5
 

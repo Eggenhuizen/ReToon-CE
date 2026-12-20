@@ -55,8 +55,6 @@ static lv_obj_t *secondary, *nav_wifi, *nav_info, *nav_ha, *nav_mqtt, *clock_lbl
 static lv_obj_t *views[MAX_VIEWS], *navbtn[MAX_VIEWS];
 /* "subview": true, as in Home Assistant: not in the navigation bar, opened
    from a card (tap_action navigate), and skipped by a swipe */
-static int info_page = -1;
-static bool info_enabled;
 static bool subview[MAX_VIEWS], temperature_page[MAX_VIEWS];
 /* a page without the navigation bar: the whole screen, like the dimmed page */
 static bool nobar[MAX_VIEWS];
@@ -3712,12 +3710,6 @@ void dash_show(int view)
 	slide_stop();
 	int previous = cur;
 	cur = (view + nviews) % nviews;
-	if (cur == info_page) {
-		if (info_enabled)
-			info_page_render(views[cur]);
-		else
-			cur = 0;
-	}
 	if (temperature_page[cur])
 		temperature_open(previous >= nviews || temperature_page[previous] ? 0 : previous);
 	else
@@ -4132,7 +4124,7 @@ static void layout_navigation(int count)
 {
 	bool status = nav_visible("nav_status", true);
 	bool clock = nav_visible("nav_clock", status);
-	bool info = info_enabled && info_page < 0;
+	bool info = nav_visible("nav_info", true);
 	bool ha = nav_visible("nav_ha", status);
 	bool mqtt = nav_visible("nav_mqtt", status);
 	int offset = clock ? S(86) : 0;
@@ -4216,8 +4208,6 @@ void dash_load(void)
 	/* page names under the navigation icons, unless switched off */
 	bool icons_only = !file_value(UI_CONF, "nav_icons_only", buf, sizeof(buf)) && !strcmp(buf, "1");
 	int secondary_count = 0;
-	info_page = -1;
-	info_enabled = nav_visible("nav_info", true);
 	/* too slow on a Toon 1 to look smooth, so off there unless chosen */
 	if (file_value(UI_CONF, "page_anim", buf, sizeof(buf)))
 		page_anim = !is_toon1();
@@ -4257,10 +4247,7 @@ void dash_load(void)
 			fprintf(stderr, "dash: more than %d pages, the rest is left out\n", MAX_VIEWS);
 			break;
 		}
-		bool is_info = nviews && info_page < 0 && cJSON_IsTrue(cJSON_GetObjectItemCaseSensitive(v, "ce_info"));
-		if (is_info)
-			info_page = nviews;
-		subview[nviews] = (is_info && !info_enabled) || (nviews && cJSON_IsTrue(cJSON_GetObjectItemCaseSensitive(v, "subview")));
+		subview[nviews] = nviews && cJSON_IsTrue(cJSON_GetObjectItemCaseSensitive(v, "subview"));
 		bool right = nviews && !subview[nviews] && secondary_count < 5 &&
 			     cJSON_IsTrue(cJSON_GetObjectItemCaseSensitive(v, "secondary_nav"));
 
@@ -4297,9 +4284,9 @@ void dash_load(void)
 		   same app is a normal tile that opens on tap. */
 		cJSON *items = cJSON_GetObjectItemCaseSensitive(v, "cards");
 		cJSON *only = cJSON_GetArraySize(items) == 1 ? cJSON_GetArrayItem(items, 0) : NULL;
-		temperature_page[nviews] = !is_info && nviews > 0 && only && !toon_hidden(only) &&
+		temperature_page[nviews] = nviews > 0 && only && !toon_hidden(only) &&
 			temperature_card(toon_cfg(only));
-		nobar[nviews] = !is_info && cJSON_IsTrue(cJSON_GetObjectItemCaseSensitive(v, "hide_bar"));
+		nobar[nviews] = cJSON_IsTrue(cJSON_GetObjectItemCaseSensitive(v, "hide_bar"));
 		if (nobar[nviews]) {
 			/* the whole screen, over the bar: 8 rows, as the dimmed page */
 			page = new_page(lv_obj_get_parent(content), SCREEN_H);
@@ -4309,10 +4296,6 @@ void dash_load(void)
 			page = new_page(content, SCREEN_H - BAR_H);
 		}
 		views[nviews++] = page;
-		if (is_info) {
-			vi++;
-			continue;
-		}
 		recording = !is_grid_view(v);
 		nrecs = 0;
 		build_view(page, v);

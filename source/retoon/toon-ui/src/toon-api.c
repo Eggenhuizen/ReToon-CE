@@ -540,6 +540,7 @@ static void settings(void)
 	js("mqtt_discovery_prefix", v(mq, "discovery_prefix"), 0);
 	broker();
 	js("brightness", v(ui, "brightness"), 0);
+	js("night_brightness", v(ui, "night_brightness"), 0);
 	js("dim_after", v(ui, "dim_after"), 0);
 	js("dim_level", v(ui, "dim_level"), 0);
 	js("dim_grey", v(ui, "dim_grey"), 0);
