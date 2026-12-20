@@ -26,9 +26,22 @@ The restricted CE API is available only to the verified Temperature Manager pack
 
 ## Versions and updates
 
-### 1.110-rc8
+### 1.110-rc9
 
-Under **Screen → Brightness**, set **Dimmed by day** and **Dimmed at night** separately. Both follow the active theme, including when you tap the moon. A theme change updates an already dimmed screen without waking it. Scheduled screen-off periods still take priority. Set either dimmed level to 0% to switch the screen off when it dims. Until you choose a night value, the existing dimmed level applies to both themes.
+**Screen → Brightness** groups the normal and dimmed levels in two columns, **Day** and **Night**. **Theme settings** opens the theme selector. The dim timer applies to both columns.
+
+### 1.110-rc8 · tested on Toon 2
+
+You can now set the dimmed brightness separately for day and night. Both automatic dimming and the moon shortcut follow the active theme. A theme change adjusts a dimmed display without waking it. Scheduled screen-off periods still take priority. Set a dimmed level to 0% to switch the screen off when it dims.
+
+We installed rc8 on a physical Toon 2 and verified these settings with a 30-second dim timer. The percentages below are test values.
+
+| Display state | Day | Night |
+| --- | ---: | ---: |
+| Normal | 90% | 50% |
+| Dimmed | 30% | 15% |
+
+We measured 30% on the dimmed display and 90% after waking it during the day. We verified the saved night values on the device. All 21 automated tests passed, including night dimming, theme changes while dimmed and screen-off behaviour. Toon 1 hardware remains unverified for this release.
 
 ### 1.110-rc7 · tested on Toon 2
 
