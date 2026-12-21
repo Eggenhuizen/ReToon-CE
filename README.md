@@ -60,6 +60,14 @@ We verify the source commit because an official release tag can point to an earl
 
 ## Versions and updates
 
+### 1.112-rc4
+
+Use the same Home accent on Classic minus and plus buttons while pressed. Keep the selected preset highlighted after release when it remains active.
+
+### 1.110-rc15
+
+Use the same Home accent on Classic minus and plus buttons while pressed. Keep the selected preset highlighted after release when it remains active.
+
 ### 1.112-rc3
 
 Highlight the selected Classic thermostat preset with the Home navigation background instead of a border. Keep timer and lock indicators and the three system load gauges.
