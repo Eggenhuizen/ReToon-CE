@@ -1,4 +1,4 @@
-/* Modified by ReToon CE, 2026-12-21. */
+/* Modified by ReToon CE, 2026-12-22. */
 /* The web interface in Dutch (the default) or English.
  * The page and app.js are written in English. Plain texts are translated as
  * they appear on the page (a MutationObserver looks them up in NL); texts
@@ -12,6 +12,7 @@ try { LANG = localStorage.lang || 'nl'; } catch (e) { /* private window */ }
 document.documentElement.lang = LANG;
 
 const NL = {
+  'Transparent background': 'Transparante achtergrond',
   'Normal': 'Normaal', 'Elevated': 'Verhoogd', 'High': 'Hoog', 'Unavailable': 'Onbekend',
   'Settings': 'Instellingen', 'Maintenance': 'Onderhoud',
   'Keep this password safe. If you lose it, use Factory defaults under Maintenance.': 'Bewaar dit wachtwoord goed. Ben je het kwijt, gebruik dan Fabrieksinstellingen onder Onderhoud.',

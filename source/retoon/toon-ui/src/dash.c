@@ -1,4 +1,4 @@
-/* Modified by ReToon CE, 2026-12-21. */
+/* Modified by ReToon CE, 2026-12-22. */
 // SPDX-License-Identifier: GPL-2.0-or-later
 /*
  * toon-ui: dashboards. The file uses Home Assistant's dashboard format
@@ -2735,7 +2735,29 @@ static lv_obj_t *unsupported(lv_obj_t *parent, const char *type, int w)
 	return root;
 }
 
-static lv_obj_t *make_card(lv_obj_t *parent, cJSON *cfg, int w);
+static lv_obj_t *build_card(lv_obj_t *parent, cJSON *cfg, int w, bool transparent);
+
+static lv_obj_t *make_card_bg(lv_obj_t *parent, cJSON *cfg, int w, bool inherited)
+{
+	if (!cfg || toon_hidden(cfg))
+		return NULL;
+	cfg = toon_cfg(cfg);
+	bool transparent = inherited || cJSON_IsTrue(cJSON_GetObjectItemCaseSensitive(cfg, "transparent_background"));
+	lv_obj_t *o = build_card(parent, cfg, w, transparent);
+
+	if (o && transparent) {
+		/* Override only the frame, including after app redraws. Leave child
+		   labels, icons, controls and their own opacity settings intact. */
+		lv_obj_set_style_bg_opa(o, LV_OPA_TRANSP, LV_STATE_USER_4);
+		lv_obj_add_state(o, LV_STATE_USER_4);
+	}
+	return o;
+}
+
+static lv_obj_t *make_card(lv_obj_t *parent, cJSON *cfg, int w)
+{
+	return make_card_bg(parent, cfg, w, false);
+}
 
 /* cards next to or under each other */
 /*
@@ -2761,7 +2783,7 @@ static int stack_in_card(cJSON *cfg)
    by a flex layout: a section measures the stack right after it is made,
    and a flex layout's height is not always settled by then (a stack then
    came out one card high, and the next card covered the rest) */
-static lv_obj_t *stack(lv_obj_t *parent, cJSON *cfg, int w, int per_row)
+static lv_obj_t *stack(lv_obj_t *parent, cJSON *cfg, int w, bool transparent, int per_row)
 {
 	cJSON *list = cJSON_GetObjectItemCaseSensitive(cfg, "cards"), *it;
 	lv_obj_t *root = box(parent, w, 0), *o;
@@ -2770,7 +2792,7 @@ static lv_obj_t *stack(lv_obj_t *parent, cJSON *cfg, int w, int per_row)
 	cJSON_ArrayForEach(it, list) {
 		int col = n % per_row;
 
-		if (!(o = make_card(root, it, cw)))
+		if (!(o = make_card_bg(root, it, cw, transparent)))
 			continue;
 		if (n && !col) {
 			y += rowh + GAP;
@@ -2999,15 +3021,12 @@ static void gauge_update(struct card *c, struct entity *e)
 	}
 }
 
-static lv_obj_t *make_card(lv_obj_t *parent, cJSON *cfg, int w)
+static lv_obj_t *build_card(lv_obj_t *parent, cJSON *cfg, int w, bool transparent)
 {
 	const char *type, *ent;
 	lv_obj_t *o;
 	cJSON *n;
 
-	if (!cfg || toon_hidden(cfg))
-		return NULL;
-	cfg = toon_cfg(cfg);
 	type = jstr(cfg, "type");
 	ent = jstr(cfg, "entity");
 	if (!type)
@@ -3040,18 +3059,18 @@ static lv_obj_t *make_card(lv_obj_t *parent, cJSON *cfg, int w)
 	if (!strcmp(type, "markdown"))
 		return markdown(parent, cfg, w);
 	if (!strcmp(type, "vertical-stack"))
-		return stack(parent, cfg, w, 1);
+		return stack(parent, cfg, w, transparent, 1);
 	if (!strcmp(type, "horizontal-stack") || stack_in_card(cfg) == 2)
-		return stack(parent, cfg, w, LV_CLAMP(1, cJSON_GetArraySize(
+		return stack(parent, cfg, w, transparent, LV_CLAMP(1, cJSON_GetArraySize(
 			cJSON_GetObjectItemCaseSensitive(cfg, "cards")), 4));
 	if (stack_in_card(cfg) == 1)
-		return stack(parent, cfg, w, 1);
+		return stack(parent, cfg, w, transparent, 1);
 	if (!strcmp(type, "grid")) {
 		n = cJSON_GetObjectItemCaseSensitive(cfg, "columns");
-		return stack(parent, cfg, w, cJSON_IsNumber(n) ? LV_CLAMP(1, n->valueint, 6) : 3);
+		return stack(parent, cfg, w, transparent, cJSON_IsNumber(n) ? LV_CLAMP(1, n->valueint, 6) : 3);
 	}
 	if (!strcmp(type, "conditional") && cJSON_GetObjectItemCaseSensitive(cfg, "card"))
-		return make_card(parent, cJSON_GetObjectItemCaseSensitive(cfg, "card"), w);
+		return make_card_bg(parent, cJSON_GetObjectItemCaseSensitive(cfg, "card"), w, transparent);
 	if (!strcmp(type, "history-graph") || !strcmp(type, "statistics-graph") ||
 	    (!strcmp(type, "sensor") && ent && jstr(cfg, "graph") && !strcmp(jstr(cfg, "graph"), "line")))
 		return graph_card(parent, cfg, w);

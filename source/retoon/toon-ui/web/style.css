@@ -205,6 +205,9 @@ button.ghost { background:none; color:var(--muted); }
 .grid { position:relative; display:grid; grid-template-columns:repeat(12,minmax(0,1fr)); grid-auto-rows:46px; grid-auto-flow:row dense; gap:7px; margin-bottom:8px; min-height:30px; border-radius:8px; }
 .grid.drop-end { outline:2px dashed var(--accent); outline-offset:2px; }
 .gcard { position:relative; background:#141922; border-radius:8px; padding:4px 6px; min-width:0; overflow:hidden; cursor:grab; user-select:none; display:flex; flex-direction:column; }
+.gcard.transparent-card:not(:hover) { background:transparent; outline:1px dashed var(--muted); outline-offset:-1px; }
+#dlg .card-transparency { min-height:44px; margin-bottom:6px; cursor:pointer; }
+#dlg .card-transparency input { width:20px; height:20px; accent-color:var(--accent); }
 .gcard:hover { background:var(--hi); }
 .gcard .t { min-width:0; } .gcard .t b { font-weight:500; font-size:13px; display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .gcard .t small { color:var(--muted); font-size:11px; display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
