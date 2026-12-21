@@ -1413,6 +1413,14 @@ static void free_user_data(lv_event_t *ev)
 	free(lv_obj_get_user_data(lv_event_get_target(ev)));
 }
 
+enum { NAV_SELECTION_OPA = 60 };
+
+static bool classic_preset(const struct card *c)
+{
+	return c->classic && !strcmp(c->ent, "toon.thermostat") &&
+	       !strcmp(c->feature, "climate-preset-modes");
+}
+
 static void set_options(struct card *c, cJSON *options, const char *current)
 {
 	const char *list[MAX_OPTIONS];
@@ -1476,9 +1484,16 @@ static void set_options(struct card *c, cJSON *options, const char *current)
 		bool on = current && v && !strcmp(v, current);
 
 		lv_obj_set_state(b, LV_STATE_CHECKED, on);
-		/* a thermostat's chosen preset or mode: dark blue with light blue
-		   text, calmer than the full accent of other buttons */
-		if (!strncmp(c->feature, "climate-", 8)) {
+		/* Match the active Home icon even when the card and bar differ. */
+		if (classic_preset(c)) {
+			lv_color_t fill = lv_color_mix(lv_color_hex(C_ACCENT), lv_color_hex(C_SIDEBAR),
+						       NAV_SELECTION_OPA);
+
+			lv_obj_set_style_bg_color(b, fill, LV_STATE_CHECKED);
+			lv_obj_set_style_border_width(b, 0, LV_STATE_CHECKED);
+			lv_obj_set_style_text_color(lv_obj_get_child(b, 0),
+						    lv_color_hex(on ? ui_text_on(lv_color_to_u32(fill)) : C_TEXT), 0);
+		} else if (!strncmp(c->feature, "climate-", 8)) {
 			lv_obj_set_style_bg_color(b, lv_color_hex(C_SEL), LV_STATE_CHECKED);
 			lv_obj_set_style_text_color(lv_obj_get_child(b, 0),
 						    lv_color_hex(on ? C_SEL_TEXT : C_TEXT), 0);
@@ -1487,7 +1502,7 @@ static void set_options(struct card *c, cJSON *options, const char *current)
 	/* ReToon's own thermostat: a border on the active preset, blue when the
 	   week program set it (or there is none), orange when it was chosen by
 	   hand until the program's next step, red when locked */
-	if ((c->arc || c->classic) && !strcmp(c->ent, "toon.thermostat")) {
+	if ((c->arc || c->classic) && !classic_preset(c) && !strcmp(c->ent, "toon.thermostat")) {
 		struct entity *e = ent_get(c->ent);
 		int hold = ent_num(e, "program", 0) ? ent_num(e, "hold", 0) : 0;
 
@@ -4292,7 +4307,7 @@ void dash_load(void)
 		lv_obj_set_size(b, right ? S(54) : S(icons_only ? 64 : 96), BAR_H - S(8));
 		lv_obj_set_style_bg_opa(b, LV_OPA_TRANSP, 0);
 		lv_obj_set_style_bg_color(b, lv_color_hex(C_ACCENT), LV_STATE_CHECKED);
-		lv_obj_set_style_bg_opa(b, 60, LV_STATE_CHECKED);
+		lv_obj_set_style_bg_opa(b, NAV_SELECTION_OPA, LV_STATE_CHECKED);
 		lv_obj_set_style_shadow_width(b, 0, 0);
 		lv_obj_set_style_radius(b, S(12), 0);
 		lv_obj_set_style_pad_all(b, 0, 0);
