@@ -1,4 +1,4 @@
-/* Modified by ReToon CE, 2026-12-21. */
+/* Modified by ReToon CE, 2026-12-22. */
 /* Toon web interface: page editor, import from Home Assistant, settings. */
 'use strict';
 const $ = (s, el = document) => el.querySelector(s);
@@ -621,6 +621,7 @@ function gridCard(cards, ci) {
       ] : []),
       iconBtn('✕', 'Remove', () => cards.splice(ci, 1), 'danger')),
     el('span', { className: 'rs', title: 'Drag to change the size' }));
+  e.classList.toggle('transparent-card', toonCard(c).transparent_background === true);
   e.size = e.querySelector('.size');
   e.card = c;
   placeCard(e, c);
@@ -875,15 +876,41 @@ function editCard(cards, index, at) {
   const KINDS = { ...TYPES, ...ENERGY };
   let raw = !isNew && (!KINDS[c.type] || 'retoon_card' in c);
 
+  const transparency = () => {
+    const checkbox = el('input', { type: 'checkbox', name: 'transparent_background' });
+    const sync = () => {
+      checkbox.checked = toonCard(c).transparent_background === true;
+      if (blackBackground) blackBackground.disabled = checkbox.checked;
+    };
+    checkbox.onchange = () => {
+      const card = toonCard(c);
+      if (checkbox.checked) card.transparent_background = true;
+      else delete card.transparent_background;
+      if (rawEditor) rawEditor.value = JSON.stringify(c, null, 2);
+      sync();
+    };
+    sync();
+    return el('label', { className: 'check card-transparency' }, checkbox, 'Transparent background');
+  };
+  let blackBackground, rawEditor;
   let cardInputs = null;	/* an app card's own settings (the manifest's cardSettings) */
   const draw = () => {
     const kids = [];
-    cardInputs = null;
+    cardInputs = blackBackground = rawEditor = null;
     if (raw) {
       const ta = el('textarea', { value: JSON.stringify(c, null, 2), spellcheck: false });
+      rawEditor = ta;
       ta.oninput = () => {
-        try { const o = JSON.parse(ta.value); for (const k in c) delete c[k]; Object.assign(c, o); ta.style.borderColor = ''; }
-        catch (e) { ta.style.borderColor = 'var(--bad)'; }
+        const checkbox = body.querySelector('[name=transparent_background]');
+        try {
+          const o = JSON.parse(ta.value);
+          if (!o || Array.isArray(o) || typeof o !== 'object') throw new Error();
+          for (const k in c) delete c[k];
+          Object.assign(c, o);
+          ta.style.borderColor = '';
+          checkbox.disabled = false;
+          checkbox.checked = toonCard(c).transparent_background === true;
+        } catch { ta.style.borderColor = 'var(--bad)'; checkbox.disabled = true; }
       };
       kids.push(el('p', { className: 'hint', textContent: c.retoon_card === false ?
         'Not shown on the ReToon ("retoon_card": false); Home Assistant still shows it.' :
@@ -1008,6 +1035,7 @@ function editCard(cards, index, at) {
         }
         /* black: the analogue clock's standard, the digital one's choice */
         const black = el('input', { type: 'checkbox', checked: c.style === 'analog' ? c.background !== 'card' : c.background === 'black' });
+        blackBackground = black;
         black.onchange = () => {
           if (c.style === 'analog') { if (black.checked) delete c.background; else c.background = 'card'; }
           else if (black.checked) c.background = 'black'; else delete c.background;
@@ -1092,6 +1120,7 @@ function editCard(cards, index, at) {
     }
     kids.push(el('button', { type: 'button', className: 'icon', textContent: raw ? 'Simple form' : 'Edit as text (advanced)',
       onclick: () => { raw = !raw; if (!raw && !KINDS[c.type]) c.type = 'tile'; draw(); } }));
+    kids.splice(raw ? 0 : 1, 0, transparency());
     body.replaceChildren(...kids);
   };
 
@@ -2380,7 +2409,7 @@ $('#reset-dash').onclick = async () => {
 
 async function loadStatus() {
   const s = await (await api('status')).json();
-  const rows = [['ReToon CE', s.version ? s.version + '-rc15' : 'own build'], ['Name', s.hostname], ['Address', s.ip], ['WiFi signal', s.wifi_signal ? `${s.wifi_signal} dBm` : '-'],
+  const rows = [['ReToon CE', s.version ? s.version + '-rc16' : 'own build'], ['Name', s.hostname], ['Address', s.ip], ['WiFi signal', s.wifi_signal ? `${s.wifi_signal} dBm` : '-'],
     ['Home Assistant', s.ha || '-'], ['MQTT', s.mqtt || '-'], ['Installation', s.boiler_link === 'ok' ? `${s.boiler_mode} — ${s.boiler_message}` : (s.boiler_message || 'not found')],
     ['Room', `${s.temperature} °C` + (s.humidity ? `, ${s.humidity} %` : '')], ['Running for', T`${Math.floor(s.uptime / 3600)} h ${Math.floor(s.uptime % 3600 / 60)} min`],
     ['System', s.system]];
