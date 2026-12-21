@@ -62,6 +62,10 @@ We verify the source commit because an official release tag can point to an earl
 
 ## Versions and updates
 
+### 1.112-rc8
+
+Hide the expand icon per app card without changing tap behaviour. The icon remains visible by default.
+
 ### 1.112-rc7
 
 Show only an orange flame during heating and hide both the flame and Idle label at rest on the built-in Classic thermostat. Keep the temperature in place and preserve other status messages. Increase the date from 19 to 34 px on large digita.
