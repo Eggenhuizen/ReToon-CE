@@ -1568,6 +1568,21 @@ $('#f-ntp').onsubmit = async ev => {
 };
 /* Only sample while the summary is in view. No overlapping requests. */
 let healthVisible = false, healthTimer, healthRequest;
+/* Linux load averages on the single-core Toon. These are queue lengths,
+   not percentages. Only the needle stops at 1.50, the reading stays exact. */
+function showLoad(load) {
+  document.querySelectorAll('#ce-load .load-gauge').forEach((gauge, i) => {
+    const value = load?.[i];
+    const valid = Number.isFinite(value) && value >= 0;
+    const level = value >= 1 ? 2 : value >= 0.7 ? 1 : 0;
+    if (valid) gauge.dataset.level = level;
+    else delete gauge.dataset.level;
+    const angle = valid ? Math.min(value, 1.5) * 120 : 0;
+    $('.load-needle', gauge).setAttribute('transform', 'rotate(' + angle + ' 60 60)');
+    $('strong', gauge).textContent = valid ? value.toLocaleString(LANG, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '—';
+    $('small', gauge).textContent = T(valid ? ['Normal', 'Elevated', 'High'][level] : 'Unavailable');
+  });
+}
 function showCapacity(id, pair) {
   const value = $(id);
   const fraction = pair && pair[1] > 0 ? pair[0] / pair[1] : null;
@@ -1585,12 +1600,12 @@ async function refreshHealth() {
     const response = await fetch(API + '/system-summary', { cache: 'no-store', signal: request.signal });
     if (!response.ok) throw new Error();
     const data = await response.json();
-    $('#ce-load').textContent = data.load ? data.load.map(n => n.toLocaleString(LANG, { minimumFractionDigits: 2 })).join(' / ') : '—';
+    showLoad(data.load);
     showCapacity('#ce-memory', data.memory);
     showCapacity('#ce-storage', data.storage);
     $('#ce-health-status').textContent = '';
   } catch {
-    $('#ce-load').textContent = '—';
+    showLoad(null);
     showCapacity('#ce-memory', null);
     showCapacity('#ce-storage', null);
     $('#ce-health-status').textContent = 'System status unavailable';
@@ -2365,7 +2380,7 @@ $('#reset-dash').onclick = async () => {
 
 async function loadStatus() {
   const s = await (await api('status')).json();
-  const rows = [['ReToon CE', s.version ? s.version + '-rc13' : 'own build'], ['Name', s.hostname], ['Address', s.ip], ['WiFi signal', s.wifi_signal ? `${s.wifi_signal} dBm` : '-'],
+  const rows = [['ReToon CE', s.version ? s.version + '-rc14' : 'own build'], ['Name', s.hostname], ['Address', s.ip], ['WiFi signal', s.wifi_signal ? `${s.wifi_signal} dBm` : '-'],
     ['Home Assistant', s.ha || '-'], ['MQTT', s.mqtt || '-'], ['Installation', s.boiler_link === 'ok' ? `${s.boiler_mode} — ${s.boiler_message}` : (s.boiler_message || 'not found')],
     ['Room', `${s.temperature} °C` + (s.humidity ? `, ${s.humidity} %` : '')], ['Running for', T`${Math.floor(s.uptime / 3600)} h ${Math.floor(s.uptime % 3600 / 60)} min`],
     ['System', s.system]];

@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ReToon CE</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="style.css?v=ce121p1">
+<link rel="stylesheet" href="style.css?v=ce121g1">
 </head>
 <body>
 <header>
@@ -635,7 +635,44 @@
   <div id="ce-health" class="card">
     <h2>System status</h2>
     <div class="ce-stats">
-      <div><h3>Load average</h3><strong id="ce-load">—</strong><small>1 / 5 / 15 min</small></div>
+      <div class="load-panel">
+        <h3>Load average</h3>
+        <div id="ce-load">
+          <div class="load-gauge">
+            <span>1 min</span>
+            <svg viewBox="0 0 120 68" aria-hidden="true" focusable="false">
+              <path d="M10 60 A50 50 0 0 1 110 60" pathLength="150" class="load-arc load-green" stroke-dasharray="69 150"/>
+              <path d="M10 60 A50 50 0 0 1 110 60" pathLength="150" class="load-arc load-amber" stroke-dasharray="28 150" stroke-dashoffset="-71"/>
+              <path d="M10 60 A50 50 0 0 1 110 60" pathLength="150" class="load-arc load-red" stroke-dasharray="49 150" stroke-dashoffset="-101"/>
+              <path class="load-needle" d="M60 56 L18 60 L60 64 Z"/>
+              <circle cx="60" cy="60" r="5"/>
+            </svg>
+            <strong>—</strong><small>Unavailable</small>
+          </div>
+          <div class="load-gauge">
+            <span>5 min</span>
+            <svg viewBox="0 0 120 68" aria-hidden="true" focusable="false">
+              <path d="M10 60 A50 50 0 0 1 110 60" pathLength="150" class="load-arc load-green" stroke-dasharray="69 150"/>
+              <path d="M10 60 A50 50 0 0 1 110 60" pathLength="150" class="load-arc load-amber" stroke-dasharray="28 150" stroke-dashoffset="-71"/>
+              <path d="M10 60 A50 50 0 0 1 110 60" pathLength="150" class="load-arc load-red" stroke-dasharray="49 150" stroke-dashoffset="-101"/>
+              <path class="load-needle" d="M60 56 L18 60 L60 64 Z"/>
+              <circle cx="60" cy="60" r="5"/>
+            </svg>
+            <strong>—</strong><small>Unavailable</small>
+          </div>
+          <div class="load-gauge">
+            <span>15 min</span>
+            <svg viewBox="0 0 120 68" aria-hidden="true" focusable="false">
+              <path d="M10 60 A50 50 0 0 1 110 60" pathLength="150" class="load-arc load-green" stroke-dasharray="69 150"/>
+              <path d="M10 60 A50 50 0 0 1 110 60" pathLength="150" class="load-arc load-amber" stroke-dasharray="28 150" stroke-dashoffset="-71"/>
+              <path d="M10 60 A50 50 0 0 1 110 60" pathLength="150" class="load-arc load-red" stroke-dasharray="49 150" stroke-dashoffset="-101"/>
+              <path class="load-needle" d="M60 56 L18 60 L60 64 Z"/>
+              <circle cx="60" cy="60" r="5"/>
+            </svg>
+            <strong>—</strong><small>Unavailable</small>
+          </div>
+        </div>
+      </div>
       <div><h3>Memory</h3><strong id="ce-memory">—</strong><div class="ce-track"><div></div></div><small>Available / total</small></div>
       <div><h3>Data storage</h3><strong id="ce-storage">—</strong><div class="ce-track"><div></div></div><small>Free / total</small></div>
     </div>
@@ -775,8 +812,8 @@
     </div>
   </form>
 </dialog>
-<script src="i18n.js?v=ce121p1"></script>
+<script src="i18n.js?v=ce121g1"></script>
 <script src="toonbus.js?v=52"></script>
-<script src="app.js?v=ce121p1"></script>
+<script src="app.js?v=ce121g1"></script>
 </body>
 </html>
