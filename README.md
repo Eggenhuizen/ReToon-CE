@@ -64,7 +64,9 @@ We verify the source commit because an official release tag can point to an earl
 
 Add Transparent background to each card in the dashboard editor. Keep the content and controls visible on normal and dimmed pages. Existing cards keep their backgrounds by default.
 
-### 1.110-rc16
+### 1.110-rc16 · tested on Toon 2
+
+Verified on a physical Toon 2. The running display software and installed files matched this build. The settings service responded and the boiler connection was healthy.
 
 Add Transparent background to each card in the dashboard editor. Keep the content and controls visible on normal and dimmed pages. Existing cards keep their backgrounds by default.
 
