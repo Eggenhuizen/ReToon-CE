@@ -18,6 +18,12 @@ We share the same foundation and have different priorities for the display. Offi
 | Fixed shortcuts | In the page editor, choose **Page navigation → Secondary navigation**. Up to five icons stay next to WiFi. Extra shortcuts from imported dashboards appear in the main bar. |
 | Information shortcut | Under **Screen → Other → Secondary navigation**, toggle **Information icon**. Holding WiFi still opens device information, including web login details. Hiding the icon does not restrict access. |
 
+### Web settings
+
+Under **Screen → Theme**, choose a dashboard font to preview a room name, preset and temperature in the browser. The preview loads the two font files from the Toon on demand. Only saving a different font restarts the display software.
+
+Under **System**, start with **Overview** for the 1, 5 and 15 minute load averages, available memory and free data storage. These readings refresh every 30 seconds while visible. **Settings** groups sound, time and the network name. Changing the name requires confirmation because it replaces the certificate and briefly interrupts web and MQTT connections. **Security** contains passwords and encryption. **Maintenance** groups updates, startup and recovery.
+
 ### Moving from the built-in editor
 
 Starting with **1.110-rc3**, [Temperature Manager](source/retoon/toon-ui/ce-apps/retoon-temperature) is an optional JavaScript app supplied in the CE image. Install it once and explicitly grant permission. The old card ID is preserved. Existing shortcuts show an uninstalled card until you install the app. You can revoke permission or remove the app without deleting presets, the schedule or the card. The web editor and thermostat continue working independently.
@@ -33,7 +39,7 @@ Both channels are tracked on the local build machine. **Changing a channel never
 | **Development** | The build machine checks official ReToon releases daily. After a successful merge, ARM build and automated tests, it publishes the CE source to `main` with a release candidate tag such as `ce-1.110-rc12`. Development follows that tag. |
 | **Stable** | A maintainer selects a specific candidate for review. It stays fixed even if Development advances. A Stable release requires a review of the hardware tests and monitoring results, followed by explicit approval. It gets its own version, such as `1.110-CE.1`. |
 
-**The first Stable release is pending.** We selected `1.110-rc12` for a week of monitoring on a physical Toon 2. We check for restarts, loss of the boiler connection, memory growth and gaps in the measurements. We also check the controls on the display. A **tested on Toon 2** label in the [release notes](#versions-and-updates) records a hardware check. It does not by itself qualify a build for Stable.
+**The first Stable release is pending.** We selected `1.110-rc13` for a week of monitoring on a physical Toon 2. We check for restarts, loss of the boiler connection, memory growth and gaps in the measurements. We also check the controls on the display. A **tested on Toon 2** label in the [release notes](#versions-and-updates) records a hardware check. It does not by itself qualify a build for Stable.
 
 ### Local installation on Toon 2
 
@@ -56,13 +62,13 @@ We verify the source commit because an official release tag can point to an earl
 
 ### 1.112-rc1
 
-Based on [ReToon 1.112](https://github.com/ToonSoftwareCollective/ReToon-images/releases/tag/1.112). Tap click, web interface icon.
+Based on [ReToon 1.112](https://github.com/ToonSoftwareCollective/ReToon-images/releases/tag/1.112). Includes the upstream tap sound and web icon changes, plus the transparent dimmed navigation bar and web settings from 1.110-rc13.
 
 ### 1.110-rc13 · tested on Toon 2
 
 Verified on a physical Toon 2. The running display software and installed files matched this build. The settings service responded and the boiler connection was healthy.
 
-Make the navigation bar transparent while dimmed and restore its colour on wake. Preview dashboard fonts before saving. Group System settings with load, memory and storage readings and confirm network name changes.
+The dimmed navigation bar now blends into the page background. Primary icons disappear, while the fixed shortcuts and WiFi stay visible. The normal bar returns on wake. This build also includes the [web settings](#web-settings) from 1.111-rc2. We verified the dimmed and awake states, the system readings and all ten preview font families on a Toon 2.
 
 ### 1.111-rc2
 
