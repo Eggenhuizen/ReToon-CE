@@ -35,7 +35,7 @@ struct card {
 	bool row;			/* a line in an entities card */
 	lv_obj_t *root, *icon_bg, *icon, *name, *state;
 	lv_obj_t *slider, *btns, *big, *target, *action;
-	lv_obj_t *arc, *dot, *act_icon, *info, *mode;	/* the thermostat dial */
+	lv_obj_t *arc, *dot, *act_icon, *radiator, *info, *mode;	/* the thermostat dial */
 	lv_obj_t *prog;			/* ReToon's thermostat: week program on/off */
 	lv_obj_t *info_icon;		/* ... and who chose: hourglass, lock */
 	int arc_from;			/* the dial's value when its knob was taken, -1: not */
@@ -1234,6 +1234,14 @@ static void on_option(lv_event_t *ev)
 	}
 }
 
+static void target_text(struct card *c, char *out, size_t len, double value)
+{
+	if (c->classic && !strcmp(c->ent, "toon.thermostat"))
+		snprintf(out, len, value == round(value) ? "%.0f°C" : "%.1f°C", value);
+	else
+		snprintf(out, len, "%.1f°", value);
+}
+
 static void on_step(lv_event_t *ev)
 {
 	struct card *c = lv_event_get_user_data(ev);
@@ -1248,7 +1256,7 @@ static void on_step(lv_event_t *ev)
 	cJSON_AddNumberToObject(d, "temperature", t);
 	ha_call("climate", "set_temperature", c->ent, d);
 	/* show it at once; the real value follows from the entity */
-	snprintf(buf, sizeof(buf), "%.1f°", t);
+	target_text(c, buf, sizeof(buf), t);
 	set_text(c->target, buf);
 	cJSON_DeleteItemFromObjectCaseSensitive(e->attr, "temperature");
 	cJSON_AddNumberToObject(e->attr, "temperature", t);
@@ -1624,8 +1632,11 @@ static void card_update(void *user)
 		if (c->prog) {
 			bool on = ent_num(e, "program_enabled", 0);
 
-			/* one icon; blue when the program is on */
+			/* Follow confirmed program state, including changes from the web. */
 			lv_obj_set_state(c->prog, LV_STATE_CHECKED, on);
+			if (c->classic)
+				lv_obj_align(lv_obj_get_child(c->prog, 0), on ? LV_ALIGN_RIGHT_MID : LV_ALIGN_LEFT_MID,
+					     on ? -S(3) : S(3), 0);
 		}
 	}
 	if (c->btns && c->feature) {
@@ -1656,7 +1667,7 @@ static void card_update(void *user)
 	}
 	if (c->target) {
 		if (cJSON_IsNumber(cJSON_GetObjectItemCaseSensitive(e->attr, "temperature")))
-			snprintf(buf, sizeof(buf), "%.1f°", ent_num(e, "temperature", 0));
+			target_text(c, buf, sizeof(buf), ent_num(e, "temperature", 0));
 		else
 			snprintf(buf, sizeof(buf), "–");
 		set_text(c->target, buf);
@@ -1704,6 +1715,8 @@ static void card_update(void *user)
 				 tr(ent_num(e, "external", 0) ? "External device" : "No boiler module") :
 				 !sides ? "" : tr(strcmp(side, "cool") ? "Mode: heating" : "Mode: cooling"));
 		if (c->act_icon && c->classic) {
+			if (c->radiator)
+				lv_obj_set_style_text_opa(c->radiator, heating ? LV_OPA_COVER : LV_OPA_TRANSP, 0);
 			/* by the target: a flame (snowflake) that lights up while it runs */
 			set_text(c->act_icon, mdi(cooling ? "mdi:snowflake" : "mdi:fire", ""));
 			lv_obj_set_style_text_opa(c->act_icon, idle ? LV_OPA_TRANSP : LV_OPA_COVER, 0);
@@ -2423,25 +2436,12 @@ static lv_obj_t *thermostat_classic(lv_obj_t *parent, cJSON *cfg, const char *en
 		lv_obj_add_flag(c->steps, LV_OBJ_FLAG_HIDDEN);
 	bot -= CL_GAP;
 
-	/* on top: what it is doing; ReToon's own has its week program button
-	   top right */
+	/* Keep the action row reserved for cooling and warnings. */
 	c->action = text(c->root, f_body, C_MUTED, "");
 	lv_label_set_long_mode(c->action, LV_LABEL_LONG_DOT);
 	lv_obj_set_size(c->action, w - 2 * S(62), lv_font_get_line_height(f_body));	/* clear of the button */
 	lv_obj_set_style_text_align(c->action, LV_TEXT_ALIGN_CENTER, 0);
 	lv_obj_align(c->action, LV_ALIGN_TOP_MID, 0, CL_TOP);
-	if (own && with_row) {
-		c->prog = small_button(c->root, mdi("mdi:calendar-clock", "P"), i_small);
-		lv_obj_set_size(c->prog, S(44), S(34));
-		lv_obj_set_style_radius(c->prog, LV_RADIUS_CIRCLE, 0);
-		lv_obj_align(c->prog, LV_ALIGN_TOP_RIGHT, -S(10), S(8));
-		if (read_only) {
-			lv_obj_remove_flag(c->prog, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_CLICK_FOCUSABLE);
-		} else {
-			lv_obj_set_ext_click_area(c->prog, S(6));
-			lv_obj_add_event_cb(c->prog, on_prog, LV_EVENT_CLICKED, c);
-		}
-	}
 
 	/* the room, the target and what comes next, in the middle of what is left */
 	y = CL_TOP + CL_ACTION;
@@ -2456,24 +2456,61 @@ static lv_obj_t *thermostat_classic(lv_obj_t *parent, cJSON *cfg, const char *en
 	lv_obj_set_flex_align(row, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
 	lv_obj_set_style_pad_column(row, S(6), 0);
 	lv_obj_align(row, LV_ALIGN_TOP_MID, 0, y);
-	text(row, f_head, C_TEXT, tr("Target"));
+	if (own)
+		text(row, i_small, C_TEXT, mdi("mdi:target", tr("Target")));
+	else
+		text(row, f_head, C_TEXT, tr("Target"));
 	c->target = text(row, f_head, C_TEXT, "–");
-	c->act_icon = text(row, i_small, C_MUTED, "");
+	if (own) {
+		/* Keep the target row stable when heating starts and stops. */
+		lv_obj_t *icons = box(row, S(44), CL_TARGET);
+		c->radiator = text(icons, i_small, C_TEXT, mdi("mdi:radiator", ""));
+		lv_obj_align(c->radiator, LV_ALIGN_LEFT_MID, 0, S(2));
+		lv_obj_set_style_text_opa(c->radiator, LV_OPA_TRANSP, 0);
+		c->act_icon = text(icons, i_small, C_MUTED, "");
+		lv_obj_align(c->act_icon, LV_ALIGN_TOP_RIGHT, 0, 0);
+	} else {
+		c->act_icon = text(row, i_small, C_MUTED, "");
+	}
 	y += CL_TARGET;
 
-	row = box(c->root, LV_SIZE_CONTENT, CL_INFO);
+	bool show_program = own && with_row;
+	int hit = show_program ? S(38) : CL_INFO;
+	row = box(c->root, LV_SIZE_CONTENT, hit);
 	lv_obj_set_flex_flow(row, LV_FLEX_FLOW_ROW);
 	lv_obj_set_flex_align(row, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
 	lv_obj_set_style_pad_column(row, S(4), 0);
-	lv_obj_align(row, LV_ALIGN_TOP_MID, 0, y);
+	lv_obj_align(row, LV_ALIGN_TOP_MID, 0, y - (hit - CL_INFO) / 2);
 	if (own) {
 		c->info_icon = text(row, i_tiny, C_MUTED, "");
 		lv_obj_add_flag(c->info_icon, LV_OBJ_FLAG_HIDDEN);
 	}
 	c->info = text(row, f_small, C_MUTED, "");
-	lv_obj_set_style_max_width(c->info, w - S(60), 0);
+	lv_obj_set_style_max_width(c->info, LV_MAX(S(36), w - (show_program ? S(104) : S(60))), 0);
 	lv_obj_set_style_text_align(c->info, LV_TEXT_ALIGN_CENTER, 0);
 	lv_obj_set_height(c->info, CL_INFO);	/* one line: a longer text is cut */
+	lv_label_set_long_mode(c->info, LV_LABEL_LONG_DOT);
+	if (show_program) {
+		/* A taller touch area leaves the temperature and text baselines intact. */
+		lv_obj_t *area = box(row, S(60), hit);
+		c->prog = box(area, S(46), S(24));
+		lv_obj_center(c->prog);
+		lv_obj_set_style_radius(c->prog, LV_RADIUS_CIRCLE, 0);
+		lv_obj_set_style_bg_opa(c->prog, LV_OPA_COVER, 0);
+		lv_obj_set_style_bg_color(c->prog, lv_color_hex(0x687586), 0);
+		lv_obj_set_style_bg_color(c->prog, lv_color_hex(0x188448), LV_STATE_CHECKED);
+		lv_obj_t *knob = box(c->prog, S(18), S(18));
+		lv_obj_set_style_radius(knob, LV_RADIUS_CIRCLE, 0);
+		lv_obj_set_style_bg_opa(knob, LV_OPA_COVER, 0);
+		lv_obj_set_style_bg_color(knob, lv_color_hex(0xffffff), 0);
+		lv_obj_remove_flag(knob, LV_OBJ_FLAG_CLICKABLE);
+		lv_obj_remove_flag(c->prog, LV_OBJ_FLAG_CLICKABLE);
+		lv_obj_remove_flag(area, LV_OBJ_FLAG_CLICKABLE);
+		if (!read_only) {
+			lv_obj_add_flag(area, LV_OBJ_FLAG_CLICKABLE);
+			lv_obj_add_event_cb(area, on_prog, LV_EVENT_CLICKED, c);
+		}
+	}
 	finish(c);
 	return c->root;
 }
@@ -4224,6 +4261,7 @@ static void layout_navigation(int count)
 	bool status = nav_visible("nav_status", true);
 	bool clock = nav_visible("nav_clock", status);
 	bool info = nav_visible("nav_info", true);
+	bool gear = settings_installed();
 	bool ha = nav_visible("nav_ha", status);
 	bool mqtt = nav_visible("nav_mqtt", status);
 	int offset = clock ? S(86) : 0;
@@ -4231,8 +4269,9 @@ static void layout_navigation(int count)
 
 	lv_obj_set_style_text_color(clock_lbl, lv_color_hex(C_TEXT), 0);
 	nav_show(clock_lbl, clock);
+	nav_show(nav_wifi, !gear);
 	lv_obj_align(nav_wifi, LV_ALIGN_RIGHT_MID, -offset, 0);
-	offset += S(54);
+	if (!gear) offset += S(54);
 	nav_show(nav_info, info);
 	lv_obj_align(nav_info, LV_ALIGN_RIGHT_MID, -offset, 0);
 	lv_obj_set_style_text_color(info_icon, lv_color_hex(C_MUTED), 0);
@@ -4451,6 +4490,12 @@ void dash_load(void)
 }
 
 static void on_info(lv_event_t *ev) { (void)ev; info_open(); }
+static void on_settings(lv_event_t *ev)
+{
+	if (settings_installed()) settings_open();
+	else on_info(ev);
+}
+
 static void on_wifi(lv_event_t *ev) { (void)ev; wifi_open(false); }
 
 static void tick_clocks(lv_obj_t *o, const char *hm, const char *date)
@@ -4563,8 +4608,9 @@ void dash_init(lv_obj_t *parent)
 
 	b = nav_info = box(bar, S(50), BAR_H);
 	lv_obj_add_flag(b, LV_OBJ_FLAG_CLICKABLE);
-	lv_obj_add_event_cb(b, on_info, LV_EVENT_CLICKED, NULL);
-	info_icon = text(b, i_mid, C_MUTED, mdi("mdi:information-outline", "mdi:information"));
+	lv_obj_add_event_cb(b, on_settings, LV_EVENT_CLICKED, NULL);
+	info_icon = text(b, i_mid, C_MUTED, settings_installed() ? mdi("mdi:cog", "*") :
+			 mdi("mdi:information-outline", "mdi:information"));
 	lv_obj_center(info_icon);
 
 	clock_lbl = text(bar, clock_text_font(f_head), C_TEXT, "--:--");

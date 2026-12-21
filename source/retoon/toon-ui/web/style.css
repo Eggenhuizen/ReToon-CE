@@ -250,3 +250,8 @@ input[type=color] { display:block; width:56px; height:32px; padding:2px; cursor:
 /* the "location" app setting: a map */
 .loc-map { height: 300px; border-radius: 8px; margin: 6px 0; background: #1b2230; }
 .loc-map .leaflet-control-attribution { font-size: 10px; }
+
+#ce-available button { min-height:44px; }
+#ce-available button:focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
+#tab-apps .cards { grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr)); }
+#tab-apps .card { min-width:0; overflow-wrap:anywhere; }

@@ -1,0 +1,169 @@
+/* SPDX-License-Identifier: GPL-2.0-or-later
+ * Private CE Settings bridge, included by apps.c. The verified foreground
+ * app may launch native screens, never read their credentials. */
+#include <sys/statvfs.h>
+
+static struct app *settings_app;
+static int settings_session, saving_session, save_result;
+static enum { CE_NONE, CE_WIFI, CE_ADMIN, CE_PRESETS, CE_WEEK } launch;
+
+bool settings_installed(void)
+{
+	return settings_app && !settings_app->failed && JS_IsFunction(settings_app->ctx, settings_app->screen_fn);
+}
+
+static bool settings_active(void)
+{
+	return settings_app && screen_app == settings_app && screen_win &&
+	       !lv_obj_has_flag(screen_win, LV_OBJ_FLAG_HIDDEN);
+}
+
+void settings_open(void)
+{
+	if (settings_installed())
+		screen_open(settings_app, NULL);
+}
+
+static void settings_launch(void)
+{
+	int target = launch;
+	launch = CE_NONE;
+	if (!target || !settings_active()) return;
+	if (target == CE_WIFI) wifi_open(false);
+	else if (target == CE_ADMIN) info_open();
+	else if (manager && !manager->failed) {
+		cJSON *cfg = cJSON_CreateObject();
+		if (target == CE_WEEK) cJSON_AddStringToObject(cfg, "start", "week");
+		screen_close(NULL);
+		screen_open(manager, cfg);
+		cJSON_Delete(cfg);
+	}
+}
+
+static void settings_saved(int status, char *out, void *user)
+{
+	(void)out;
+	(void)user;
+	if (saving_session == settings_session) {
+		save_result = status == 0 ? 1 : status == 2 ? -2 : -1;
+		if (screen_app == settings_app) draw_screen();
+	}
+	saving_session = 0;
+}
+
+static void device_fields(JSContext *ctx, JSValue obj, bool sound)
+{
+	const char *file = sound ? CONFIG_DIR "/sound.conf" : UI_CONF;
+	const char *keys[] = {"volume","tap","brightness","night_brightness","dim_level","night_dim_level","theme_mode"};
+	char revision[512] = "";
+
+	for (int i = sound ? 0 : 2; i < (sound ? 2 : 7); i++) {
+		char value[96] = "";
+		file_value(file, keys[i], value, sizeof(value));
+		JS_SetPropertyStr(ctx, obj, keys[i], JS_NewString(ctx, value));
+		strcat(revision, value);
+		strcat(revision, "|");
+	}
+	JS_SetPropertyStr(ctx, obj, "revision", JS_NewString(ctx, revision));
+	if (!sound) return;
+	JSValue files = JS_NewArray(ctx);
+	DIR *d = opendir("/mnt/data/toon-os/sounds");
+	struct dirent *entry;
+	unsigned count = 0;
+	while (d && count < 64 && (entry = readdir(d))) {
+		const char *name = entry->d_name;
+		size_t len = strspn(name, "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_-");
+		if (len && len < 80 && !strcmp(name + len, ".wav"))
+			JS_SetPropertyUint32(ctx, files, count++, JS_NewStringLen(ctx, name, len));
+	}
+	if (d) closedir(d);
+	JS_SetPropertyStr(ctx, obj, "sounds", files);
+}
+
+static void device_status(JSContext *ctx, JSValue obj)
+{
+	char version[32] = "", line[128];
+	FILE *f = fopen("/etc/retoon-version", "r");
+	if (f) {
+		if (fgets(version, sizeof(version), f)) version[strcspn(version, "\r\n")] = 0;
+		fclose(f);
+	}
+	JS_SetPropertyStr(ctx, obj, "version", JS_NewString(ctx, version));
+	JS_SetPropertyStr(ctx, obj, "suffix", JS_NewString(ctx, ce_suffix));
+	f = fopen("/proc/loadavg", "r");
+	if (f) {
+		double a,b,c;
+		if (fscanf(f,"%lf %lf %lf",&a,&b,&c)==3) {
+			snprintf(line,sizeof(line),"%.2f   /   %.2f   /   %.2f",a,b,c);
+			JS_SetPropertyStr(ctx,obj,"load",JS_NewString(ctx,line));
+		}
+		fclose(f);
+	}
+	f = fopen("/proc/meminfo", "r");
+	if (f) {
+		unsigned total=0, free_kib=0;
+		while (fgets(line,sizeof(line),f)) {
+			if (sscanf(line,"MemTotal: %u",&total)==1) continue;
+			if (sscanf(line,"MemAvailable: %u",&free_kib)==1) break;
+		}
+		fclose(f);
+		if (total) {
+			snprintf(line,sizeof(line),"%u / %u MiB",free_kib/1024,total/1024);
+			JS_SetPropertyStr(ctx,obj,"memory",JS_NewString(ctx,line));
+		}
+	}
+	struct statvfs fs;
+	if (!statvfs("/mnt/data",&fs)) {
+		snprintf(line,sizeof(line),"%llu / %llu MiB",
+			(unsigned long long)fs.f_bavail*fs.f_frsize/1048576,
+			(unsigned long long)fs.f_blocks*fs.f_frsize/1048576);
+		JS_SetPropertyStr(ctx,obj,"storage",JS_NewString(ctx,line));
+	}
+}
+
+static JSValue device_api(JSContext *ctx, JSValueConst self, int argc, JSValueConst *argv)
+{
+	(void)self;
+	if (!settings_active() || app_of(ctx) != settings_app || argc > 7) return JS_NULL;
+	if (!argc) {
+		JSValue obj = JS_NewObject(ctx);
+		JS_SetPropertyStr(ctx,obj,"nl",JS_NewBool(ctx,lang_nl));
+		JS_SetPropertyStr(ctx,obj,"session",JS_NewInt32(ctx,settings_session));
+		JS_SetPropertyStr(ctx,obj,"result",JS_NewInt32(ctx,save_result));
+		JS_SetPropertyStr(ctx,obj,"wifi",JS_NewBool(ctx,wifi_connected()));
+		return obj;
+	}
+	JSValue result = JS_FALSE;
+	const char *args[7] = {0};
+	for (int i=0; i<argc; i++) {
+		size_t n;
+		if (!JS_IsString(argv[i])) goto done;
+		args[i] = JS_ToCStringLen(ctx,&n,argv[i]);
+		if (!args[i] || n>512 || strlen(args[i])!=n) goto done;
+	}
+	const char *op = args[0];
+	bool sound = !strcmp(op,"sound"), screen = !strcmp(op,"screen");
+	if (argc==1 && (sound || screen || !strcmp(op,"status"))) {
+		result = JS_NewObject(ctx);
+		if (sound || screen) device_fields(ctx,result,sound);
+		else device_status(ctx,result);
+	} else if (argc==1) {
+		if (!strcmp(op,"wifi")) launch = CE_WIFI;
+		else if (!strcmp(op,"admin")) launch = CE_ADMIN;
+		else if (manager && !manager->failed && !strcmp(op,"week")) launch = CE_WEEK;
+		else if (manager && !manager->failed && !strcmp(op,"presets")) launch = CE_PRESETS;
+		else goto done;
+		result = JS_TRUE;
+	} else if (!saving_session && ((sound && argc==4) || (screen && argc==7))) {
+		char *cmd[10] = {"/bin/sh", SETTINGS_PACKAGE "/save"};
+		for (int i=0; i<argc; i++) cmd[i+2]=(char *)args[i];
+		if (!job_run(cmd, settings_saved, NULL)) {
+			saving_session = settings_session;
+			save_result = 0;
+			result = JS_TRUE;
+		}
+	}
+done:
+	for (int i=0; i<argc; i++) if (args[i]) JS_FreeCString(ctx,args[i]);
+	return result;
+}

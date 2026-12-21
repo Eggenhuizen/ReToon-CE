@@ -1,0 +1,66 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-2.0-or-later
+# Private CE helper. Only fixed keys and validated values reach the settings files.
+set -eu
+umask 077
+dir=/mnt/data/toon-os/config
+exec 9>>/run/toon/ce-settings.lock
+flock -n 9 || exit 1
+test ! -e /run/toon/update.lock
+percent() {
+    case "$1" in ''|*[!0-9]*|????*) exit 1;; esac
+    test "$1" -ge "$2" && test "$1" -le 100 || exit 1
+}
+case "$1" in
+sound)
+    test "$#" = 4
+    file=$dir/sound.conf
+    percent "$3" 0
+    case "$4" in
+      off|click|beep) ;;
+      ''|*[!A-Za-z0-9_-]*) exit 1;;
+      *) test -f "/mnt/data/toon-os/sounds/$4.wav";;
+    esac
+    keys='^(volume|tap)=' ;;
+screen)
+    test "$#" = 7
+    file=$dir/ui.conf
+    percent "$3" 5; percent "$4" 5; percent "$5" 0; percent "$6" 0
+    case "$7" in day|night|auto) ;; *) exit 1;; esac
+    keys='^(brightness|night_brightness|dim_level|night_dim_level|theme_mode)=' ;;
+*) exit 1;;
+esac
+test ! -L "$file"
+snapshot() {
+    if [ -f "$file" ]; then sha256sum "$file" |cut -d' ' -f1; else echo absent; fi
+}
+before=$(snapshot)
+# A web save between opening the editor and applying a change wins.
+source=$file
+[ -f "$file" ] || source=/dev/null
+actual=$(awk -F= -v group="$1" '
+    {v[$1]=$2}
+    END {
+        if (group=="sound") printf "%s|%s|",v["volume"],v["tap"]
+        else printf "%s|%s|%s|%s|%s|",v["brightness"],v["night_brightness"],v["dim_level"],v["night_dim_level"],v["theme_mode"]
+    }' "$source")
+test "$actual" = "$2" || exit 2
+mount -o remount,rw /mnt/data
+tmp=
+cleanup() {
+    if [ -n "$tmp" ]; then rm -f "$tmp"; fi
+    [ -e /run/toon/update.lock ] || mount -o remount,ro /mnt/data
+}
+trap cleanup EXIT
+tmp=$(mktemp "$dir/.ce-settings.XXXXXX")
+if [ -f "$file" ]; then awk -v keys="$keys" '$0 !~ keys' "$file" > "$tmp"; fi
+if [ "$1" = sound ]; then
+    printf 'volume=%s\ntap=%s\n' "$3" "$4" >> "$tmp"
+else
+    printf 'brightness=%s\nnight_brightness=%s\ndim_level=%s\nnight_dim_level=%s\ntheme_mode=%s\n' "$3" "$4" "$5" "$6" "$7" >> "$tmp"
+fi
+test ! -e /run/toon/update.lock
+test "$before" = "$(snapshot)" || exit 2
+mv "$tmp" "$file"
+tmp=
+sync

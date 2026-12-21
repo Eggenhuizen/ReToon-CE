@@ -159,6 +159,8 @@
 #include "gif.h"
 #include "ui.h"
 
+#define SETTINGS_ID "retoon-settings"
+#define SETTINGS_PACKAGE "/usr/share/toon/ce-apps/" SETTINGS_ID
 #define TM_ID "retoon-temperature"
 #define TM_PACKAGE "/usr/share/toon/ce-apps/" TM_ID
 #define APPS_API	18
@@ -1525,10 +1527,16 @@ static int return_view = -1;
 static int session;
 static cJSON *screen_cfg;	/* the card that opened the screen (a copy) */
 
+static void screen_close(lv_event_t *ev);
+static void screen_open(struct app *a, cJSON *cfg);
+static void draw_screen(void);
+#include "ce_settings.h"
+
 static void screen_close(lv_event_t *ev)
 {
 	(void)ev;
 	int back = return_view;
+	launch = CE_NONE;
 	return_view = -1;
 	heating_forget();
 	if (screen_win)
@@ -1575,6 +1583,10 @@ static void screen_open(struct app *a, cJSON *cfg)
 	if (screen_win || !JS_IsFunction(a->ctx, a->screen_fn))
 		return;
 	screen_app = a;
+	if (a == settings_app) {
+		settings_session = settings_session == INT_MAX ? 1 : settings_session + 1;
+		save_result = 0;
+	}
 	if (a == manager) session = session == INT_MAX ? 1 : session + 1;
 	screen_cfg = cfg ? cJSON_Duplicate(cfg, true) : NULL;
 	screen_win = lv_obj_create(lv_layer_top());
@@ -1637,7 +1649,7 @@ void temperature_dismiss(void)
 
 void temperature_dim(bool dim)
 {
-	if (!temperature_editing()) return;
+	if (!temperature_editing() && !(settings_app && settings_app == screen_app)) return;
 	if (dim) lv_obj_add_flag(screen_win, LV_OBJ_FLAG_HIDDEN);
 	else lv_obj_remove_flag(screen_win, LV_OBJ_FLAG_HIDDEN);
 }
@@ -4245,6 +4257,11 @@ static void load_app(const char *dir)
 
 	snprintf(path, sizeof(path), APPS_DIR "/%s/manifest.json", dir);
 	src = read_file(path, &len);
+	bool settings = !strcmp(dir, SETTINGS_ID);
+	if (settings && (!src || !same_package_file(SETTINGS_PACKAGE "/manifest.json",src,len))) {
+		free(src);
+		return;
+	}
 	bool reserved = !strcmp(dir, TM_ID);
 	if (reserved && (!src || !same_package_file(TM_PACKAGE "/manifest.json",src,len))) {
 		free(src);
@@ -4257,7 +4274,7 @@ static void load_app(const char *dir)
 		return;
 	}
 	const char *id = cJSON_GetStringValue(cJSON_GetObjectItemCaseSensitive(m, "id"));
-	if (reserved != (id && !strcmp(id, TM_ID))) {
+	if (settings != (id && !strcmp(id, SETTINGS_ID)) || reserved != (id && !strcmp(id, TM_ID))) {
 		cJSON_Delete(m);
 		return;
 	}
@@ -4322,6 +4339,20 @@ static void load_app(const char *dir)
 		a->failed = true;
 		return;
 	}
+	if (settings) {
+		if (strcmp(main_js, "main.js") || !same_package_file(SETTINGS_PACKAGE "/main.js",src,len)) {
+			free(src);
+			a->failed = true;
+			snprintf(a->error, sizeof(a->error), "Reinstall CE Settings in Apps");
+			return;
+		}
+		settings_app = a;
+		g = JS_GetGlobalObject(a->ctx);
+		rt = JS_GetPropertyStr(a->ctx,g,"retoon");
+		JS_SetPropertyStr(a->ctx,rt,"device",JS_NewCFunction(a->ctx,device_api,"device",1));
+		JS_FreeValue(a->ctx,rt);
+		JS_FreeValue(a->ctx,g);
+	}
 	if (reserved) {
 		if (strcmp(main_js, "main.js") || !same_package_file(TM_PACKAGE "/main.js",src,len)) {
 			free(src);
@@ -4370,6 +4401,7 @@ void apps_poll(void)
 {
 	static uint32_t t_conf;
 
+	settings_launch();
 	fetch_poll();
 	pic_poll();
 	timers_poll();

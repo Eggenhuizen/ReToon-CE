@@ -1,0 +1,91 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+"""Run the CE Settings app and its private save helper against test data."""
+from pathlib import Path
+import tempfile, os, sys, json, subprocess
+from test_support import run
+
+root = Path(__file__).resolve().parents[1]
+pkg = root / 'ce-apps/retoon-settings'
+if '--no-run' not in sys.argv:
+    with tempfile.TemporaryDirectory() as tmp:
+        base = Path(tmp)
+        config = base/'config'
+        config.mkdir()
+        helper = (pkg/'save').read_text().replace('/mnt/data/toon-os',tmp).replace('/run/toon/',tmp+'/')
+        helper = helper.replace('set -eu','set -eu\nmount(){ :; }\nsync(){ :; }')
+        def save(*args):
+            return subprocess.run(['busybox','sh','-c',helper,'save',*args]).returncode
+        ui = config/'ui.conf'
+        ui.write_text('dashboard_font=inter\nbrightness=90\ntheme_mode=auto\nnav_info=1\n')
+        assert save('screen','90||||auto|','80','50','30','10','night')==0
+        assert 'nav_info=1' in ui.read_text() and 'dashboard_font=inter' in ui.read_text()
+        assert 'night_dim_level=10' in ui.read_text()
+        assert save('screen','90||||auto|','80','50','30','10','day')==2
+        sound=config/'sound.conf'
+        assert save('sound','||','50','beep')==0
+        for bad in ['../bad','missing','other\nvolume=0','']:
+            assert save('sound','50|beep|','100',bad)!=0
+        assert save('sound','50|beep|','101','off')!=0
+        assert sound.read_text()=='volume=50\ntap=beep\n'
+        assert save('unknown','||','100','click')!=0
+        (base/'update.lock').touch()
+        assert save('sound','50|beep|','80','off')!=0
+        (base/'update.lock').unlink()
+        api=(root/'api.sh').read_text().replace('/mnt/data/toon-os',tmp).replace('/usr/share/toon/ce-apps',str(pkg.parent))
+        api=api.replace('/run/toon/',tmp+'/').replace('/etc/init.d/S50toon-ui restart','true')
+        api=api.replace('case "$REQUEST_METHOD $PATH_INFO" in','rw(){ :; }\nro(){ :; }\ncase "$REQUEST_METHOD $PATH_INFO" in')
+        def request(action,kind='application/x-toon'):
+            env=dict(os.environ,REQUEST_METHOD='POST',PATH_INFO='/apps/retoon-settings/'+action,CONTENT_TYPE=kind,CONTENT_LENGTH='0')
+            return subprocess.run(['busybox','sh','-c',api],env=env,capture_output=True,check=True).stdout
+        assert b'403' in request('install','text/plain')
+        assert b'200 OK' in request('install')
+        assert (base/'apps/retoon-settings/main.js').read_bytes()==(pkg/'main.js').read_bytes()
+        assert b'409' in request('install')
+        assert b'200 OK' in request('remove')
+        assert not (config/'temperature-manager.allowed').exists()
+        assert not (base/'apps/retoon-settings').exists()
+
+js="""
+let render, buttons={}, boxes=[], calls=[], current={session:1,nl:false,wifi:true,result:0};
+const retoon={tile(){},screen(fn){render=fn},update(){},device(...args){
+ if(!args.length) return current;
+ calls.push(args);
+ if(args.length>1){current.result=0;return true}
+ if(args[0]==='sound')return {sounds:['Custom'],revision:'||'};
+ if(args[0]==='screen')return {revision:'|||||'};
+ if(args[0]==='status')return {version:'test',suffix:'test'};
+ return true;
+}};
+const el={width:992,height:520,text(){},icon(){},box(o){
+ if(o.x<0||o.y<0||o.x+o.w>this.width||o.y+o.h>this.height)throw Error('bounds');
+ return this;
+},onClick(fn){boxes.push(fn)},button(s,o,fn){
+ if(o.x<0||o.y<0||o.x+o.w>this.width||o.y+o.h>this.height)throw Error('bounds '+s);
+ buttons[s]=fn;
+}};
+function draw(){buttons={};boxes=[];render(el)}
+""" + (pkg/'main.js').read_text() + """
+draw();if(boxes.length!==6)throw Error('tiles');
+boxes[0]();boxes[1]();boxes[3]();buttons['Web admin']();
+if(calls.map(c=>c[0]).join()!=='presets,week,wifi,admin')throw Error('launch');
+boxes[2](); draw(); buttons['+']();buttons['>']();draw();buttons.Save();
+if(calls.pop().join()!=='sound,||,75,click')throw Error('sound');
+current.result=1;draw();buttons.Back();draw();boxes[4]();draw();buttons.Day();buttons.Save();
+if(calls.pop().join()!=='screen,|||||,80,80,10,10,day')throw Error('screen');
+current.session++;current.nl=true;el.height=480;draw();boxes[5]();draw();buttons.Vernieuwen();draw();
+buttons.Terug();draw();buttons.Webbeheer();
+"""
+q=Path(os.environ['QUICKJS_DIR'])
+run(r"""
+#include <quickjs.h>
+#include <stdio.h>
+#include <string.h>
+int main(void){
+ JSRuntime *rt=JS_NewRuntime();
+ JSContext *ctx=JS_NewContext(rt);
+ const char *js=APP_JS;
+ JSValue r=JS_Eval(ctx,js,strlen(js),"settings.js",JS_EVAL_TYPE_GLOBAL);
+ if(JS_IsException(r)){JSValue e=JS_GetException(ctx);fprintf(stderr,"%s\n",JS_ToCString(ctx,e));return 1;}
+ JS_FreeValue(ctx,r);JS_FreeContext(ctx);JS_FreeRuntime(rt);
+}
+""".replace('APP_JS',json.dumps(js,ensure_ascii=False)),[str(q/'libquickjs.a'),'-lm','-ldl','-lpthread'])

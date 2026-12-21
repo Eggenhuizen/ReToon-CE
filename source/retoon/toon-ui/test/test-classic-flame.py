@@ -8,6 +8,8 @@ start = src.index('bool own_classic = c->classic && c->act_icon')
 logic = src[start:src.index('set_text(c->action, quiet', start)]
 assert 'set_text(c->action, quiet ? "" : buf);' in src
 assert 'lv_obj_set_style_text_opa(c->act_icon, idle ? LV_OPA_TRANSP : LV_OPA_COVER' in src
+assert 'text(icons, i_small, C_TEXT, mdi("mdi:radiator"' in src
+assert 'c->radiator, heating ? LV_OPA_COVER : LV_OPA_TRANSP' in src
 assert 'lv_obj_set_size(c->action, w - 2 * S(62), lv_font_get_line_height(f_body))' in src
 run("""
 #include <stdbool.h>
@@ -28,3 +30,31 @@ int main(void) {
     }
 }
 """)
+
+from test_support import function
+run("""
+#include <assert.h>
+#include <stdio.h>
+#include <math.h>
+#include <string.h>
+struct card { int classic; const char *ent; };
+""" + function(src, 'target_text') + """
+int main(void){
+    char label[32];
+    struct card c={1,"toon.thermostat"};
+    target_text(&c,label,sizeof(label),20);
+    assert(!strcmp(label,"20°C"));
+    target_text(&c,label,sizeof(label),20.5);
+    assert(!strcmp(label,"20.5°C"));
+    c.classic=0;
+    target_text(&c,label,sizeof(label),20);
+    assert(!strcmp(label,"20.0°"));
+}
+""", ['-lm'])
+
+classic = function(src, 'thermostat_classic')
+assert 'mdi:calendar-clock' not in classic
+assert classic.index('c->info = text') < classic.index('c->prog = box')
+assert 'if (!read_only)' in classic.split('if (show_program)')[1]
+assert 'lv_obj_add_event_cb(area, on_prog, LV_EVENT_CLICKED, c)' in classic
+assert 'on ? LV_ALIGN_RIGHT_MID : LV_ALIGN_LEFT_MID' in function(src, 'card_update')

@@ -261,6 +261,30 @@ case "$REQUEST_METHOD $PATH_INFO" in
 	printf '}'
 	rm -f $tmp $tmp.err
 	;;
+"POST /apps/retoon-settings/install"|"POST /apps/retoon-settings/remove")
+	umask 077
+	pkg=/usr/share/toon/ce-apps/retoon-settings
+	dest=/mnt/data/toon-os/apps/retoon-settings
+	exec 9>>/run/toon/ce-settings.lock
+	flock -n 9 || fail "Try again" "409 Conflict"
+	[ ! -e /run/toon/update.lock ] || fail "Update in progress" "409 Conflict"
+	rw || fail "Cannot write to the data partition" "500 Internal Server Error"
+	trap 'ro' EXIT
+	if [ "${PATH_INFO##*/}" = install ]; then
+		[ ! -e "$dest" ] && [ ! -L "$dest" ] || fail "Already installed" "409 Conflict"
+		mkdir -p /mnt/data/toon-os/apps || fail "Cannot prepare apps"
+		stage=$(mktemp -d /mnt/data/toon-os/apps/.settings.XXXXXX) || fail "Cannot stage app"
+		if ! (cp "$pkg/main.js" "$pkg/manifest.json" "$stage/" && mv "$stage" "$dest"); then
+			rm -rf "$stage"; fail "Cannot install CE Settings" "500 Internal Server Error"
+		fi
+	else
+		rm -rf "$dest" "$DIR/apps/retoon-settings.json" || fail "Cannot remove CE Settings"
+	fi
+	ro; trap - EXIT
+	exec 9>&-
+	(/etc/init.d/S50toon-ui restart >/dev/null 2>&1 </dev/null &)
+	ok
+	;;
 "POST /apps/retoon-temperature/install"|"POST /apps/retoon-temperature/remove"|"POST /apps/retoon-temperature/grant"|"POST /apps/retoon-temperature/revoke")
 	# The CE package is supplied by the read-only image, never by a remote index.
 	umask 077
@@ -450,6 +474,9 @@ JSON
 	rm -f $T
 	;;
 "POST /settings/ui")
+	exec 9>>/run/toon/ce-settings.lock
+	flock -n 9 || fail "Try again" "409 Conflict"
+	[ ! -e /run/toon/update.lock ] || fail "Update in progress" "409 Conflict"
 	old_font=$(val "$DIR/ui.conf" dashboard_font)
 	save_conf $DIR/ui.conf brightness night_brightness dim_after dim_level night_dim_level dim_grey dim_touch home_auto home_after page_anim nav_icons_only nav_status nav_mqtt nav_ha nav_clock nav_info thermostat_buttons \
 		dashboard_font theme_mode theme_day_from theme_night_from theme_day_bg theme_day_card theme_day_text theme_day_accent theme_night_bg theme_night_card theme_night_text theme_night_accent theme_day_bar theme_night_bar \
@@ -569,6 +596,9 @@ JSON
 	ok
 	;;
 "POST /settings/sound")
+	exec 9>>/run/toon/ce-settings.lock
+	flock -n 9 || fail "Try again" "409 Conflict"
+	[ ! -e /run/toon/update.lock ] || fail "Update in progress" "409 Conflict"
 	# toon-sound's volume (0..100), both Toons; tap: the sound of a tap
 	# (off, click, beep or a WAV in /mnt/data/toon-os/sounds), toon-ui
 	save_conf $DIR/sound.conf volume tap

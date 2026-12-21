@@ -12,6 +12,8 @@ try { LANG = localStorage.lang || 'nl'; } catch (e) { /* private window */ }
 document.documentElement.lang = LANG;
 
 const NL = {
+  'Settings or information icon': 'Instellingen- of informatie-icoon',
+  'Replace Info with Settings. Manage sound and display, open WiFi and Web admin, and launch Temperature Manager.': 'Vervang Info door Instellingen. Regel geluid en scherm, open wifi en Webbeheer en start Temperature Manager.',
   'Hide expand icon': 'Vergrooticoon verbergen',
   'Top 10 processes by memory': 'Top 10 processen naar geheugengebruik',
   'Top 10 folders and files': 'Top 10 grootste mappen en bestanden',
@@ -89,8 +91,8 @@ const NL = {
   'Official updates do not include Community Edition features. Install a matching CE build to keep them.': 'Officiële updates bevatten geen Community Edition-functies. Installeer een bijbehorende CE-versie om ze te behouden.',
   'Page navigation': 'Paginanavigatie', 'Main navigation': 'Hoofdnavigatie',
   'Information icon': 'Informatie-icoon',
-  'Open WiFi and tap Info next to Search again, or press and hold WiFi. Both show login details even with the icon hidden.':
-    'Tik op wifi en kies Info naast Opnieuw zoeken, of houd wifi ingedrukt. Beide tonen de inloggegevens, ook als het info-icoon uitstaat.',
+  'With CE Settings, open WiFi or Web admin from the gear. Without the app, press and hold WiFi to see login details.':
+    'Met CE Settings open je wifi of Webbeheer via het tandwiel. Zonder de app houd je wifi ingedrukt voor de inloggegevens.',
   'Secondary navigation': 'Secundaire navigatie', 'Only from a card': 'Alleen via een kaart',
   'Secondary navigation · icon on the right': 'Secundaire navigatie · icoon rechts',
   'After installation, allow heating access under Installed. Access starts off.': 'Geef na installatie toestemming onder Geïnstalleerd. Toegang staat standaard uit.',

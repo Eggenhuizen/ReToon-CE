@@ -36,6 +36,8 @@ define TOON_UI_INSTALL_TARGET_CMDS
 	cp $(TOON_UI_PKGDIR)/fonts/* $(TARGET_DIR)/usr/share/toon/fonts/
 	$(INSTALL) -D -m 0644 $(TOON_UI_PKGDIR)/default-dashboard.json \
 		$(TARGET_DIR)/usr/share/toon/default-dashboard.json
+	mkdir -p $(TARGET_DIR)/usr/share/toon/ce-apps/retoon-settings
+	cp $(TOON_UI_PKGDIR)/ce-apps/retoon-settings/* $(TARGET_DIR)/usr/share/toon/ce-apps/retoon-settings/
 	mkdir -p $(TARGET_DIR)/usr/share/toon/ce-apps/retoon-temperature
 	cp $(TOON_UI_PKGDIR)/ce-apps/retoon-temperature/*.js $(TOON_UI_PKGDIR)/ce-apps/retoon-temperature/manifest.json $(TARGET_DIR)/usr/share/toon/ce-apps/retoon-temperature/
 	# the app interface level, for toon-apps (APPS_API in src/apps.c)

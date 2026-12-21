@@ -77,14 +77,14 @@ retoon.tile(el => {
   el.text(tr('Temperatuur','Temperature'), {x: 4,y: 2,font: 'head', w: el.width-8});
   if (el.height > 68) el.text(tr('Standen en weekprogramma','Presets and weekly schedule'), {x: 4,y: 40,font: 'small',color: 'muted',w: el.width-8});
 });
-retoon.screen(el => {
+retoon.screen((el, card) => {
   const w = el.width, h = el.height;
   const label = (s,x,y,width,font='body',color='text') => el.text(s,{x,y,w:width,font,color});
   const btn = (s,x,y,width,fn,bg='card',height=54) => el.button(s,{x,y,w:width,h:height,bg,radius:9},fn);
   if (host && session !== host.session) {
     session = host.session;
     state = host.settings();
-    page = 'presets';
+    page = card && card.start === 'week' ? 'week' : 'presets';
     edit = undo = null;
     day = offset = 0;
     message = '';

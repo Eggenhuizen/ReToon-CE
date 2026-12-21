@@ -1,0 +1,10 @@
+{
+  "id": "retoon-settings",
+  "name": "CE Settings",
+  "version": "1.0.0",
+  "api": 18,
+  "main": "main.js",
+  "author": "ReToon CE",
+  "description": "Open WiFi and Temperature Manager, adjust display and sound, and check system status.",
+  "tile": { "height": 96 }
+}

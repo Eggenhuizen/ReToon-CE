@@ -20,6 +20,7 @@ for name in names[1:]:
 api = (root / 'api.sh').read_text()
 handler = api.split('"POST /settings/ui")', 1)[1].split('\n\t;;', 1)[0]
 handler = handler.replace('/etc/init.d/S50toon-ui restart >/dev/null 2>&1 &', 'echo restart')
+handler = handler.replace('/run/toon/', './')
 assert '/etc/' not in handler
 script = """
 DIR=$PWD

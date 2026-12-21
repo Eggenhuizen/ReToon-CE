@@ -219,6 +219,9 @@ void appbus_unsubscribe(const char *pattern);
 bool appbus_online(void);
 void appbus_poll(appbus_cb cb);
 
+extern const char ce_suffix[];
+bool settings_installed(void);
+void settings_open(void);
 void apps_init(void);
 lv_obj_t *apps_camera_picture(lv_obj_t *parent, const char *camera, int w, int h);
 void apps_poll(void);
