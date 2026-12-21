@@ -39,7 +39,7 @@ Both channels are tracked on the local build machine. **Changing a channel never
 | **Development** | The build machine checks official ReToon releases daily. After a successful merge, ARM build and automated tests, it publishes the CE source to `main` with a release candidate tag such as `ce-1.110-rc12`. Development follows that tag. |
 | **Stable** | A maintainer selects a specific candidate for review. It stays fixed even if Development advances. A Stable release requires a review of the hardware tests and monitoring results, followed by explicit approval. It gets its own version, such as `1.110-CE.1`. |
 
-**The first Stable release is pending.** We selected `1.110-rc13` for a week of monitoring on a physical Toon 2. We check for restarts, loss of the boiler connection, memory growth and gaps in the measurements. We also check the controls on the display. A **tested on Toon 2** label in the [release notes](#versions-and-updates) records a hardware check. It does not by itself qualify a build for Stable.
+**The first Stable release is pending.** We selected `1.110-rc15` for a week of monitoring on a physical Toon 2. We check for restarts, loss of the boiler connection, memory growth and gaps in the measurements. We also check the controls on the display. A **tested on Toon 2** label in the [release notes](#versions-and-updates) records a hardware check. It does not by itself qualify a build for Stable.
 
 ### Local installation on Toon 2
 
@@ -62,13 +62,13 @@ We verify the source commit because an official release tag can point to an earl
 
 ### 1.112-rc4
 
-Use the same Home accent on Classic minus and plus buttons while pressed. Keep the selected preset highlighted after release when it remains active.
+On the built-in Classic thermostat, the active preset uses the same background tint as the Home icon. The minus and plus buttons show this tint only while pressed. The timer and lock icons still indicate temporary and locked settings. This build includes all three system load gauges.
 
 ### 1.110-rc15 · tested on Toon 2
 
 Verified on a physical Toon 2. The running display software and installed files matched this build. The settings service responded and the boiler connection was healthy.
 
-Use the same Home accent on Classic minus and plus buttons while pressed. Keep the selected preset highlighted after release when it remains active.
+On the built-in Classic thermostat, the active preset uses the same background tint as the Home icon. The minus and plus buttons show this tint only while pressed. The timer and lock icons still indicate temporary and locked settings. This build includes all three system load gauges.
 
 ### 1.112-rc3
 
