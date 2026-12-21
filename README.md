@@ -60,6 +60,10 @@ We verify the source commit because an official release tag can point to an earl
 
 ## Versions and updates
 
+### 1.112-rc2
+
+Show 1, 5 and 15 minute load averages as three colour coded gauges with numerical readings and status labels under System Overview.
+
 ### 1.112-rc1
 
 Based on [ReToon 1.112](https://github.com/ToonSoftwareCollective/ReToon-images/releases/tag/1.112). Includes the upstream tap sound and web icon changes, plus the transparent dimmed navigation bar and web settings from 1.110-rc13.
