@@ -414,7 +414,7 @@ void info_open(void)
 	lv_obj_set_style_text_font(l, f_body, 0);
 	lv_obj_set_style_text_color(l, lv_color_hex(C_MUTED), 0);
 	if (version[0])
-		lv_label_set_text_fmt(l, "%s-rc3", version);
+		lv_label_set_text_fmt(l, "%s-rc4", version);
 	else
 		lv_label_set_text(l, tr("own build"));
 	lv_obj_align_to(l, b, LV_ALIGN_OUT_RIGHT_BOTTOM, S(16), 0);

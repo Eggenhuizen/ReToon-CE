@@ -1415,6 +1415,18 @@ static void free_user_data(lv_event_t *ev)
 
 enum { NAV_SELECTION_OPA = 60 };
 
+static lv_color_t home_selection_fill(void)
+{
+	return lv_color_mix(lv_color_hex(C_ACCENT), lv_color_hex(C_SIDEBAR), NAV_SELECTION_OPA);
+}
+
+static void classic_step_feedback(lv_obj_t *button)
+{
+	/* A press is transient. Only the click handler changes the target. */
+	lv_obj_set_style_bg_color(button, home_selection_fill(), LV_STATE_PRESSED);
+	lv_obj_set_style_color_filter_opa(button, LV_OPA_TRANSP, LV_STATE_PRESSED);
+}
+
 static bool classic_preset(const struct card *c)
 {
 	return c->classic && !strcmp(c->ent, "toon.thermostat") &&
@@ -1486,8 +1498,7 @@ static void set_options(struct card *c, cJSON *options, const char *current)
 		lv_obj_set_state(b, LV_STATE_CHECKED, on);
 		/* Match the active Home icon even when the card and bar differ. */
 		if (classic_preset(c)) {
-			lv_color_t fill = lv_color_mix(lv_color_hex(C_ACCENT), lv_color_hex(C_SIDEBAR),
-						       NAV_SELECTION_OPA);
+			lv_color_t fill = home_selection_fill();
 
 			lv_obj_set_style_bg_color(b, fill, LV_STATE_CHECKED);
 			lv_obj_set_style_border_width(b, 0, LV_STATE_CHECKED);
@@ -2390,6 +2401,8 @@ static lv_obj_t *thermostat_classic(lv_obj_t *parent, cJSON *cfg, const char *en
 		lv_obj_set_size(b, (w - S(28) - CL_GAP) / 2, CL_STEP);
 		lv_obj_align(b, dir < 0 ? LV_ALIGN_LEFT_MID : LV_ALIGN_RIGHT_MID, 0, 0);
 		lv_obj_set_user_data(b, (void *)(intptr_t)dir);
+		if (own)
+			classic_step_feedback(b);
 		lv_obj_add_event_cb(b, on_step, LV_EVENT_CLICKED, c);
 		lv_obj_set_style_opa(b, LV_OPA_40, LV_STATE_DISABLED);	/* locked */
 	}
