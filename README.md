@@ -39,15 +39,17 @@ Both channels are tracked on the local build machine. **Changing a channel never
 | **Development** | The build machine checks official ReToon releases daily. After a successful merge, ARM build and automated tests, it publishes the CE source to `main` with a release candidate tag such as `ce-1.110-rc12`. Development follows that tag. |
 | **Stable** | A maintainer selects a specific candidate for review. It stays fixed even if Development advances. A Stable release requires a review of the hardware tests and monitoring results, followed by explicit approval. It gets its own version, such as `1.110-CE.1`. |
 
-**The first Stable release is pending.** We selected `1.110-rc16` for a week of monitoring on a physical Toon 2. We check for restarts, loss of the boiler connection, memory growth and gaps in the measurements. We also check the controls on the display. A **tested on Toon 2** label in the [release notes](#versions-and-updates) records a hardware check. It does not by itself qualify a build for Stable.
+**The first Stable release is pending.** We selected `1.112-rc8` for a week of monitoring on a physical Toon 2. We check for restarts, loss of the boiler connection, memory growth and gaps in the measurements. We also check the controls on the display. A **tested on Toon 2** label in the [release notes](#versions-and-updates) records a hardware check. It does not by itself qualify a build for Stable.
 
-On the monitored Toon 2, the calendar card was checked with a transparent background on both the regular and dimmed dashboards. A separate web update adds **System → Connections** and two info buttons under **System → Overview**. These show the ten processes with the highest resident memory usage and the largest files or folders on the data partition. Shared memory may appear in multiple processes. The web changes were verified on the device without restarting the display. They are included in Development `1.112-rc6` and are separate from the original `1.110-rc16` package.
+The current candidate runs on the official ReToon 1.112 base. It includes the card background control, **System → Connections**, on-demand memory and storage rankings, a larger date on large digital clocks and an optional expand icon for app cards. The Classic thermostat keeps the temperature in place when the flame disappears at rest.
 
 ### Local installation on Toon 2
 
 GitHub hosts the source and version tags. The maintainer keeps the installation package on the local build machine and transfers it directly to the Toon over SSH. The Toon needs no GitHub account or internet access for this step.
 
-The current package updates an existing CE installation on ReToon 1.110 with a matching previous version and an authorised Temperature Manager app. **Do not flash the package as a firmware image.** For a fresh build, see [Start contributing](#start-contributing). The local deployment tools are separate from this repository.
+The current package updates an existing CE installation on ReToon 1.112 with a matching previous version and an authorised Temperature Manager app. **Do not flash the package as a firmware image.** For a fresh build, see [Start contributing](#start-contributing). The local deployment tools are separate from this repository.
+
+After a successful installation, the local installer keeps the running version and its three installed predecessors. It archives older packages off the device and verifies the copy before removal. A skipped build does not take a recovery slot. A package from an older firmware line requires its matching base for recovery.
 
 1. Back up the configuration and confirm how to restore the previous version. Check the Toon model, base firmware and installed CE files against the package requirements.
 2. Verify the package checksums and compare the display and API binaries with the selected local build.
@@ -70,7 +72,7 @@ Hide the expand icon per app card without changing tap behaviour. The icon remai
 
 ### 1.112-rc7
 
-Show only an orange flame during heating and hide both the flame and Idle label at rest on the built-in Classic thermostat. Keep the temperature in place and preserve other status messages. Increase the date from 19 to 34 px on large digita.
+Show only an orange flame during heating and hide both the flame and Idle label at rest on the built-in Classic thermostat. Keep the temperature in place and preserve other status messages. Increase the date from 19 to 34 px on large digital clocks and use the main text colour.
 
 ### 1.112-rc6
 
