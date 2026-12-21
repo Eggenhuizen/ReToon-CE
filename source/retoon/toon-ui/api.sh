@@ -1,5 +1,5 @@
 #!/bin/sh
-# Modified by ReToon CE, 2026-12-21.
+# Modified by ReToon CE, 2026-12-22.
 # Toon web interface: the small API behind the pages in /usr/share/toon/web.
 # Runs under lighttpd (basic auth for everything, see S51toon-web),
 # started by cgi-bin/api (src/toon-api.c), which answers GET /status,
@@ -155,6 +155,39 @@ zwave_keys() {
 	    -e 's/<ecdhPrivateKey>[^<]*</</' -e 's/<[^>]*>//g' $f | tr -s ' \n' '  '
 }
 case "$REQUEST_METHOD $PATH_INFO" in
+"GET /system-top/memory"|"GET /system-top/storage")
+	# Fixed sources only. Never return process arguments or file contents.
+	export LC_ALL=C
+	if [ "$PATH_INFO" = /system-top/storage ]; then
+		exec 9>>/run/toon/storage-top.lock
+		flock -n 9 || fail "Try again" "409 Conflict"
+	fi
+	reply "200 OK" "application/json"
+	if [ "$PATH_INFO" = /system-top/memory ]; then
+		awk 'BEGIN {
+			for (i=1;i<ARGC;i++) {
+				f=ARGV[i]; rss=0; name=""
+				while ((getline line < f)>0) {
+					if (line ~ /^Name:/) name=substr(line,7)
+					if (line ~ /^VmRSS:/) { split(line,x); rss=x[2]+0; break }
+				}
+				close(f)
+				n=split(f,p,"/")
+				if (rss>0 && name!="") print rss "\t" name " (" p[n-1] ")"
+			}
+			exit
+		}' /proc/[0-9]*/status 2>/dev/null
+	else
+		# Disjoint entries. Expand toon-os one level without following symlinks.
+		du -akx -d 2 /mnt/data 2>/dev/null | awk -F "\t" '
+			NF==2 && $1 ~ /^[0-9]+$/ && $1>0 && $2!="/mnt/data/toon-os" &&
+			$2 ~ /^\/mnt\/data\/(toon-os\/)?[^\/]+$/ { print $1 "\t" substr($2,11) }'
+	fi | sort -rn | head -n 10 | awk -F "\t" '
+		BEGIN {print "["}
+		{ name=substr($2,1,128); gsub(/[^a-zA-Z0-9_ .()+\/-]/,"_",name)
+		  printf "%s[%d,\"%s\"]", (NR>1?",":""),$1,name }
+		END {print "]"}'
+	;;
 "GET /system-summary")
 	# Only aggregate readings. Sizes are in KiB.
 	reply "200 OK" "application/json"

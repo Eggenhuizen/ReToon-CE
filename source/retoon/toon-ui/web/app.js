@@ -1614,6 +1614,43 @@ function showLoad(load) {
     $('small', gauge).textContent = T(valid ? ['Normal', 'Elevated', 'High'][level] : 'Unavailable');
   });
 }
+const topDialog = $('#ce-top');
+let topRequest;
+topDialog.onclose = () => {
+  topRequest?.abort();
+  $('#ce-ranking').replaceChildren();
+};
+for (const button of document.querySelectorAll('[data-ranking]')) {
+  const kind = button.dataset.ranking;
+  const title = kind === 'memory' ? T('Top 10 processes by memory') : T('Top 10 folders and files');
+  button.setAttribute('aria-label', title);
+  button.onclick = async () => {
+    const list = $('#ce-ranking'), state = $('#ce-result');
+    $('#ce-title').textContent = title;
+    $('#ce-note').textContent = kind === 'memory'
+      ? T('Resident memory (RSS) per process. Shared memory can count more than once.')
+      : T('Files and folders on /mnt/data, with toon-os expanded one level.');
+    list.replaceChildren();
+    state.textContent = T('Loading…');
+    topDialog.showModal();
+    const request = topRequest = new AbortController();
+    try {
+      const response = await fetch(API + '/system-top/' + kind, { signal: request.signal, cache: 'no-store' });
+      if (!response.ok) throw new Error();
+      const rows = await response.json();
+      if (request.signal.aborted) return;
+      if (!Array.isArray(rows) || rows.length > 10) throw new Error();
+      list.replaceChildren(...rows.map(([size, name]) => {
+        if (!Number.isFinite(size) || size < 0 || typeof name !== 'string') throw new Error();
+        const value = size >= 1024 ? (size / 1024).toLocaleString(LANG, { maximumFractionDigits: 1 }) + ' MiB' : size + ' KiB';
+        return el('li', {}, el('span', {translate: false}, name), el('strong', {}, value));
+      }));
+      state.textContent = rows.length ? '' : T('No data available');
+    } catch (e) {
+      if (!request.signal.aborted) state.textContent = T('Could not load the list. Try again.');
+    }
+  };
+}
 function showCapacity(id, pair) {
   const value = $(id);
   const fraction = pair && pair[1] > 0 ? pair[0] / pair[1] : null;
@@ -1679,6 +1716,12 @@ for (const button of document.querySelectorAll('#system-nav button')) {
       item.classList.toggle('on', item === button);
       item.setAttribute('aria-pressed', String(item === button));
     }
+    if (target === 'sys-connections') {
+      loadTopics();
+      loadConnStatus().catch(() => {});
+      masonry();
+    }
+    try { localStorage.tab = target === 'sys-connections' ? 'connections' : 'system'; } catch (e) {}
     if (target === 'sys-overview') loadStatus().catch(fail);
     if (target === 'sys-maintenance') loadUpdate().catch(fail);
   };
@@ -2411,7 +2454,7 @@ $('#reset-dash').onclick = async () => {
 
 async function loadStatus() {
   const s = await (await api('status')).json();
-  const rows = [['ReToon CE', s.version ? s.version + '-rc5' : 'own build'], ['Name', s.hostname], ['Address', s.ip], ['WiFi signal', s.wifi_signal ? `${s.wifi_signal} dBm` : '-'],
+  const rows = [['ReToon CE', s.version ? s.version + '-rc6' : 'own build'], ['Name', s.hostname], ['Address', s.ip], ['WiFi signal', s.wifi_signal ? `${s.wifi_signal} dBm` : '-'],
     ['Home Assistant', s.ha || '-'], ['MQTT', s.mqtt || '-'], ['Installation', s.boiler_link === 'ok' ? `${s.boiler_mode} — ${s.boiler_message}` : (s.boiler_message || 'not found')],
     ['Room', `${s.temperature} °C` + (s.humidity ? `, ${s.humidity} %` : '')], ['Running for', T`${Math.floor(s.uptime / 3600)} h ${Math.floor(s.uptime % 3600 / 60)} min`],
     ['System', s.system]];
@@ -2788,7 +2831,9 @@ const appCameras = list => Array.isArray(list) && list.length ?
   el('p', { className: 'hint', textContent: T`May show cameras: ${list.map(c => c === 'camera.*' ? T('all') : c === 'image.*' ? T('all images') : c).join(', ')}` }) : '';
 
 /* ---- overview ------------------------------------------------------------------ */
-const tabShown = n => !$(`#tab-${n}`).hidden;
+const tabShown = n => n === 'connections'
+  ? !$('#tab-system').hidden && !$('#sys-connections').hidden
+  : !$(`#tab-${n}`).hidden;
 const box = (b, cls, ...rows) => { b.className = 'state ' + cls; b.replaceChildren(rows[0], ...rows.slice(1)); };
 const stRow = (k, v) => el('div', {}, el('span', { textContent: k }), v);
 const signal = d => d >= -60 ? 'strong signal' : d >= -72 ? 'fair signal' : 'weak signal';
@@ -2996,6 +3041,8 @@ window.addEventListener('resize', () => { clearTimeout(resizeTimer); resizeTimer
 
 /* ---- start ---------------------------------------------------------------------- */
 function showTab(name) {
+  const toConnections = name === 'connections';
+  if (toConnections) name = 'system';
   if (!$(`#tab-${name}`)) name = 'overview';
   for (const b of document.querySelectorAll('nav button')) b.classList.toggle('on', b.dataset.tab === name);
   for (const s of document.querySelectorAll('main > section')) s.hidden = s.id !== `tab-${name}`;
@@ -3003,13 +3050,12 @@ function showTab(name) {
   if (name === 'overview') loadOverview().catch(fail);
   if (name === 'screen') { checkDash(); loadSettings().catch(fail); refreshScreen(); }
   if (name === 'thermostat') loadThermostat();
-  if (name === 'connections') { loadSettings().catch(fail); loadTopics(); loadConnStatus().catch(() => {}); }
   if (name === 'apps') drawApps().catch(fail);
   if (name === 'system') {
     loadSettings().catch(fail);
-    $('#system-nav .on').click();
+    $(toConnections ? '#system-nav [aria-controls="sys-connections"]' : '#system-nav .on').click();
   } else if (!nameForm.hostname.readOnly) lockName(false);
-  try { localStorage.tab = name; } catch (e) { /* private window */ }
+  try { localStorage.tab = tabShown('connections') ? 'connections' : name; } catch (e) { /* private window */ }
   masonry();
   window.scrollTo(0, 0);
 }

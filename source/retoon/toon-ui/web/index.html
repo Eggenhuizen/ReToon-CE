@@ -10,7 +10,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="stylesheet" href="style.css?v=ce122t1">
+<link rel="stylesheet" href="style.css?v=ce122u1">
 </head>
 <body>
 <header>
@@ -19,7 +19,6 @@
     <button data-tab="overview" class="on">Overview</button>
     <button data-tab="screen">Screen</button>
     <button data-tab="thermostat">Thermostat</button>
-    <button data-tab="connections">Connections</button>
     <button data-tab="apps">Apps</button>
     <button data-tab="system">System</button>
   </nav>
@@ -456,7 +455,39 @@
   <span class="hint" id="th-dirty"></span></div>
 </section>
 
-<section id="tab-connections" hidden>
+
+
+<section id="tab-apps" hidden>
+  <div class="subnav" id="ap-nav">
+    <button type="button" data-sub="installed">Installed</button>
+    <button type="button" data-sub="available">Available</button>
+  </div>
+  <div class="ap-page" data-page="installed">
+    <p class="hint">Apps installed on this ReToon and their settings. To show an app on the screen, add an "App" card
+    to a page under Screen.</p>
+    <div class="card">
+      <label class="check"><input type="checkbox" id="apps-auto"> Update apps by themselves</label>
+      <p class="hint" id="apps-auto-hint"></p>
+    </div>
+    <div class="cards" id="apps"></div>
+  </div>
+  <div class="ap-page" data-page="available" hidden>
+    <p class="hint" id="catalogue-hint">Apps from the ReToon app catalogue. The screen restarts after an app is
+    installed, updated or removed.</p>
+    <div class="cards" id="ce-available"></div>
+    <div class="cards" id="catalogue"></div>
+  </div>
+</section>
+
+<section id="tab-system" hidden>
+  <div class="subnav" id="system-nav">
+    <button type="button" class="on" aria-pressed="true" aria-controls="sys-overview">Overview</button>
+    <button type="button" aria-pressed="false" aria-controls="sys-connections">Connections</button>
+    <button type="button" aria-pressed="false" aria-controls="sys-settings">Settings</button>
+    <button type="button" aria-pressed="false" aria-controls="sys-security">Security</button>
+    <button type="button" aria-pressed="false" aria-controls="sys-maintenance">Maintenance</button>
+  </div>
+<div id="sys-connections" class="system-page" hidden>
   <div class="cards masonry">
     <form id="f-ha" class="card">
       <h2>Home Assistant</h2>
@@ -604,37 +635,14 @@
       by itself when the ReToon has no connection.</p>
     </div>
   </div>
-</section>
-
-<section id="tab-apps" hidden>
-  <div class="subnav" id="ap-nav">
-    <button type="button" data-sub="installed">Installed</button>
-    <button type="button" data-sub="available">Available</button>
-  </div>
-  <div class="ap-page" data-page="installed">
-    <p class="hint">Apps installed on this ReToon and their settings. To show an app on the screen, add an "App" card
-    to a page under Screen.</p>
-    <div class="card">
-      <label class="check"><input type="checkbox" id="apps-auto"> Update apps by themselves</label>
-      <p class="hint" id="apps-auto-hint"></p>
-    </div>
-    <div class="cards" id="apps"></div>
-  </div>
-  <div class="ap-page" data-page="available" hidden>
-    <p class="hint" id="catalogue-hint">Apps from the ReToon app catalogue. The screen restarts after an app is
-    installed, updated or removed.</p>
-    <div class="cards" id="ce-available"></div>
-    <div class="cards" id="catalogue"></div>
-  </div>
-</section>
-
-<section id="tab-system" hidden>
-  <div class="subnav" id="system-nav">
-    <button type="button" class="on" aria-pressed="true" aria-controls="sys-overview">Overview</button>
-    <button type="button" aria-pressed="false" aria-controls="sys-settings">Settings</button>
-    <button type="button" aria-pressed="false" aria-controls="sys-security">Security</button>
-    <button type="button" aria-pressed="false" aria-controls="sys-maintenance">Maintenance</button>
-  </div>
+</div>
+  <dialog id="ce-top" aria-labelledby="ce-title">
+    <h2 id="ce-title"></h2>
+    <p id="ce-note"></p>
+    <p id="ce-result" role="status"></p>
+    <ol id="ce-ranking"></ol>
+    <form method="dialog"><button autofocus>Close</button></form>
+  </dialog>
   <div id="sys-overview" class="system-page">
   <div id="ce-health" class="card">
     <h2>System status</h2>
@@ -677,8 +685,8 @@
           </div>
         </div>
       </div>
-      <div><h3>Memory</h3><strong id="ce-memory">—</strong><div class="ce-track"><div></div></div><small>Available / total</small></div>
-      <div><h3>Data storage</h3><strong id="ce-storage">—</strong><div class="ce-track"><div></div></div><small>Free / total</small></div>
+      <div><h3>Memory<button type="button" class="ce-info" data-ranking="memory" aria-haspopup="dialog">ⓘ</button></h3><strong id="ce-memory">—</strong><div class="ce-track"><div></div></div><small>Available / total</small></div>
+      <div><h3>Data storage<button type="button" class="ce-info" data-ranking="storage" aria-haspopup="dialog">ⓘ</button></h3><strong id="ce-storage">—</strong><div class="ce-track"><div></div></div><small>Free / total</small></div>
     </div>
     <div id="ce-health-status" role="status"></div>
   </div>
@@ -816,8 +824,8 @@
     </div>
   </form>
 </dialog>
-<script src="i18n.js?v=ce122t1"></script>
+<script src="i18n.js?v=ce122u1"></script>
 <script src="toonbus.js?v=52"></script>
-<script src="app.js?v=ce122t1"></script>
+<script src="app.js?v=ce122u1"></script>
 </body>
 </html>

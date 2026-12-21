@@ -12,6 +12,12 @@ try { LANG = localStorage.lang || 'nl'; } catch (e) { /* private window */ }
 document.documentElement.lang = LANG;
 
 const NL = {
+  'Top 10 processes by memory': 'Top 10 processen naar geheugengebruik',
+  'Top 10 folders and files': 'Top 10 grootste mappen en bestanden',
+  'Resident memory (RSS) per process. Shared memory can count more than once.': 'Werkgeheugen (RSS) per proces. Gedeeld geheugen kan meerdere keren meetellen.',
+  'Files and folders on /mnt/data, with toon-os expanded one level.': 'Mappen en bestanden op /mnt/data. Van toon-os zie je de onderliggende mappen en bestanden.',
+  'No data available': 'Geen gegevens beschikbaar',
+  'Could not load the list. Try again.': 'Ophalen mislukt. Probeer het opnieuw.',
   'Transparent background': 'Transparante achtergrond',
   'Normal': 'Normaal', 'Elevated': 'Verhoogd', 'High': 'Hoog', 'Unavailable': 'Onbekend',
   'Settings': 'Instellingen', 'Maintenance': 'Onderhoud',
