@@ -58,7 +58,9 @@ We verify the source commit because an official release tag can point to an earl
 
 Based on [ReToon 1.112](https://github.com/ToonSoftwareCollective/ReToon-images/releases/tag/1.112). Tap click, web interface icon.
 
-### 1.110-rc13
+### 1.110-rc13 · tested on Toon 2
+
+Verified on a physical Toon 2. The running display software and installed files matched this build. The settings service responded and the boiler connection was healthy.
 
 Make the navigation bar transparent while dimmed and restore its colour on wake. Preview dashboard fonts before saving. Group System settings with load, memory and storage readings and confirm network name changes.
 
