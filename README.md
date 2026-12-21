@@ -60,6 +60,14 @@ We verify the source commit because an official release tag can point to an earl
 
 ## Versions and updates
 
+### 1.112-rc5
+
+Add Transparent background to each card in the dashboard editor. Keep the content and controls visible on normal and dimmed pages. Existing cards keep their backgrounds by default.
+
+### 1.110-rc16
+
+Add Transparent background to each card in the dashboard editor. Keep the content and controls visible on normal and dimmed pages. Existing cards keep their backgrounds by default.
+
 ### 1.112-rc4
 
 On the built-in Classic thermostat, the active preset uses the same background tint as the Home icon. The minus and plus buttons show this tint only while pressed. The timer and lock icons still indicate temporary and locked settings. This build includes all three system load gauges.
