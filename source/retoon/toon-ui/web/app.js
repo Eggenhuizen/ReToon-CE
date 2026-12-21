@@ -1515,6 +1515,8 @@ async function drawMeters(s) {
         el('span', { textContent: T`Use the meter adapter at node ${n}` })),
         lines.length ? el('p', { className: 'hint', textContent: lines.join('\n'), style: 'white-space:pre-line' }) : '');
     }));
+  if (on.length)
+    box.append(el('p', { className: 'hint', textContent: 'An adapter only sends values that change. After a start, the other tariff and the export appear as soon as they change, which can take a few days.' }));
 }
 $('#f-zwave').onsubmit = async ev => {
   ev.preventDefault();
@@ -2234,7 +2236,7 @@ $('#reset-dash').onclick = async () => {
 
 async function loadStatus() {
   const s = await (await api('status')).json();
-  const rows = [['ReToon CE', s.version ? s.version + '-rc12' : 'own build'], ['Name', s.hostname], ['Address', s.ip], ['WiFi signal', s.wifi_signal ? `${s.wifi_signal} dBm` : '-'],
+  const rows = [['ReToon CE', s.version ? s.version + '-rc1' : 'own build'], ['Name', s.hostname], ['Address', s.ip], ['WiFi signal', s.wifi_signal ? `${s.wifi_signal} dBm` : '-'],
     ['Home Assistant', s.ha || '-'], ['MQTT', s.mqtt || '-'], ['Installation', s.boiler_link === 'ok' ? `${s.boiler_mode} — ${s.boiler_message}` : (s.boiler_message || 'not found')],
     ['Room', `${s.temperature} °C` + (s.humidity ? `, ${s.humidity} %` : '')], ['Running for', T`${Math.floor(s.uptime / 3600)} h ${Math.floor(s.uptime % 3600 / 60)} min`],
     ['System', s.system]];
