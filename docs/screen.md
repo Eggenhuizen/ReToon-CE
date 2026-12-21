@@ -38,7 +38,10 @@ was unusably slow. The native screen idles at a few percent.
   night from) when Home Assistant is not connected. For each of the two you
   can choose the background, card, text, accent and navigation bar colour
   (the bar the same colour as the background makes it blend in). Colours
-  chosen for a single card stay as they are.
+  chosen for a single card stay as they are. With "Always night theme while
+  dimmed" the screen uses the Night colours while it is dimmed, also with Day
+  or Automatic, and goes back on waking: a light theme then does not light
+  up the room at night.
 - **Dimmed:** when the screen dims, the home page can show a page of its
   own, full screen without the bar (a big clock, for example). The touch that
   wakes the screen, dimmed or off, with or without such a page, only wakes
