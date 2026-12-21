@@ -60,6 +60,14 @@ We verify the source commit because an official release tag can point to an earl
 
 ## Versions and updates
 
+### 1.112-rc3
+
+Highlight the selected Classic thermostat preset with the Home navigation background instead of a border. Keep timer and lock indicators and the three system load gauges.
+
+### 1.110-rc14
+
+Highlight the selected Classic thermostat preset with the Home navigation background instead of a border. Keep timer and lock indicators and the three system load gauges.
+
 ### 1.112-rc2
 
 Show 1, 5 and 15 minute load averages as three colour coded gauges with numerical readings and status labels under System Overview.
