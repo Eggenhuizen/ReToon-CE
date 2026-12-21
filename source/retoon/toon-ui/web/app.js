@@ -1047,6 +1047,12 @@ function editCard(cards, index, at) {
           apps.map(a => el('option', { value: a.dir, textContent: a.manifest.name || a.dir, selected: c.app === a.dir })));
         sel.onchange = () => { if (sel.value) c.app = sel.value; else delete c.app; draw(); };
         kids.push(el('label', { textContent: 'App' }, sel));
+        const hide = el('input', { type: 'checkbox', name: 'hide_expand_icon', checked: c.hide_expand_icon === true });
+        hide.onchange = () => {
+          if (hide.checked) c.hide_expand_icon = true;
+          else delete c.hide_expand_icon;
+        };
+        kids.push(el('label', { className: 'check' }, hide, 'Hide expand icon'));
         if (c.app === TEMPERATURE_APP)
           kids.push(el('p', { className: 'hint', textContent: 'On a separate page with only this card, Temperature opens directly. On Home or a shared page, tap the card.' }));
         /* settings of this card only, over the app's own (level 10) */
@@ -2454,7 +2460,7 @@ $('#reset-dash').onclick = async () => {
 
 async function loadStatus() {
   const s = await (await api('status')).json();
-  const rows = [['ReToon CE', s.version ? s.version + '-rc7' : 'own build'], ['Name', s.hostname], ['Address', s.ip], ['WiFi signal', s.wifi_signal ? `${s.wifi_signal} dBm` : '-'],
+  const rows = [['ReToon CE', s.version ? s.version + '-rc8' : 'own build'], ['Name', s.hostname], ['Address', s.ip], ['WiFi signal', s.wifi_signal ? `${s.wifi_signal} dBm` : '-'],
     ['Home Assistant', s.ha || '-'], ['MQTT', s.mqtt || '-'], ['Installation', s.boiler_link === 'ok' ? `${s.boiler_mode} — ${s.boiler_message}` : (s.boiler_message || 'not found')],
     ['Room', `${s.temperature} °C` + (s.humidity ? `, ${s.humidity} %` : '')], ['Running for', T`${Math.floor(s.uptime / 3600)} h ${Math.floor(s.uptime % 3600 / 60)} min`],
     ['System', s.system]];

@@ -12,6 +12,7 @@ try { LANG = localStorage.lang || 'nl'; } catch (e) { /* private window */ }
 document.documentElement.lang = LANG;
 
 const NL = {
+  'Hide expand icon': 'Vergrooticoon verbergen',
   'Top 10 processes by memory': 'Top 10 processen naar geheugengebruik',
   'Top 10 folders and files': 'Top 10 grootste mappen en bestanden',
   'Resident memory (RSS) per process. Shared memory can count more than once.': 'Werkgeheugen (RSS) per proces. Gedeeld geheugen kan meerdere keren meetellen.',
