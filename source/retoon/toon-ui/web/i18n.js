@@ -180,8 +180,8 @@ const NL = {
   '{0} power': '{0}, vermogen', 'Use the meter adapter at node {0}': 'Meteradapter op node {0} gebruiken', ', now {0}': ', nu {0}',
   'None seen yet. A meter adapter shows up here when it sends a reading, every 10 seconds while a value changes.':
     'Nog geen gezien. Een meteradapter verschijnt hier zodra hij een meting stuurt, elke 10 seconden zolang een waarde verandert.',
-  'An adapter only sends values that change. After a start, the other tariff and the export appear as soon as they change, which can take a few days.':
-    'Een adapter stuurt alleen waarden die veranderen. Na een start verschijnen het andere tarief en de teruglevering zodra ze veranderen, en dat kan een paar dagen duren.',
+  "An adapter only sends values that change. When you tick one, ReToon asks it once for all its values (while no Z-Wave JS is connected); after that, Home Assistant's MQTT broker keeps them.":
+    'Een adapter stuurt alleen waarden die veranderen. Als je er een aanvinkt, vraagt ReToon hem één keer om al zijn waarden (zolang er geen Z-Wave JS verbonden is); daarna bewaart de MQTT-broker van Home Assistant ze.',
   'Turn on the Z-Wave radio above: meter adapters are found while it is on.':
     'Zet hierboven de Z-Wave-radio aan: meteradapters worden gevonden zolang die aan staat.',
   'Z-Wave JS does not support the readings of these meter adapters yet, so ReToon reads them itself, from what passes through the radio.':

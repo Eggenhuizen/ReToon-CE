@@ -1410,7 +1410,7 @@ async function drawMeters(s) {
         lines.length ? el('p', { className: 'hint', textContent: lines.join('\n'), style: 'white-space:pre-line' }) : '');
     }));
   if (on.length)
-    box.append(el('p', { className: 'hint', textContent: 'An adapter only sends values that change. After a start, the other tariff and the export appear as soon as they change, which can take a few days.' }));
+    box.append(el('p', { className: 'hint', textContent: 'An adapter only sends values that change. When you tick one, ReToon asks it once for all its values (while no Z-Wave JS is connected); after that, Home Assistant\'s MQTT broker keeps them.' }));
 }
 $('#f-zwave').onsubmit = async ev => {
   ev.preventDefault();
