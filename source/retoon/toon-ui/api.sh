@@ -1,5 +1,5 @@
 #!/bin/sh
-# Modified by ReToon CE, 2026-12-20.
+# Modified by ReToon CE, 2026-12-21.
 # Toon web interface: the small API behind the pages in /usr/share/toon/web.
 # Runs under lighttpd (basic auth for everything, see S51toon-web),
 # started by cgi-bin/api (src/toon-api.c), which answers GET /status,
@@ -155,6 +155,46 @@ zwave_keys() {
 	    -e 's/<ecdhPrivateKey>[^<]*</</' -e 's/<[^>]*>//g' $f | tr -s ' \n' '  '
 }
 case "$REQUEST_METHOD $PATH_INFO" in
+"GET /system-summary")
+	# Only aggregate readings. Sizes are in KiB.
+	reply "200 OK" "application/json"
+	LC_ALL=C df -k /mnt/data 2>/dev/null | LC_ALL=C awk '
+		FILENAME=="/proc/loadavg" { a=$1; b=$2; c=$3; next }
+		/^MemTotal:/ { ram=$2; next }
+		/^MemAvailable:/ { avail=$2; next }
+		$NF=="/mnt/data" && NF>=5 { disk=$(NF-4); free=$(NF-2) }
+		END {
+			printf "{\"load\":"
+			if (a!="" && b!="" && c!="") printf "[%.2f,%.2f,%.2f]",a,b,c
+			else printf "null"
+			printf ",\"memory\":"
+			if (ram>0 && avail!="") printf "[%d,%d]",avail,ram
+			else printf "null"
+			printf ",\"storage\":"
+			if (disk>0 && free!="") printf "[%d,%d]",free,disk
+			else printf "null"
+			print "}"
+		}' /proc/loadavg /proc/meminfo -
+	;;
+"GET /font-preview/"*)
+	# Serve only installed dashboard faces through the authenticated web UI.
+	key=${PATH_INFO#/font-preview/}
+	family=${key%/*}
+	case "$family" in
+	inter) family=Inter ;;
+	sourcesans3|nunito|lato|notosans|rubik|montserrat|mulish|plusjakartasans|roboto) ;;
+	*) fail "Unknown font" "404 Not Found" ;;
+	esac
+	case "${key#*/}" in
+	400) face=Regular ;;
+	600) face=Heading; [ "$family" != Inter ] || face=SemiBold ;;
+	*) fail "Unknown weight" "404 Not Found" ;;
+	esac
+	file=/usr/share/toon/fonts/$family-$face.ttf
+	[ -r "$file" ] || fail "Font unavailable" "404 Not Found"
+	printf 'Status: 200 OK\r\nContent-Type: font/ttf\r\nCache-Control: private, max-age=86400\r\nX-Content-Type-Options: nosniff\r\n\r\n'
+	cat "$file"
+	;;
 "GET /apps")
 	# the installed apps: manifest and saved settings of each
 	reply "200 OK" "application/json"
@@ -670,7 +710,13 @@ JSON
 	;;
 "POST /settings/hostname")
 	# the name on the network: toon-<id> again when left empty
-	new=$(body | tr -d '\r' | sed -n 's/^hostname=//p' | head -n 1)
+	[ "${CONTENT_LENGTH:-0}" -le 128 ] || fail "Invalid name"
+	request=$(body | tr -d '\r')
+	new=$(printf '%s\n' "$request" | sed -n 's/^hostname=//p' | head -n 1)
+	confirmed=$(printf '%s\n' "$request" | sed -n 's/^confirm_hostname=//p' | head -n 1)
+	target=${new:-toon-$(val /run/toon/id id)}
+	[ "$confirmed" = "$target" ] || fail "Confirm the new network name"
+	if [ "$target" = "$(hostname)" ]; then ok; exit 0; fi
 	echo "$new" | grep -q '[^a-z0-9-]' && fail "Use small letters, digits and - only"
 	case "$new" in -*|*-) fail "The name cannot start or end with -" ;; esac
 	[ ${#new} -le 32 ] || fail "Use at most 32 characters"

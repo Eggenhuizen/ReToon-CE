@@ -71,6 +71,43 @@ label.check { display:flex; align-items:center; gap:8px; color:var(--text); } la
 #f-ui input[type=number], #f-ui input[name=dim_after] { font-size:16px; min-height:44px; }
 #f-ui button, #f-ui label.check { min-height:44px; }
 #f-ui :focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+#tab-system { max-width:1200px; margin:auto; }
+#system-nav button, .system-page button { min-height:44px; }
+.system-page[hidden] { display:none; }
+.system-page.cards { grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr)); }
+.system-page .card { min-width:0; overflow-wrap:anywhere; }
+.system-page .ce-reset { grid-column:1 / -1; border:1px solid #914444; }
+#status { width:100%; table-layout:fixed; }
+#status td:first-child { width:36%; }
+#status td { padding:8px 4px; border-bottom:1px solid var(--hi); }
+#status tr:last-child td { border-bottom:0; }
+#sys-overview { display:grid; gap:18px; }
+#sys-overview[hidden] { display:none; }
+#sys-overview .card { margin:0; }
+#f-theme .swatches { width:100%; table-layout:fixed; overflow-wrap:anywhere; }
+#f-theme .swatches :is(td,th) { padding-right:4px; }
+#f-theme .swatches :first-child:is(td,th) { width:40%; }
+@media (max-width:560px) {
+  #system-nav { display:grid; grid-template-columns:1fr 1fr; }
+  #system-nav button { padding:6px; }
+}
+.ce-stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr)); gap:16px; }
+.ce-stats h3 { margin:0 0 4px; font-size:14px; font-weight:500; color:var(--muted); }
+.ce-stats strong { font-size:20px; font-variant-numeric:tabular-nums; }
+.ce-stats small { display:block; font-size:13px; color:var(--muted); }
+.ce-track { background:var(--hi); height:5px; border-radius:4px; overflow:hidden; margin:6px 0; }
+.ce-track div { background:var(--accent); height:100%; width:0; }
+#f-name input:read-only { color:var(--muted); }
+#f-name button { min-height:44px; margin-bottom:6px; }
+#name-actions p { font-size:14px; color:#ffcf5a; }
+#f-theme { grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr)); }
+#f-theme .card { min-width:0; }
+#f-theme select[name=dashboard_font] { min-height:44px; }
+#font-preview { display:grid; border:1px solid #3a4456; border-radius:10px; padding:14px; background:#0b0e13; }
+#font-preview > * { grid-area:1 / 1; align-self:center; }
+#font-status { color:var(--muted); text-align:center; }
+#font-sample { visibility:hidden; font-size:18px; line-height:1.45; font-kerning:none; }
+#font-sample strong { display:block; font-size:22px; font-weight:600; }
 .cards > .card { margin:0; }
 .masonry { display:flex; gap:18px; align-items:flex-start; }
 .mcol { flex:1 1 0; min-width:0; display:flex; flex-direction:column; gap:18px; }

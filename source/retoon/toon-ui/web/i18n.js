@@ -1,4 +1,4 @@
-/* Modified by ReToon CE, 2026-12-20. */
+/* Modified by ReToon CE, 2026-12-21. */
 /* The web interface in Dutch (the default) or English.
  * The page and app.js are written in English. Plain texts are translated as
  * they appear on the page (a MutationObserver looks them up in NL); texts
@@ -12,6 +12,14 @@ try { LANG = localStorage.lang || 'nl'; } catch (e) { /* private window */ }
 document.documentElement.lang = LANG;
 
 const NL = {
+  'Settings': 'Instellingen', 'Maintenance': 'Onderhoud',
+  'Keep this password safe. If you lose it, use Factory defaults under Maintenance.': 'Bewaar dit wachtwoord goed. Ben je het kwijt, gebruik dan Fabrieksinstellingen onder Onderhoud.',
+  'System status': 'Systeemstatus', 'Load average': 'Gemiddelde belasting',
+  'Memory': 'Werkgeheugen', 'Data storage': 'Gegevensopslag',
+  'Available / total': 'Beschikbaar / totaal', 'Free / total': 'Vrij / totaal',
+  'System status unavailable': 'Systeemstatus niet beschikbaar', 'Change name': 'Naam wijzigen',
+  'A new name replaces the certificate and briefly interrupts web and MQTT connections.': 'Bij een nieuwe naam wordt het certificaat vervangen en worden de web- en MQTT-verbindingen kort onderbroken.',
+  'Change {0} to {1}? This replaces the certificate and briefly interrupts web and MQTT connections.': 'Naam wijzigen van {0} naar {1}? Het certificaat wordt vervangen en de web- en MQTT-verbindingen worden kort onderbroken.',
   'Only the secondary shortcuts and status area remain visible in the navigation bar. The first tap only wakes the screen.': 'In de navigatiebalk blijven alleen de secundaire snelkoppelingen en statusiconen zichtbaar. De eerste tik wekt alleen het scherm.',
   'Full screen. Cards in row eight or below hide the navigation bar.': 'Volledig scherm. Kaarten op rij acht of lager verbergen de navigatiebalk.',
   'The dashboard changed elsewhere. Your edits are still here. Copy them before reloading.': 'Het dashboard is elders gewijzigd. Je aanpassingen staan hier nog. Neem ze over voordat je opnieuw laadt.',
@@ -464,7 +472,9 @@ const NL = {
   'Keep a log of thermostat changes': 'Wijzigingen van de thermostaat bijhouden',
   'A line for each change of the target, preset, hold or week program, with where it came from: the screen, the web interface, Home Assistant, an app, or the week program itself. Kept on the Toon, also over a restart. Off by default.': 'Een regel voor elke wijziging van de doeltemperatuur, stand, tijdelijke of vaste keuze of het weekprogramma, met waar die vandaan kwam: het scherm, de webinterface, Home Assistant, een app of het weekprogramma zelf. Bewaard op de Toon, ook na een herstart. Standaard uit.',
   'Show the log': 'Log tonen', 'Nothing logged yet.': 'Nog niets bijgehouden.', 'The log is off.': 'Het bijhouden staat uit.',
-  'Dashboard font': 'Dashboardlettertype', 'Inter is the default. Changing the font restarts the screen interface. Clocks keep their existing font.': 'Inter is de standaard. Een ander lettertype herstart de scherminterface. Klokken behouden hun lettertype.',
+  'Dashboard font': 'Dashboardlettertype', 'Preview only. Saving a different font restarts the display. Clocks keep their own font.': 'Voorbeeld. Alleen als je een ander lettertype opslaat, herstart het scherm. Klokken behouden hun eigen lettertype.',
+  'Loading preview…': 'Voorbeeld laden…', 'Preview unavailable': 'Voorbeeld niet beschikbaar',
+  'Living room': 'Woonkamer', '20.5 °C': '20,5 °C',
 };
 
 /* texts the Toon's programs make with values in them */
