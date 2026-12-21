@@ -64,7 +64,9 @@ We verify the source commit because an official release tag can point to an earl
 
 ## Versions and updates
 
-### 1.112-rc9
+### 1.112-rc9 · tested on Toon 2
+
+Verified on a physical Toon 2. The running display software and installed files matched this build. The settings service responded and the boiler connection was healthy.
 
 Reduce the date on large digital clocks from 34 to 32 px while keeping the time digits and layout unchanged. Shift amber selections towards yellow on Classic and the navigation bar.
 
