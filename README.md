@@ -62,7 +62,9 @@ We verify the source commit because an official release tag can point to an earl
 
 ## Versions and updates
 
-### 1.112-rc8
+### 1.112-rc8 · tested on Toon 2
+
+Verified on a physical Toon 2. The running display software and installed files matched this build. The settings service responded and the boiler connection was healthy.
 
 Hide the expand icon per app card without changing tap behaviour. The icon remains visible by default.
 
