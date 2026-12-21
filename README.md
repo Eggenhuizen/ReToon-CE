@@ -54,6 +54,14 @@ We verify the source commit because an official release tag can point to an earl
 
 ## Versions and updates
 
+### 1.112-rc1
+
+Based on [ReToon 1.112](https://github.com/ToonSoftwareCollective/ReToon-images/releases/tag/1.112). Tap click, web interface icon.
+
+### 1.110-rc13
+
+Make the navigation bar transparent while dimmed and restore its colour on wake. Preview dashboard fonts before saving. Group System settings with load, memory and storage readings and confirm network name changes.
+
 ### 1.111-rc2
 
 Preview dashboard fonts before saving under Screen / Theme. System now groups device status, settings, security and maintenance. View load, available memory and free data storage. Changing the network name requires confirmation before repla.
