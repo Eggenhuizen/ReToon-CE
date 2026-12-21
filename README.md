@@ -54,6 +54,10 @@ We verify the source commit because an official release tag can point to an earl
 
 ## Versions and updates
 
+### 1.111-rc1
+
+Based on [ReToon 1.111](https://github.com/ToonSoftwareCollective/ReToon-images/releases/tag/1.111). Thermostat ring mode for air conditioners, meter adapter explanation.
+
 ### 1.110-rc12 · tested on Toon 2
 
 Verified on a physical Toon 2. The running display software and installed files matched this build. The settings service responded and the boiler connection was healthy.
