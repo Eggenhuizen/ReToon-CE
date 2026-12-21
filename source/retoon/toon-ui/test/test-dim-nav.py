@@ -14,6 +14,10 @@ run(r"""
 static bool dim_full, visible, nobar[1], dimpage=true;
 static int cur, nviews=1;
 static bool is_dimmed, primary;
+static int opacity;
+#define LV_OPA_TRANSP 0
+#define LV_OPA_COVER 255
+#define lv_obj_set_style_bg_opa(o,v,part) (opacity=(v))
 #define bar visible
 #define nav primary
 #define lv_obj_add_flag(o,f) ((o)=false)
@@ -33,7 +37,8 @@ int main(void){
    nobar[0]=mask&1; dim_full=mask&2; is_dimmed=mask&4; dimpage=mask&8;
    bar_update(); assert(visible == !(is_dimmed && dimpage ? dim_full : nobar[0]));
    assert(primary == !is_dimmed);
-   is_dimmed=false; bar_update(); assert(primary && visible == !nobar[0]);
+   assert(opacity == (is_dimmed ? LV_OPA_TRANSP : LV_OPA_COVER));
+   is_dimmed=false; bar_update(); assert(primary && visible == !nobar[0] && opacity == LV_OPA_COVER);
  }
 }
 """, ['-lcjson'])

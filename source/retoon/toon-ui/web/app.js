@@ -1,4 +1,4 @@
-/* Modified by ReToon CE, 2026-12-20. */
+/* Modified by ReToon CE, 2026-12-21. */
 /* Toon web interface: page editor, import from Home Assistant, settings. */
 'use strict';
 const $ = (s, el = document) => el.querySelector(s);
@@ -1294,7 +1294,7 @@ async function loadSettings() {
     if (!up && !bus.connected()) setTimeout(() => { if (tabShown('connections') || tabShown('overview')) loadSettings().catch(() => {}); }, 3000);
   }
   const nm = $('#f-name').hostname;
-  nm.value = s.own_hostname || '';
+  nm.value = $('#f-name').dataset.current = s.own_hostname || '';
   nm.placeholder = s.default_hostname;
   $('#f-ntp').server.value = s.ntp_server || '';
   $('#f-boot').autoboot.checked = s.autoboot === '1';
@@ -1380,6 +1380,7 @@ async function loadSettings() {
       if (e.checked !== v) { e.checked = v; if (e.type === 'radio') e.dispatchEvent(new Event('change', { bubbles: true })); }
     } else e.value = v;
   }
+  previewFont();
   armForms();
 }
 
@@ -1565,13 +1566,95 @@ $('#f-ntp').onsubmit = async ev => {
     say('Saved. Time synchronisation restarted.', 'ok');
   } catch (e) { fail(e); }
 };
-$('#f-name').onsubmit = async ev => {
-  ev.preventDefault();
-  const name = ev.target.hostname.value.trim().toLowerCase();
+/* Only sample while the summary is in view. No overlapping requests. */
+let healthVisible = false, healthTimer, healthRequest;
+function showCapacity(id, pair) {
+  const value = $(id);
+  const fraction = pair && pair[1] > 0 ? pair[0] / pair[1] : null;
+  const mib = n => Math.round(n / 1024).toLocaleString(LANG);
+  value.textContent = fraction === null ? '—' : mib(pair[0]) + ' / ' + mib(pair[1]) + ' MiB';
+  value.nextElementSibling.firstElementChild.style.width = (fraction || 0) * 100 + '%';
+}
+async function refreshHealth() {
+  clearTimeout(healthTimer);
+  if (!healthVisible || document.hidden) { healthRequest?.abort(); return; }
+  if (healthRequest) return;
+  const request = healthRequest = new AbortController();
+  const timeout = setTimeout(() => request.abort(), 8000);
   try {
-    await api('settings/hostname', lines({ hostname: name }));
-    say(T`Saved. The ReToon is now at https://${name || ev.target.hostname.placeholder}.local/ (or its address); open it there.`);
+    const response = await fetch(API + '/system-summary', { cache: 'no-store', signal: request.signal });
+    if (!response.ok) throw new Error();
+    const data = await response.json();
+    $('#ce-load').textContent = data.load ? data.load.map(n => n.toLocaleString(LANG, { minimumFractionDigits: 2 })).join(' / ') : '—';
+    showCapacity('#ce-memory', data.memory);
+    showCapacity('#ce-storage', data.storage);
+    $('#ce-health-status').textContent = '';
+  } catch {
+    $('#ce-load').textContent = '—';
+    showCapacity('#ce-memory', null);
+    showCapacity('#ce-storage', null);
+    $('#ce-health-status').textContent = 'System status unavailable';
+  } finally {
+    clearTimeout(timeout);
+    healthRequest = null;
+    if (healthVisible && !document.hidden) healthTimer = setTimeout(refreshHealth, 30000);
+  }
+}
+document.addEventListener('visibilitychange', refreshHealth);
+new IntersectionObserver(entries => {
+  healthVisible = entries[entries.length - 1].isIntersecting;
+  refreshHealth();
+}).observe($('#ce-health'));
+
+const nameForm = $('#f-name');
+function lockName(focus = true) {
+  nameForm.hostname.value = nameForm.dataset.current;
+  nameForm.hostname.readOnly = true;
+  delete nameForm.hostname.dataset.edited;
+  delete nameForm.dataset.dirty;
+  $('#name-actions').hidden = true;
+  $('#edit-name').hidden = false;
+  if (focus) $('#edit-name').focus();
+}
+$('#edit-name').onclick = () => {
+  nameForm.hostname.readOnly = false;
+  $('#edit-name').hidden = true;
+  $('#name-actions').hidden = false;
+  $('#name-actions button[type=submit]').disabled = true;
+  nameForm.hostname.focus();
+};
+$('#cancel-name').onclick = () => lockName();
+for (const button of document.querySelectorAll('#system-nav button')) {
+  button.onclick = () => {
+    const target = button.getAttribute('aria-controls');
+    if (target !== 'sys-settings' && !nameForm.hostname.readOnly) lockName(false);
+    for (const page of document.querySelectorAll('.system-page')) page.hidden = page.id !== target;
+    for (const item of document.querySelectorAll('#system-nav button')) {
+      item.classList.toggle('on', item === button);
+      item.setAttribute('aria-pressed', String(item === button));
+    }
+    if (target === 'sys-overview') loadStatus().catch(fail);
+    if (target === 'sys-maintenance') loadUpdate().catch(fail);
+  };
+}
+nameForm.onsubmit = async ev => {
+  ev.preventDefault();
+  const field = nameForm.hostname;
+  if (field.readOnly || field.disabled) return;
+  const name = field.value.trim().toLowerCase();
+  const target = name || field.placeholder;
+  const current = nameForm.dataset.current || field.placeholder;
+  if (target === current) return lockName();
+  if (!confirm(T`Change ${current} to ${target}? This replaces the certificate and briefly interrupts web and MQTT connections.`)) return;
+  field.disabled = true;
+  $('#cancel-name').disabled = true;
+  try {
+    await api('settings/hostname', lines({ hostname: name, confirm_hostname: target }));
+    nameForm.dataset.current = name;
+    lockName();
+    say(T`Saved. The ReToon is now at https://${target}.local/ (or its address); open it there.`);
   } catch (e) { fail(e); }
+  finally { field.disabled = false; $('#cancel-name').disabled = false; }
 };
 /* ---- thermostat settings ------------------------------------------------------ */
 
@@ -2156,6 +2239,54 @@ $('#f-topics').onsubmit = async ev => {
 };
 
 /* brightness, screen off and the pages are one settings file: each Save sends all */
+/* Preview the same two faces as the dashboard, only while Theme is visible.
+   Changing the selection never submits settings or contacts the screen. */
+const previewSelect = $('#f-theme').elements.dashboard_font;
+const previewBox = $('#font-sample');
+const previewStatus = $('#font-status');
+const previewFaces = new Map();
+let previewTimer, previewVisible = false, previewGeneration = 0;
+function previewFace(id, weight) {
+  const name = 'dashboard-' + id;
+  const key = name + weight;
+  if (!previewFaces.has(key)) {
+    const url = API + '/font-preview/' + id + '/' + weight;
+    const face = new FontFace(name, 'url("' + url + '")', { weight });
+    previewFaces.set(key, face.load().then(font => {
+      document.fonts.add(font);
+    }).catch(err => { previewFaces.delete(key); throw err; }));
+  }
+  return previewFaces.get(key);
+}
+function previewFont() {
+  const generation = ++previewGeneration;
+  clearTimeout(previewTimer);
+  if (!previewVisible || document.hidden || previewSelect.disabled) return;
+  const id = previewSelect.value;
+  if (previewBox.dataset.loaded === id) return;
+  delete previewBox.dataset.loaded;
+  previewBox.style.visibility = 'hidden';
+  previewStatus.textContent = 'Loading preview…';
+  previewTimer = setTimeout(async () => {
+    try {
+      await Promise.all([previewFace(id, '400'), previewFace(id, '600')]);
+      if (generation !== previewGeneration) return;
+      previewBox.style.fontFamily = 'dashboard-' + id;
+      previewBox.dataset.loaded = id;
+      previewBox.style.visibility = 'visible';
+      previewStatus.textContent = '';
+    } catch {
+      if (generation === previewGeneration) previewStatus.textContent = 'Preview unavailable';
+    }
+  }, 120);
+}
+previewSelect.addEventListener('change', previewFont);
+document.addEventListener('visibilitychange', previewFont);
+new IntersectionObserver(entries => {
+  previewVisible = entries[entries.length - 1].isIntersecting;
+  previewFont();
+}).observe($('#font-preview'));
+
 const themeDefaults = {"dashboard_font":"inter","theme_mode":"night","theme_day_from":"07:00","theme_night_from":"20:00","theme_day_bg":"#f1f4f8","theme_day_card":"#ffffff","theme_day_text":"#172335","theme_day_accent":"#145f9e","theme_night_bg":"#000000","theme_night_card":"#1c222d","theme_night_text":"#e9edf3","theme_night_accent":"#4da3ff","theme_day_bar":"#dce5ef","theme_night_bar":"#151a23"};
 const saveUi = async ev => {
   ev.preventDefault();
@@ -2234,7 +2365,7 @@ $('#reset-dash').onclick = async () => {
 
 async function loadStatus() {
   const s = await (await api('status')).json();
-  const rows = [['ReToon CE', s.version ? s.version + '-rc12' : 'own build'], ['Name', s.hostname], ['Address', s.ip], ['WiFi signal', s.wifi_signal ? `${s.wifi_signal} dBm` : '-'],
+  const rows = [['ReToon CE', s.version ? s.version + '-rc13' : 'own build'], ['Name', s.hostname], ['Address', s.ip], ['WiFi signal', s.wifi_signal ? `${s.wifi_signal} dBm` : '-'],
     ['Home Assistant', s.ha || '-'], ['MQTT', s.mqtt || '-'], ['Installation', s.boiler_link === 'ok' ? `${s.boiler_mode} — ${s.boiler_message}` : (s.boiler_message || 'not found')],
     ['Room', `${s.temperature} °C` + (s.humidity ? `, ${s.humidity} %` : '')], ['Running for', T`${Math.floor(s.uptime / 3600)} h ${Math.floor(s.uptime % 3600 / 60)} min`],
     ['System', s.system]];
@@ -2828,7 +2959,10 @@ function showTab(name) {
   if (name === 'thermostat') loadThermostat();
   if (name === 'connections') { loadSettings().catch(fail); loadTopics(); loadConnStatus().catch(() => {}); }
   if (name === 'apps') drawApps().catch(fail);
-  if (name === 'system') { loadSettings().catch(fail); loadStatus().catch(fail); loadUpdate().catch(fail); }
+  if (name === 'system') {
+    loadSettings().catch(fail);
+    $('#system-nav .on').click();
+  } else if (!nameForm.hostname.readOnly) lockName(false);
   try { localStorage.tab = name; } catch (e) { /* private window */ }
   masonry();
   window.scrollTo(0, 0);

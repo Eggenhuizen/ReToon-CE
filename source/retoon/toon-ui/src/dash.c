@@ -1,4 +1,4 @@
-/* Modified by ReToon CE, 2026-12-20. */
+/* Modified by ReToon CE, 2026-12-21. */
 // SPDX-License-Identifier: GPL-2.0-or-later
 /*
  * toon-ui: dashboards. The file uses Home Assistant's dashboard format
@@ -3713,6 +3713,9 @@ static bool dim_full;
 static void bar_update(void)
 {
 	bool dimmed = is_dimmed && dimpage;
+
+	/* Leave the fixed shortcuts visible against the page background. */
+	lv_obj_set_style_bg_opa(bar, is_dimmed ? LV_OPA_TRANSP : LV_OPA_COVER, 0);
 
 	/* The primary strip is independent of the fixed shortcuts and WiFi. */
 	if (is_dimmed)

@@ -1,12 +1,12 @@
 <!doctype html>
-<!-- Modified by ReToon CE, 2026-12-20. -->
+<!-- Modified by ReToon CE, 2026-12-21. -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ReToon CE</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="style.css?v=44">
+<link rel="stylesheet" href="style.css?v=ce121p1">
 </head>
 <body>
 <header>
@@ -161,7 +161,11 @@
           <option value="plusjakartasans">Plus Jakarta Sans</option>
           <option value="roboto">Roboto</option>
         </select></label>
-        <p class="hint" id="font-help">Inter is the default. Changing the font restarts the screen interface. Clocks keep their existing font.</p>
+        <div id="font-preview">
+          <div id="font-sample" aria-hidden="true"><strong>Living room</strong><span>Home</span> · <span>20.5 °C</span></div>
+          <span id="font-status" role="status"></span>
+        </div>
+        <p class="hint" id="font-help">Preview only. Saving a different font restarts the display. Clocks keep their own font.</p>
         <div id="theme-times">
           <p class="hint">Automatic follows the sun in Home Assistant; without Home Assistant it uses these times.</p>
           <label>Day from <input type="time" name="theme_day_from"></label>
@@ -621,43 +625,29 @@
 </section>
 
 <section id="tab-system" hidden>
-  <div class="cards masonry" data-min="270">
-    <form id="f-name" class="card" data-col="1">
-      <h2>Name of this ReToon</h2>
-      <label>Name on the network <input name="hostname" maxlength="32" pattern="[a-z0-9]([a-z0-9-]*[a-z0-9])?"></label>
-      <button class="primary" type="submit">Save</button>
-      <details><summary>About the name</summary>
-        <p class="hint">Small letters, digits and "-". The ReToon is then found at https://&lt;name&gt;.local/ and
-        makes a new certificate, so the browser warns once more. Your router shows the new name after the next
-        restart. Empty puts the standard name back.</p>
-      </details>
-    </form>
-
-    <form id="f-ntp" class="card" data-col="1">
-      <h2>Time synchronisation</h2>
-      <label>NTP server <input name="server" maxlength="253" placeholder="pool.ntp.org" autocapitalize="none" spellcheck="false"></label>
-      <button class="primary" type="submit">Save</button>
-      <p class="hint">A hostname or IP address. Leave empty to use pool.ntp.org. Saving restarts time synchronisation.</p>
-    </form>
-
-    <form id="f-boot" class="card" data-col="1">
-      <h2>Starting up</h2>
-      <label class="check"><input type="checkbox" name="autoboot">Always start ReToon</label>
-      <button class="primary" type="submit">Save</button>
-      <p class="hint">While this is off, the next restart starts the original Toon software again, and it stays
-      there: ReToon then has to be started from that system once more. Turn it on once ReToon works the way you
-      want.</p>
-    </form>
-
-    <div class="card" data-col="1">
-      <h2>Factory defaults</h2>
-      <p class="hint">Removes every setting of this ReToon: WiFi, Home Assistant, MQTT, your pages, the thermostat
-      program, the name and both passwords. The ReToon restarts and shows its WiFi screen, as on its first start.
-      The original Toon software is not touched.</p>
-      <button class="danger" type="button" id="factory">Back to factory defaults</button>
+  <div class="subnav" id="system-nav">
+    <button type="button" class="on" aria-pressed="true" aria-controls="sys-overview">Overview</button>
+    <button type="button" aria-pressed="false" aria-controls="sys-settings">Settings</button>
+    <button type="button" aria-pressed="false" aria-controls="sys-security">Security</button>
+    <button type="button" aria-pressed="false" aria-controls="sys-maintenance">Maintenance</button>
+  </div>
+  <div id="sys-overview" class="system-page">
+  <div id="ce-health" class="card">
+    <h2>System status</h2>
+    <div class="ce-stats">
+      <div><h3>Load average</h3><strong id="ce-load">—</strong><small>1 / 5 / 15 min</small></div>
+      <div><h3>Memory</h3><strong id="ce-memory">—</strong><div class="ce-track"><div></div></div><small>Available / total</small></div>
+      <div><h3>Data storage</h3><strong id="ce-storage">—</strong><div class="ce-track"><div></div></div><small>Free / total</small></div>
     </div>
-
-    <form id="f-sound" class="card" data-col="2">
+    <div id="ce-health-status" role="status"></div>
+  </div>
+    <div class="card">
+      <h2>Details</h2>
+      <table id="status"></table>
+    </div>
+  </div>
+  <div id="sys-settings" class="system-page cards" hidden>
+    <form id="f-sound" class="card">
       <h2>Sound</h2>
       <div id="sound-state" class="state"></div>
       <label>Volume (%) <input name="volume" type="range" min="0" max="100" step="5"></label>
@@ -672,27 +662,46 @@
         <p class="hint"><code>/mnt/data/toon-os/sounds</code></p>
       </details>
     </form>
-
-    <div class="card" data-col="3">
-      <h2>Security</h2>
-      <form id="f-pw">
-        <h3>Login for this web interface</h3>
+    <form id="f-ntp" class="card">
+      <h2>Time synchronisation</h2>
+      <label>NTP server <input name="server" maxlength="253" placeholder="pool.ntp.org" autocapitalize="none" spellcheck="false"></label>
+      <button class="primary" type="submit">Save</button>
+      <p class="hint">A hostname or IP address. Leave empty to use pool.ntp.org. Saving restarts time synchronisation.</p>
+    </form>
+    <form id="f-name" class="card">
+      <h2>Name of this ReToon</h2>
+      <label>Name on the network <input readonly aria-describedby="name-warning" name="hostname" maxlength="32" pattern="[a-z0-9]([a-z0-9-]*[a-z0-9])?"></label>
+      <button type="button" id="edit-name">Change name</button>
+      <div id="name-actions" hidden>
+        <p id="name-warning">A new name replaces the certificate and briefly interrupts web and MQTT connections.</p>
+        <button type="button" id="cancel-name">Cancel</button>
+        <button class="primary" type="submit">Save</button>
+      </div>
+      <details><summary>About the name</summary>
+        <p class="hint">Small letters, digits and "-". The ReToon is then found at https://&lt;name&gt;.local/ and
+        makes a new certificate, so the browser warns once more. Your router shows the new name after the next
+        restart. Empty puts the standard name back.</p>
+      </details>
+    </form>
+  </div>
+  <div id="sys-security" class="system-page cards" hidden>
+      <form class="card" id="f-pw">
+        <h2>Login for this web interface</h2>
         <label>User name <input value="admin" disabled></label>
         <label>New password <input id="pw-web" name="password" type="password" autocomplete="new-password" required></label>
         <label>New password again <input name="password2" type="password" autocomplete="new-password" required></label>
         <button class="primary" type="submit">Change password</button>
         <p class="hint" data-help-for="pw-web">The password is also shown on the ReToon itself (tap the Home Assistant icon).</p>
       </form>
-      <form id="f-rootpw" class="sub">
-        <h3>Password for SSH (user root)</h3>
+      <form class="card" id="f-rootpw">
+        <h2>Password for SSH (user root)</h2>
         <p class="hint" id="rootpw-state"></p>
         <label>New password <input name="password" type="password" autocomplete="new-password" required></label>
         <button class="primary" type="submit">Change password</button>
-        <p class="hint">It cannot be read back: if you lose it, the only way to get in again is "Factory defaults"
-        below.</p>
+        <p class="hint">Keep this password safe. If you lose it, use Factory defaults under Maintenance.</p>
       </form>
-      <form id="f-web" class="sub">
-        <h3>Encryption</h3>
+      <form class="card" id="f-web">
+        <h2>Encryption</h2>
         <label class="check"><input type="checkbox" name="http">Also allow plain http (not encrypted)</label>
         <button class="primary" type="submit">Save</button>
         <details><summary>About the certificate</summary>
@@ -701,14 +710,9 @@
           <p class="hint" id="web-fp" style="word-break:break-all" translate="no"></p>
         </details>
       </form>
-    </div>
-
-    <div class="card" data-col="4">
-      <h2>Details</h2>
-      <table id="status"></table>
-    </div>
-
-    <div class="card" data-col="4">
+  </div>
+  <div id="sys-maintenance" class="system-page cards" hidden>
+    <div class="card">
       <h2>Update and restart</h2>
       <p class="hint">Official updates do not include Community Edition features. Install a matching CE build to keep them.</p>
       <p class="hint" id="update-text"></p>
@@ -730,6 +734,21 @@
         <p class="hint">"Check for update" looks for a newer ReToon release (ToonSoftwareCollective/ReToon-images on
         GitHub) and shows what changed in it. An installed update is used from the next restart.</p>
       </details>
+    </div>
+    <form id="f-boot" class="card">
+      <h2>Starting up</h2>
+      <label class="check"><input type="checkbox" name="autoboot">Always start ReToon</label>
+      <button class="primary" type="submit">Save</button>
+      <p class="hint">While this is off, the next restart starts the original Toon software again, and it stays
+      there: ReToon then has to be started from that system once more. Turn it on once ReToon works the way you
+      want.</p>
+    </form>
+    <div class="card ce-reset">
+      <h2>Factory defaults</h2>
+      <p id="reset-warning">Removes every setting of this ReToon: WiFi, Home Assistant, MQTT, your pages, the thermostat
+      program, the name and both passwords. The ReToon restarts and shows its WiFi screen, as on its first start.
+      The original Toon software is not touched.</p>
+      <button class="danger" type="button" id="factory">Back to factory defaults</button>
     </div>
   </div>
 </section>
@@ -756,8 +775,8 @@
     </div>
   </form>
 </dialog>
-<script src="i18n.js?v=52"></script>
+<script src="i18n.js?v=ce121p1"></script>
 <script src="toonbus.js?v=52"></script>
-<script src="app.js?v=52"></script>
+<script src="app.js?v=ce121p1"></script>
 </body>
 </html>
