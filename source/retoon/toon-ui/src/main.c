@@ -99,7 +99,7 @@ lv_font_t *icon_font(int px)
  * do not use is freed (its clocks are gone). NULL when that does not
  * help either: the caller keeps f_big.
  */
-static struct { int size; lv_font_t *f; unsigned int gen; } clocks[4];
+static struct { int size; lv_font_t *f; unsigned int gen; } clocks[6];	/* also a tile's value ("fill") */
 static unsigned int clock_gen;
 
 void clock_fonts_new(void)

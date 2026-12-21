@@ -44,6 +44,7 @@ struct card {
 	cJSON *feat;			/* its settings in the card (in cfg) */
 	char sig[256];			/* the options the buttons were built for */
 	lv_obj_t *gauge, *needle;	/* a gauge card: its ring, its needle (or NULL) */
+	int fill_y, fill_w, fill_h;	/* a tile with state_size "fill": the value's room */
 	bool held;			/* a long press opened a window: skip the tap */
 	struct card *next;
 };
@@ -1537,6 +1538,43 @@ static void set_options(struct card *c, cJSON *options, const char *current)
 
 static void gauge_update(struct card *c, struct entity *e);
 
+/*
+ * A tile with state_size "fill": the value as large as its room allows, in
+ * the clock's digits (InterDisplay Light, any size: clock_font); smaller
+ * than f_big, the largest of the standard fonts that fits.
+ */
+static void fill_font(struct card *c, const char *txt)
+{
+	lv_point_t sz;
+	lv_font_t *f = f_big;
+	int size;
+
+	lv_text_get_size(&sz, txt, f_big, 0, 0, LV_COORD_MAX, LV_TEXT_FLAG_NONE);
+	/* f_big is the same face at S(78): widths grow with the size */
+	size = LV_MIN(c->fill_h * 10 / 12, sz.x > 0 ? (int)((int64_t)c->fill_w * S(78) / sz.x) : c->fill_h);
+	size -= size % S(8);		/* fewer sizes to keep */
+	if (size > S(78) + S(8)) {
+		if (!(f = clock_font(size)))
+			f = f_big;
+	} else if (size < S(78)) {
+		lv_font_t *const smaller[] = { f_mid, f_head, f_body, f_small };
+
+		f = f_small;
+		for (unsigned i = 0; i < sizeof(smaller) / sizeof(smaller[0]); i++) {
+			lv_text_get_size(&sz, txt, smaller[i], 0, 0, LV_COORD_MAX, LV_TEXT_FLAG_NONE);
+			if (sz.x <= c->fill_w && lv_font_get_line_height(smaller[i]) <= c->fill_h) {
+				f = smaller[i];
+				break;
+			}
+		}
+	}
+	if (lv_obj_get_style_text_font(c->state, 0) != f)
+		lv_obj_set_style_text_font(c->state, f, 0);
+	/* one line; what does not fit even in the smallest font ends in "..." */
+	lv_obj_set_height(c->state, lv_font_get_line_height(f));
+	lv_obj_set_y(c->state, c->fill_y + (c->fill_h - lv_font_get_line_height(f)) / 2);
+}
+
 static void card_update(void *user)
 {
 	struct card *c = user;
@@ -1569,6 +1607,8 @@ static void card_update(void *user)
 		lv_obj_set_style_bg_color(c->icon_bg, lv_color_hex(col), 0);
 	if (c->state) {
 		fmt_state(e, domain, buf, sizeof(buf));
+		if (c->fill_h)
+			fill_font(c, buf);
 		set_text(c->state, buf);
 	}
 
@@ -1818,6 +1858,11 @@ static bool known_feature(const char *t)
 		     !strcmp(t, "alarm-modes"));
 }
 
+/* the height a card that grows with its rows should get (a thermostat, a
+   clock, a tile with state_size "fill"...) to end level with the cards
+   next to it; 0: its own height */
+static int fit_h;
+
 /* a tile's own text size ("small", "normal", "large", "x-large"; our own option) */
 static lv_font_t *size_font(const char *size, lv_font_t *def)
 {
@@ -1836,19 +1881,22 @@ static lv_obj_t *tile(lv_obj_t *parent, cJSON *cfg, const char *entity, int w)
 {
 	struct card *c = new_card(cfg, entity);
 	cJSON *f, *hide = cJSON_GetObjectItemCaseSensitive(cfg, "hide_state");
-	int h = TILE_H, y = TILE_H - 4;
+	bool fill = jstr(cfg, "state_size") && !strcmp(jstr(cfg, "state_size"), "fill");
+	int h = fill && fit_h ? fit_h : TILE_H, y = TILE_H - 4;
 	int dy = (TILE_H - S(66)) / 2;	/* laid out for 66: the middle of the real height */
 	lv_obj_t *o;
 
 	/* the alarm-panel card: a tile with the alarm's buttons, its own
 	   settings ("states") in the card */
-	if (is_type(cfg, "alarm-panel")) {
+	if (fill) {
+		/* no extra controls: the value has the tile */
+	} else if (is_type(cfg, "alarm-panel")) {
 		c->feature = "alarm-modes";
 		c->feat = cfg;
 		h += FEAT_H - 4;
 	}
 	cJSON_ArrayForEach(f, cJSON_GetObjectItemCaseSensitive(cfg, "features"))
-		if (known_feature(jstr(f, "type")) && !c->feature) {
+		if (!fill && known_feature(jstr(f, "type")) && !c->feature) {
 			c->feature = jstr(f, "type");
 			c->feat = f;
 			h += FEAT_H - 4;
@@ -1858,6 +1906,51 @@ static lv_obj_t *tile(lv_obj_t *parent, cJSON *cfg, const char *entity, int w)
 	lv_obj_set_style_bg_color(c->root, lv_color_hex(C_CARD_HI), LV_STATE_PRESSED);
 	lv_obj_add_event_cb(c->root, on_tap, LV_EVENT_CLICKED, c);
 	lv_obj_add_event_cb(c->root, on_hold, LV_EVENT_LONG_PRESSED, c);
+
+	if (fill) {
+		/* the value fills the tile (and the rows it is given); the icon and
+		   the name small on top, unless show_icon / show_name are false.
+		   One row: no room for both, so the value next to the icon */
+		bool one_row = h <= TILE_H;
+		/* too narrow for an icon next to the value: the value alone */
+		bool show_icon = !cJSON_IsFalse(cJSON_GetObjectItemCaseSensitive(cfg, "show_icon")) &&
+				 !(one_row && w < S(150));
+		bool show_name = !one_row && !cJSON_IsFalse(cJSON_GetObjectItemCaseSensitive(cfg, "show_name"));
+		int top = show_name || (show_icon && !one_row) ? S(60) : S(8), x = S(14);
+
+		if (show_icon) {
+			c->icon_bg = box(c->root, S(40), S(40));
+			lv_obj_set_pos(c->icon_bg, S(11), S(11));
+			lv_obj_set_style_radius(c->icon_bg, S(20), 0);
+			lv_obj_set_style_bg_opa(c->icon_bg, 50, 0);
+			lv_obj_remove_flag(c->icon_bg, LV_OBJ_FLAG_CLICKABLE);
+			c->icon = text(c->icon_bg, i_small, C_MUTED, "");
+			lv_obj_center(c->icon);
+			x = S(62);
+		}
+		if (show_name) {
+			c->name = text(c->root, size_font(jstr(cfg, "name_size"), f_body),
+				       dash_color(jstr(cfg, "name_color"), C_TEXT), "");
+			int lh = lv_font_get_line_height(lv_obj_get_style_text_font(c->name, 0));
+
+			lv_label_set_long_mode(c->name, LV_LABEL_LONG_DOT);
+			lv_obj_set_size(c->name, w - x - S(12), lh);
+			lv_obj_set_pos(c->name, x, S(31) - lh / 2);
+		}
+		/* one row: the value right of the icon; otherwise under it */
+		int vx = one_row && show_icon ? S(60) : S(12);
+
+		c->fill_y = top;
+		c->fill_w = w - vx - S(12);
+		c->fill_h = LV_MAX(S(20), h - top - S(8));
+		c->state = text(c->root, f_big, dash_color(jstr(cfg, "state_color"), C_TEXT), "");
+		lv_label_set_long_mode(c->state, LV_LABEL_LONG_DOT);
+		lv_obj_set_width(c->state, c->fill_w);
+		lv_obj_set_style_text_align(c->state, LV_TEXT_ALIGN_CENTER, 0);
+		lv_obj_set_pos(c->state, vx, top);
+		finish(c);
+		return c->root;
+	}
 
 	c->icon_bg = box(c->root, S(44), S(44));
 	lv_obj_set_pos(c->icon_bg, S(11), S(11) + dy);
@@ -1949,9 +2042,6 @@ static lv_obj_t *heading(lv_obj_t *parent, cJSON *cfg, int w)
  * temperature. The ring and knob are orange while heating, blue when not,
  * grey when off.
  */
-/* the height a thermostat card should get to end level with the cards
-   next to it; 0: its own height */
-static int fit_h;
 
 /* the height of the thermostat card with a ring of this size, with or
    without the row of buttons under it */
@@ -3160,6 +3250,7 @@ static bool fills_rows(cJSON *cfg)
 {
 	cfg = toon_cfg(cfg);
 	return is_dial(cfg) || is_type(cfg, "custom:toon-clock") || is_type(cfg, "gauge") ||
+	       (jstr(cfg, "state_size") && !strcmp(jstr(cfg, "state_size"), "fill")) ||
 	       (is_type(cfg, "thermostat") && jstr(cfg, "style") &&
 		(!strcmp(jstr(cfg, "style"), "compact") || !strcmp(jstr(cfg, "style"), "classic")));
 }

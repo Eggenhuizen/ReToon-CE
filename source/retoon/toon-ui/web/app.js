@@ -39,9 +39,11 @@ const TEXT_SIZES = { '': 'Standard', small: 'Small', large: 'Large', 'x-large': 
 const TEXT_COLORS = { '': 'Standard', white: 'White', grey: 'Grey', red: 'Red', orange: 'Orange', amber: 'Amber',
   yellow: 'Yellow', green: 'Green', teal: 'Teal', cyan: 'Cyan', blue: 'Blue', purple: 'Purple', pink: 'Pink',
   own: 'Own colour…' };
-function sizePicker(c, key) {
-  const s = el('select', {}, Object.entries(TEXT_SIZES).map(([k, v]) => el('option', { value: k, textContent: v, selected: (c[key] || '') === k })));
-  s.onchange = () => { if (s.value) c[key] = s.value; else delete c[key]; };
+function sizePicker(c, key, onchange) {
+  /* the state can also fill the tile (our own "fill": the value as large as the tile allows) */
+  const sizes = key === 'state_size' ? { ...TEXT_SIZES, fill: 'Fill the tile' } : TEXT_SIZES;
+  const s = el('select', {}, Object.entries(sizes).map(([k, v]) => el('option', { value: k, textContent: v, selected: (c[key] || '') === k })));
+  s.onchange = () => { if (s.value) c[key] = s.value; else delete c[key]; if (onchange) onchange(); };
   return s;
 }
 function colorPicker(c, key) {
@@ -948,7 +950,17 @@ function editCard(cards, index, at) {
         kids.push(el('label', { className: 'check' }, hide, 'Hide the state text'),
           el('label', { textContent: 'Name: text size' }, sizePicker(c, 'name_size')),
           el('label', { textContent: 'Name: colour' }, colorPicker(c, 'name_color')),
-          el('label', { textContent: 'State: text size' }, sizePicker(c, 'state_size')),
+          el('label', { textContent: 'State: text size' }, sizePicker(c, 'state_size', draw)));
+        if (c.state_size === 'fill') {
+          /* the value alone, as large as the tile: icon and name can go (as Home Assistant's show_icon / show_name) */
+          for (const [key, label] of [['show_icon', 'Show the icon'], ['show_name', 'Show the name']]) {
+            const cb = el('input', { type: 'checkbox', checked: c[key] !== false });
+            cb.onchange = () => { if (cb.checked) delete c[key]; else c[key] = false; };
+            kids.push(el('label', { className: 'check' }, cb, label));
+          }
+          kids.push(el('p', { className: 'hint', textContent: 'The value grows with the tile: make it larger (more columns or rows) for larger digits.' }));
+        }
+        kids.push(
           el('label', { textContent: 'State: colour' }, colorPicker(c, 'state_color')),
           el('label', { textContent: 'Colour when on' }, colorPicker(c, 'on_color')),
           ...tapEditor(c));
@@ -1014,7 +1026,7 @@ function editCard(cards, index, at) {
       /* a large dial keeps its buttons (climate-hvac-modes / -preset-modes) */
       if (!(c.type === 'thermostat' && ['dial', 'classic'].includes(c.style || 'dial'))) delete c.features;
       delete c.hide_state;
-      for (const k of ['name_size', 'name_color', 'state_size', 'state_color', 'on_color']) delete c[k];
+      for (const k of ['name_size', 'name_color', 'state_size', 'state_color', 'on_color', 'show_icon']) delete c[k];
     }
     if (c.tap_action && c.tap_action.action === 'perform-action' && !/^[a-z_]+\.[a-z0-9_]+$/.test(c.tap_action.perform_action || ''))
       return alert('Give the action as domain.action, for example script.turn_on.');

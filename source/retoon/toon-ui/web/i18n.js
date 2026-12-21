@@ -117,6 +117,8 @@ const NL = {
     ' Na 10 minuten verwarmen loopt de kamer nog ongeveer {0} °C op door de warme radiatoren; daarvoor stopt de thermostaat eerder.',
   " Started from what the Toon's original software had learned.": ' Begonnen met wat de originele software van de Toon had geleerd.',
   'Standard': 'Standaard', 'Large': 'Groot', 'Name: text size': 'Naam: tekstgrootte', 'Name: colour': 'Naam: kleur', 'State: text size': 'Status: tekstgrootte',
+  'Fill the tile': 'Tegelvullend', 'Show the icon': 'Pictogram tonen',
+  'The value grows with the tile: make it larger (more columns or rows) for larger digits.': 'De waarde groeit mee met de tegel: maak hem groter (meer kolommen of rijen) voor grotere cijfers.',
   'State: colour': 'Status: kleur', 'Extra large': 'Extra groot', 'Own colour…': 'Eigen kleur…', 'White': 'Wit',
   'Grey': 'Grijs', 'Red': 'Rood', 'Orange': 'Oranje', 'Amber': 'Amber', 'Yellow': 'Geel', 'Green': 'Groen',
   'Teal': 'Blauwgroen', 'Cyan': 'Cyaan', 'Blue': 'Blauw', 'Purple': 'Paars', 'Pink': 'Roze',
