@@ -60,6 +60,10 @@ We verify the source commit because an official release tag can point to an earl
 
 ## Versions and updates
 
+### 1.112-rc6
+
+Move Connections under System and keep dashboard shortcuts working. Open the top ten processes by resident memory or the largest data folders and files on demand from System overview.
+
 ### 1.112-rc5
 
 Add Transparent background to each card in the dashboard editor. Keep the content and controls visible on normal and dimmed pages. Existing cards keep their backgrounds by default.
