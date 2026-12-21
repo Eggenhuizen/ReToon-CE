@@ -39,7 +39,9 @@ Both channels are tracked on the local build machine. **Changing a channel never
 | **Development** | The build machine checks official ReToon releases daily. After a successful merge, ARM build and automated tests, it publishes the CE source to `main` with a release candidate tag such as `ce-1.110-rc12`. Development follows that tag. |
 | **Stable** | A maintainer selects a specific candidate for review. It stays fixed even if Development advances. A Stable release requires a review of the hardware tests and monitoring results, followed by explicit approval. It gets its own version, such as `1.110-CE.1`. |
 
-**The first Stable release is pending.** We selected `1.110-rc15` for a week of monitoring on a physical Toon 2. We check for restarts, loss of the boiler connection, memory growth and gaps in the measurements. We also check the controls on the display. A **tested on Toon 2** label in the [release notes](#versions-and-updates) records a hardware check. It does not by itself qualify a build for Stable.
+**The first Stable release is pending.** We selected `1.110-rc16` for a week of monitoring on a physical Toon 2. We check for restarts, loss of the boiler connection, memory growth and gaps in the measurements. We also check the controls on the display. A **tested on Toon 2** label in the [release notes](#versions-and-updates) records a hardware check. It does not by itself qualify a build for Stable.
+
+On the monitored Toon 2, the calendar card was checked with a transparent background on both the regular and dimmed dashboards. A separate web update adds **System → Connections** and two info buttons under **System → Overview**. These show the ten processes with the highest resident memory usage and the largest files or folders on the data partition. Shared memory may appear in multiple processes. The web changes were verified on the device without restarting the display. They are included in Development `1.112-rc6` and are separate from the original `1.110-rc16` package.
 
 ### Local installation on Toon 2
 
