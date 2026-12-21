@@ -54,6 +54,10 @@ We verify the source commit because an official release tag can point to an earl
 
 ## Versions and updates
 
+### 1.111-rc2
+
+Preview dashboard fonts before saving under Screen / Theme. System now groups device status, settings, security and maintenance. View load, available memory and free data storage. Changing the network name requires confirmation before repla.
+
 ### 1.111-rc1
 
 Based on [ReToon 1.111](https://github.com/ToonSoftwareCollective/ReToon-images/releases/tag/1.111). Thermostat ring mode for air conditioners, meter adapter explanation.
