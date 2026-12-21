@@ -1683,7 +1683,11 @@ static void card_update(void *user)
 		if (c->classic && ent_num(e, "no_boiler", 0) && !heating && !cooling && !off)
 			snprintf(buf, sizeof(buf), "%s",
 				 tr(ent_num(e, "external", 0) ? "External device" : "No boiler module"));
-		set_text(c->action, buf);
+		/* Keep both slots in the layout when the thermostat rests. */
+		bool own_classic = c->classic && c->act_icon && !strcmp(c->ent, "toon.thermostat");
+		bool idle = own_classic && !off && a && !strcmp(a, "idle");
+		bool quiet = own_classic && (heating || (idle && !ent_num(e, "no_boiler", 0)));
+		set_text(c->action, quiet ? "" : buf);
 		lv_obj_set_style_text_color(c->action, lv_color_hex(heating || cooling ? tint : C_MUTED), 0);
 		/* top right: no boiler module (or the external device in its
 		   place), or where cooling is in use the mode */
@@ -1694,6 +1698,7 @@ static void card_update(void *user)
 		if (c->act_icon && c->classic) {
 			/* by the target: a flame (snowflake) that lights up while it runs */
 			set_text(c->act_icon, mdi(cooling ? "mdi:snowflake" : "mdi:fire", ""));
+			lv_obj_set_style_text_opa(c->act_icon, idle ? LV_OPA_TRANSP : LV_OPA_COVER, 0);
 			lv_obj_set_style_text_color(c->act_icon, lv_color_hex(heating || cooling ? tint : 0x4a5262), 0);
 		} else if (c->act_icon) {
 			set_text(c->act_icon, mdi(heating ? "mdi:fire" : cooling ? "mdi:snowflake" :
@@ -2690,7 +2695,9 @@ static lv_obj_t *clock_card(lv_obj_t *parent, cJSON *cfg, int w)
  */
 static lv_obj_t *dclock_card(lv_obj_t *parent, int w, int h)
 {
-	const lv_font_t *date_font = clock_text_font(f_body);
+	/* Leave room for long dates in both languages on compact clocks. */
+	bool large_date = w >= S(470) && h >= S(230);
+	const lv_font_t *date_font = clock_text_font(large_date ? f_mid : f_body);
 	int date_h = lv_font_get_line_height(date_font);
 	/* "00:00" in this font is about 2.7 times its size wide; its line
 	   about 1.2 times its size high */
@@ -2705,14 +2712,14 @@ static lv_obj_t *dclock_card(lv_obj_t *parent, int w, int h)
 	if (big == f_big) {
 		lv_obj_align(l, LV_ALIGN_TOP_MID, 0, S(14));
 		lv_obj_set_user_data(root, l);
-		l = text(root, date_font, C_MUTED, "");
+		l = text(root, date_font, large_date ? C_TEXT : C_MUTED, "");
 		lv_obj_align(l, LV_ALIGN_BOTTOM_MID, 0, -S(16));
 	} else {
 		int line = lv_font_get_line_height(big);
 
 		lv_obj_align(l, LV_ALIGN_CENTER, 0, -(date_h + S(8)) / 2);
 		lv_obj_set_user_data(root, l);
-		l = text(root, date_font, C_MUTED, "");
+		l = text(root, date_font, large_date ? C_TEXT : C_MUTED, "");
 		lv_obj_align(l, LV_ALIGN_CENTER, 0, (line + S(8)) / 2);
 	}
 	lv_obj_add_flag(root, LV_OBJ_FLAG_USER_1);	/* found by the clock tick */
