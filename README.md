@@ -64,7 +64,9 @@ We verify the source commit because an official release tag can point to an earl
 
 Use the same Home accent on Classic minus and plus buttons while pressed. Keep the selected preset highlighted after release when it remains active.
 
-### 1.110-rc15
+### 1.110-rc15 · tested on Toon 2
+
+Verified on a physical Toon 2. The running display software and installed files matched this build. The settings service responded and the boiler connection was healthy.
 
 Use the same Home accent on Classic minus and plus buttons while pressed. Keep the selected preset highlighted after release when it remains active.
 
