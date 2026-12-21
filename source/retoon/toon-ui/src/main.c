@@ -117,6 +117,15 @@ static void dashboard_fonts(bool rescue)
 	f_mid = font(medium, S(34), 48);
 }
 
+const lv_font_t *clock_date_font(void)
+{
+	static lv_font_t *date;
+
+	if (!date)
+		date = font("Inter-Medium.ttf", S(32), 48);
+	return date ? date : f_mid;
+}
+
 const lv_font_t *clock_text_font(const lv_font_t *normal)
 {
 	static lv_font_t *small, *body, *head, *mid;
@@ -414,7 +423,7 @@ void info_open(void)
 	lv_obj_set_style_text_font(l, f_body, 0);
 	lv_obj_set_style_text_color(l, lv_color_hex(C_MUTED), 0);
 	if (version[0])
-		lv_label_set_text_fmt(l, "%s-rc8", version);
+		lv_label_set_text_fmt(l, "%s-rc9", version);
 	else
 		lv_label_set_text(l, tr("own build"));
 	lv_obj_align_to(l, b, LV_ALIGN_OUT_RIGHT_BOTTOM, S(16), 0);

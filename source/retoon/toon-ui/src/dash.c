@@ -1413,11 +1413,19 @@ static void free_user_data(lv_event_t *ev)
 	free(lv_obj_get_user_data(lv_event_get_target(ev)));
 }
 
-enum { NAV_SELECTION_OPA = 60 };
-
+/* Warm accents look pink when lightly blended over a cool sidebar.
+ * Shift amber towards yellow for selections only, keeping text contrast at night. */
 static lv_color_t home_selection_fill(void)
 {
-	return lv_color_mix(lv_color_hex(C_ACCENT), lv_color_hex(C_SIDEBAR), NAV_SELECTION_OPA);
+	unsigned accent = C_ACCENT, opacity = 60;
+	unsigned r = accent >> 16 & 255, g = accent >> 8 & 255, b = accent & 255;
+
+	if (r > g && g >= 160 && g - 80 >= b) {
+		accent += ((r - g) * 2 / 3) << 8;
+		if (dash_theme_day())
+			opacity = 120;
+	}
+	return lv_color_mix(lv_color_hex(accent), lv_color_hex(C_SIDEBAR), opacity);
 }
 
 static void classic_step_feedback(lv_obj_t *button)
@@ -2697,8 +2705,10 @@ static lv_obj_t *dclock_card(lv_obj_t *parent, int w, int h)
 {
 	/* Leave room for long dates in both languages on compact clocks. */
 	bool large_date = w >= S(470) && h >= S(230);
-	const lv_font_t *date_font = clock_text_font(large_date ? f_mid : f_body);
-	int date_h = lv_font_get_line_height(date_font);
+	/* Reserve the previous line height to keep digit size and position stable. */
+	const lv_font_t *slot = clock_text_font(large_date ? f_mid : f_body);
+	const lv_font_t *date_font = large_date ? clock_date_font() : slot;
+	int date_h = lv_font_get_line_height(slot);
 	/* "00:00" in this font is about 2.7 times its size wide; its line
 	   about 1.2 times its size high */
 	int size = LV_MIN((h - S(40) - date_h) * 10 / 12, (w - S(32)) * 10 / 27);
@@ -4345,8 +4355,8 @@ void dash_load(void)
 		b = lv_button_create(right ? secondary : nav);
 		lv_obj_set_size(b, right ? S(54) : S(icons_only ? 64 : 96), BAR_H - S(8));
 		lv_obj_set_style_bg_opa(b, LV_OPA_TRANSP, 0);
-		lv_obj_set_style_bg_color(b, lv_color_hex(C_ACCENT), LV_STATE_CHECKED);
-		lv_obj_set_style_bg_opa(b, NAV_SELECTION_OPA, LV_STATE_CHECKED);
+		lv_obj_set_style_bg_color(b, home_selection_fill(), LV_STATE_CHECKED);
+		lv_obj_set_style_bg_opa(b, LV_OPA_COVER, LV_STATE_CHECKED);
 		lv_obj_set_style_shadow_width(b, 0, 0);
 		lv_obj_set_style_radius(b, S(12), 0);
 		lv_obj_set_style_pad_all(b, 0, 0);

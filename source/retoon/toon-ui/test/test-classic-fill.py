@@ -4,7 +4,7 @@ from pathlib import Path
 from test_support import function, run
 
 src = (Path(__file__).parent / '../src/dash.c').read_text()
-assert 'lv_obj_set_style_bg_opa(b, NAV_SELECTION_OPA, LV_STATE_CHECKED)' in src
+assert 'lv_obj_set_style_bg_color(b, home_selection_fill(), LV_STATE_CHECKED)' in src
 options = function(src, 'set_options')
 assert '!classic_preset(c)' in options
 block = options.split('if (classic_preset(c)) {')[1].split('} else if')[0]
@@ -17,10 +17,12 @@ typedef unsigned lv_color_t;
 typedef struct { unsigned bg, filter; } lv_obj_t;
 #define LV_STATE_PRESSED 32
 #define LV_OPA_TRANSP 0
-#define C_ACCENT 1
+static unsigned accent_value = 1;
+static bool day;
+#define dash_theme_day() day
+#define C_ACCENT accent_value
 #define C_SIDEBAR 2
 #define C_TEXT 3
-#define NAV_SELECTION_OPA 60
 #define lv_color_hex(x) (x)
 #define lv_color_to_u32(x) (x)
 #define ui_text_on(x) 4
@@ -33,6 +35,12 @@ typedef struct { unsigned bg, filter; } lv_obj_t;
 #undef lv_obj_set_style_bg_color
 #define lv_obj_set_style_bg_color(o,col,state) bg=(col)
 int main(void) {
+    accent_value=0xffcd60;
+    day=true;
+    assert(home_selection_fill()==0xffee60u*1000u+200u+120u);
+    day=false;
+    assert(home_selection_fill()==0xffee60u*1000u+200u+60u);
+    accent_value=1;
     lv_obj_t step={0,35};
     classic_step_feedback(&step);
     assert(step.bg==1260 && step.filter==0);

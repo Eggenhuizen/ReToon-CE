@@ -73,6 +73,7 @@ extern uint32_t ui_colors[UI_COLOR_COUNT];
 extern lv_font_t *f_small, *f_body, *f_head, *f_mid, *f_big;
 extern lv_font_t *i_tiny, *i_small, *i_mid, *i_big;
 lv_font_t *icon_font(int px);	/* 96 or 144: made on first use */
+const lv_font_t *clock_date_font(void);
 const lv_font_t *clock_text_font(const lv_font_t *normal);
 lv_font_t *clock_font(int size);	/* the clock's digits at another size */
 void clock_fonts_new(void);		/* the pages are built again: old sizes may go */
