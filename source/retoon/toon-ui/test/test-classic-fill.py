@@ -14,6 +14,9 @@ run(r"""
 #include <string.h>
 struct card { bool classic; const char *ent, *feature; };
 typedef unsigned lv_color_t;
+typedef struct { unsigned bg, filter; } lv_obj_t;
+#define LV_STATE_PRESSED 32
+#define LV_OPA_TRANSP 0
 #define C_ACCENT 1
 #define C_SIDEBAR 2
 #define C_TEXT 3
@@ -22,11 +25,17 @@ typedef unsigned lv_color_t;
 #define lv_color_to_u32(x) (x)
 #define ui_text_on(x) 4
 #define lv_color_mix(a,b,c) ((a)*1000+(b)*100+(c))
-#define lv_obj_set_style_bg_color(o,col,state) bg=(col)
+#define lv_obj_set_style_bg_color(o,col,state) do { assert((state)==LV_STATE_PRESSED); (o)->bg=(col); } while(0)
+#define lv_obj_set_style_color_filter_opa(o,v,state) do { assert((state)==LV_STATE_PRESSED); (o)->filter=(v); } while(0)
 #define lv_obj_set_style_border_width(o,width,state) border=(width)
 #define lv_obj_set_style_text_color(o,col,state) fg=(col)
-""" + function(src, 'classic_preset') + r"""
+""" + function(src, 'home_selection_fill') + function(src, 'classic_step_feedback') + function(src, 'classic_preset') + r"""
+#undef lv_obj_set_style_bg_color
+#define lv_obj_set_style_bg_color(o,col,state) bg=(col)
 int main(void) {
+    lv_obj_t step={0,35};
+    classic_step_feedback(&step);
+    assert(step.bg==1260 && step.filter==0);
     struct card card = {true,"toon.thermostat","climate-preset-modes"};
     assert(classic_preset(&card));
     card.classic=false; assert(!classic_preset(&card));
