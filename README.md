@@ -117,7 +117,9 @@ Install the optional apps under **Apps → Available**. For schedule editing, gr
 
 ## Versions and updates
 
-### 1.112-rc28
+### 1.112-rc28 · tested on Toon 2
+
+Verified on a physical Toon 2. The running display software and installed files matched this build. The settings service responded and the boiler connection was healthy.
 
 Round the Classic thermostat minus and plus buttons while preserving their positions, touch areas and press feedback.
 
