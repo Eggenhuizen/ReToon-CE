@@ -127,14 +127,18 @@ directories, firmware images and installation packages out of commits and PRs.
    If a merge or check fails, keep the last working build. Integrate independent
    changes on `main` and retest before retrying publication. Never force-push.
 2. **Release candidate** — Describe user-visible changes in English in the release
-   commit. After the ARM build and automated tests pass, the pipeline publishes
-   CE source to `main` and tags it `ce-<base>-rc<number>`. Never move a published
-   tag. Verify the automatic [README update](README.md#versions-and-updates).
-   Installation remains a separate, local decision.
+   commit. After the ARM build and automated tests pass, the pipeline pushes
+   the source and generated release notes to a review branch. Installation
+   remains a separate, local decision. Every change to `main` requires a PR,
+   including documentation-only changes and screenshots.
 3. **Hardware verification** — After an approved installation, verify the running
    version, settings, boiler link and app permissions. Confirm the README shows
    “tested on Toon 2” only after the hardware verifier and feature checks pass.
-   Refresh affected [screenshots](README.md#screenshots) and check the links.
+   The pipeline opens a draft PR after hardware verification. Add feature test
+   evidence, refresh affected [screenshots](README.md#screenshots) and check links.
+   Request owner approval for the final revision. Use a merge commit to preserve
+   the tested commit. The next sync publishes the `ce-<base>-rc<number>` tag on
+   that commit after it reaches `main`. Never move a published tag.
 4. **Stable review** — Freeze the selected candidate by tag, commit and package
    checksum while Development continues. Monitor it for seven days. Review gaps,
    planned interruptions, unexpected restarts, boiler connectivity, memory trends

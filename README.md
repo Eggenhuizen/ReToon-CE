@@ -92,7 +92,7 @@ Both channels are tracked on the local build machine. **Changing a channel never
 
 | Channel | How it changes |
 | --- | --- |
-| **Development** | The build machine checks official ReToon releases daily. After a successful merge, ARM build and automated tests, it publishes the CE source to `main` with a release candidate tag such as `ce-1.110-rc12`. Development follows that tag. |
+| **Development** | After the ARM build and automated tests pass, the daily job pushes a candidate to a review branch. Physical verification precedes the draft PR. Every change to `main` requires a pull request and owner review. After the merge, the pipeline publishes the RC tag on the tested commit. |
 | **Stable** | A maintainer selects a specific candidate for review. It stays fixed even if Development advances. A Stable release requires a review of the hardware tests and monitoring results, followed by explicit approval. The first Stable release is [ReToon CE 2.0](https://github.com/Eggenhuizen/ReToon-CE/releases/tag/ce-2.0) on ReToon 1.118. |
 
 **ReToon CE 2.0** was installed and checked on a physical Toon 2. The rc12 monitoring period ended early. Long-term stability and Toon 1 remain unverified.
