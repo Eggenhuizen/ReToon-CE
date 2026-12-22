@@ -39,6 +39,7 @@ struct card {
 	lv_obj_t *prog;			/* ReToon's thermostat: week program on/off */
 	lv_obj_t *info_icon;		/* ... and who chose: hourglass, lock */
 	int arc_from;			/* the dial's value when its knob was taken, -1: not */
+	lv_obj_t *now_label;		/* temporary room reading caption */
 	lv_obj_t *focus_row;		/* fixed digit slots during a local adjustment */
 	bool classic;			/* the thermostat's "classic" style: no ring */
 	lv_obj_t *steps;		/* ... its - and + (the others: c->target's parent) */
@@ -1301,6 +1302,20 @@ static bool classic_value(lv_obj_t *digits, double value)
 	return true;
 }
 
+/* Keep the reading centred. LVGL aligns to the original label bounds,
+ * so compensate for the scale around its midpoint. */
+static void classic_now(struct card *c, int32_t room)
+{
+	if (room != 104 || !strcmp(lv_label_get_text(c->big), "–")) {
+		lv_obj_add_flag(c->now_label, LV_OBJ_FLAG_HIDDEN);
+		return;
+	}
+	lv_obj_remove_flag(c->now_label, LV_OBJ_FLAG_HIDDEN);
+	lv_obj_update_layout(c->big);
+	int inset = lv_obj_get_width(c->big) * (256 - room) / 512;
+	lv_obj_align_to(c->now_label, c->big, LV_ALIGN_OUT_LEFT_MID, inset - S(8), 0);
+}
+
 /* The animation belongs to the digit group. LVGL cancels it on reload.
  * The resting and editing labels share a baseline and never overlap. */
 static void classic_scale(void *obj, int32_t room)
@@ -1309,6 +1324,7 @@ static void classic_scale(void *obj, int32_t room)
 	lv_obj_t *row = lv_obj_get_parent(obj);
 
 	lv_obj_set_style_transform_scale(c->big, room, 0);
+	classic_now(c, room);
 	lv_obj_set_style_text_opa(c->big, LV_CLAMP(175, room - 1, LV_OPA_COVER), 0);
 	if (room == 256) {
 		lv_obj_add_flag(obj, LV_OBJ_FLAG_HIDDEN);
@@ -1321,7 +1337,9 @@ static void classic_scale(void *obj, int32_t room)
 	int scale = 100 + 156 * progress / 152;
 	int inset = room == 256 ? 0 : lv_obj_get_style_width(obj, 0) * (256 - scale) / 512;
 	lv_obj_set_style_transform_scale(obj, scale, 0);
-	lv_obj_set_style_translate_x(lv_obj_get_child(row, 0), inset, 0);
+	lv_obj_t *target_icon = lv_obj_get_child(row, 0);
+	lv_obj_set_style_text_opa(target_icon, room == 256 ? LV_OPA_70 : LV_OPA_COVER, 0);
+	lv_obj_set_style_translate_x(target_icon, inset, 0);
 	lv_obj_set_style_translate_x(c->act_icon, -inset, 0);
 	lv_obj_set_style_translate_y(row, -S(8) * progress / 152, 0);
 }
@@ -1876,7 +1894,11 @@ static void card_update(void *user)
 			snprintf(buf, sizeof(buf), "%.1f°", ent_num(e, "current_temperature", 0));
 		else
 			snprintf(buf, sizeof(buf), "–");
-		set_text(c->big, buf);
+		if (strcmp(lv_label_get_text(c->big), buf)) {
+			lv_label_set_text(c->big, buf);
+			if (c->now_label)
+				classic_now(c, lv_obj_get_style_transform_scale_x(c->big, 0));
+		}
 	}
 	if (c->target) {
 		if (cJSON_IsNumber(cJSON_GetObjectItemCaseSensitive(e->attr, "temperature")))
@@ -2773,10 +2795,14 @@ static lv_obj_t *thermostat_classic(lv_obj_t *parent, cJSON *cfg, const char *en
 	else
 		text(row, f_head, C_TEXT, tr("Target"));
 	c->target = text(row, own ? f_body : f_head, C_TEXT, "–");
-	if (editable)
+	if (editable) {
 		c->focus_row = classic_digits(c, row, w - S(94) - 2 * (S(26) + S(6)));
+		c->now_label = text(c->root, f_small, C_MUTED, tr("Now"));
+		lv_obj_add_flag(c->now_label, LV_OBJ_FLAG_HIDDEN);
+	}
 	c->act_icon = text(row, i_small, C_MUTED, "");
 	if (target_icon) {
+		lv_obj_set_style_text_opa(target_icon, LV_OPA_70, 0);
 		lv_obj_set_width(target_icon, S(26));
 		lv_obj_set_width(c->act_icon, S(26));
 		lv_obj_set_style_text_align(target_icon, LV_TEXT_ALIGN_CENTER, 0);

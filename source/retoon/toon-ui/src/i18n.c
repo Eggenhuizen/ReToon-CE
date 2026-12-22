@@ -13,6 +13,7 @@ bool lang_nl = true;
 
 static const char *const nl[][2] = {
 	/* states and cards */
+	{ "Now", "Nu" },
 	{ "Unavailable", "Niet beschikbaar" },
 	{ "Unknown", "Onbekend" },
 	{ "Scene", "Scène" },

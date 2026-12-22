@@ -131,3 +131,10 @@ int main(void) {
     assert(!classic_value(cells, NAN) && !classic_value(cells, -1) && !classic_value(cells, 100));
 }
 """)
+
+assert 'text(c->root, f_small, C_MUTED, tr("Now"))' in classic
+assert 'classic_now(c, room)' in function(src, 'classic_scale')
+assert 'LV_OBJ_FLAG_HIDDEN' in function(src, 'classic_now')
+assert '{ "Now", "Nu" }' in (Path(__file__).parent / '../src/i18n.c').read_text()
+assert 'lv_obj_set_style_text_opa(target_icon, LV_OPA_70, 0)' in classic
+assert 'room == 256 ? LV_OPA_70 : LV_OPA_COVER' in function(src, 'classic_scale')
