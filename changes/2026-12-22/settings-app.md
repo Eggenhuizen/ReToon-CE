@@ -1,6 +1,6 @@
 # Open CE Settings from the grid and close one level at a time
 
-Six tiles open presets, weekly scheduling, sound, WiFi, display settings and system status. Web admin is a separate action. Close goes back one level. Sound preview plays the pending tap selection without saving it.
+Six tiles open presets, weekly scheduling, sound, WiFi, display settings and system status. WiFi → Info opens web administration details. Close goes back one level. Sound preview plays the pending tap selection without saving it.
 
 ## Verification
 
