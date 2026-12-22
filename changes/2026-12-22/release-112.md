@@ -1,6 +1,6 @@
 # Move the Toon 2 candidate to ReToon 1.112 and restart stability monitoring
 
-The candidate is **1.112-rc9** on the official ReToon 1.112 base. It includes the earlier 1.112-rc6 and rc7 changes. The device moved directly from 1.110-rc16 to rc8. The follow-up rc9 adjusts the date size and selection colour and starts a fresh observation period.
+The original migration candidate was **1.112-rc9** on the official ReToon 1.112 base. It includes the earlier 1.112-rc6 and rc7 changes. The device moved directly from 1.110-rc16 to rc8. The follow-up rc9 adjusted the date size and selection colour. The current review covers 1.112-rc37 with its own observation period.
 
 Firmware and CE packages have different roles. Use the matching firmware and preserve a private recovery backup. CE installation and Stable promotion each require a separate decision. Development can advance while a candidate remains under observation.
 
