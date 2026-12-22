@@ -56,6 +56,8 @@ The web examples use CE 2.0 with sample data and a Home capture from the same To
 
 ## What you can try
 
+[Set up a simple Home page](examples/home-classic/README.md) with a digital clock, the Classic thermostat and a CE Settings shortcut. The example is optional and leaves the factory dashboard unchanged.
+
 | Feature | How to use it |
 | --- | --- |
 | Temperature Manager | Choose **Apps → Available → Temperature Manager → Install** and grant access under **Apps → Installed**. Add an App card in the dashboard editor and choose **Temperature Manager**. Put it alone on a page after Home to open it directly. On a shared page, tap the card. |
