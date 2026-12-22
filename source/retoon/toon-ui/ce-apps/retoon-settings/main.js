@@ -11,7 +11,7 @@ function show(target) {
   section = target;
   message = '';
   pending = false;
-  data = target ? device(target) : null;
+  data = target && target !== 'status' ? device(target) : null;
   if (target === 'sound') {
     data.volume = +(data.volume || 70);
     data.tap = data.tap || 'off';
@@ -81,6 +81,7 @@ retoon.screen(el => {
   }
   text(section==='sound'?tr('Geluid','Sound'):section==='screen'?tr('Scherm','Display'):tr('Systeem','System'),8,14,w-16,'head');
   if (section==='status') {
+    data = device('status');
     text('ReToon CE '+data.version+data.suffix,8,h-50,w-254,'body','muted');
     const load=(data.load||'').split('/');
     const width=Math.floor((w-48)/3);
@@ -119,7 +120,6 @@ retoon.screen(el => {
       const fill=Math.round(bar.w*fraction);
       if(fill)el.box({...bar,w:fill,bg:retoon.theme==='night'?'#79c6ff':'#3989bd'});
     });
-    btn(tr('Vernieuwen','Refresh'),w-228,h-64,220,()=>go('status'));
     return;
   }
   const step = (key,title,x,y,width,min) => {

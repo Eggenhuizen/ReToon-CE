@@ -29,3 +29,23 @@ int main(void) {
     assert(!next_setpoint("home",false));
 }
 """, ['-lcjson','-lm'])
+
+off=src[src.index('bool known = !file_value(BOILER, "program_enabled"'):src.index('set_num_attr(e, "program",')]
+run(r'''
+#include <assert.h>
+#include <stdbool.h>
+#include <stdio.h>
+#include <string.h>
+#define file_value(a,b,c,d) missing
+#define set_num_attr(a,b,c) enabled=(c)
+#define tr(s) "Programma uit"
+int main(void){
+ for(int i=0;i<8;i++){
+   bool missing=i&1,flag[]={i&2},enabled;
+   char buf[]={i&4?'1':'0',0},classic_next[96]="prior";
+''' + off + r'''
+   assert(enabled==(!missing && (i&4)));
+   assert(!strcmp(classic_next,i==0?"Programma uit":"prior"));
+ }
+}
+''')

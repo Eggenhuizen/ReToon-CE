@@ -1555,6 +1555,7 @@ static void screen_close(lv_event_t *ev)
 		JS_FreeValue(ctx, fn);
 		if (handled) return;
 	}
+	status_visible = false;
 	bool reopen = ev && from_settings && screen_app == manager;
 	from_settings = false;
 	int back = return_view;
@@ -1585,6 +1586,7 @@ static void draw_screen(void)
 
 	if (!screen_area)
 		return;
+	status_visible = false;
 	frame_reset(screen_win, C_BG, 0);
 	area = fresh(screen_area);
 	if (!a->failed) {
@@ -4424,6 +4426,7 @@ void apps_poll(void)
 	static uint32_t t_conf;
 
 	settings_launch();
+	settings_status_poll();
 	fetch_poll();
 	pic_poll();
 	timers_poll();

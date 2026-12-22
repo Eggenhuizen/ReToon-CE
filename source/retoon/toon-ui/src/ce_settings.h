@@ -5,6 +5,8 @@
 
 static struct app *settings_app;
 static bool from_settings;
+static bool status_visible, status_paused;
+static uint32_t status_sampled;
 static int settings_session, saving_session, save_result;
 static enum { CE_NONE, CE_WIFI, CE_ADMIN, CE_PRESETS, CE_WEEK } launch;
 
@@ -17,6 +19,18 @@ static bool settings_active(void)
 {
 	return settings_app && screen_app == settings_app && screen_win &&
 	       !lv_obj_has_flag(screen_win, LV_OBJ_FLAG_HIDDEN);
+}
+
+/* Only a render that requests system data arms another refresh. */
+static void settings_status_poll(void)
+{
+	if (!status_visible) return;
+	if (!settings_active() || dash_is_dimmed()) {
+		status_paused = true;
+		return;
+	}
+	if (status_paused || now_ms() - status_sampled >= 30000)
+		draw_screen();
 }
 
 void settings_open(void)
@@ -148,7 +162,14 @@ static JSValue device_api(JSContext *ctx, JSValueConst self, int argc, JSValueCo
 	if (argc==1 && (sound || screen || !strcmp(op,"status"))) {
 		result = JS_NewObject(ctx);
 		if (sound || screen) device_fields(ctx,result,sound);
-		else device_status(ctx,result);
+		else {
+			status_visible = true;
+			status_paused = dash_is_dimmed();
+			if (!status_paused) {
+				device_status(ctx,result);
+				status_sampled = now_ms();
+			}
+		}
 	} else if (argc==3 && !strcmp(op,"preview") && strlen(args[2]) <= 3 &&
 	           *args[2] && strspn(args[2],"0123456789") == strlen(args[2])) {
 		result = JS_NewBool(ctx,tapsound_preview(args[1],atoi(args[2])));

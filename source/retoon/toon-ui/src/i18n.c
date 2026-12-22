@@ -146,6 +146,7 @@ static const char *const nl[][2] = {
 	{ "Frost protection", "Vorstbeveiliging" },
 	{ "Warming up for %s at %s", "Opwarmen voor %s om %s" },
 	{ "Until %s", "Tot %s" },
+	{ "Program off", "Programma uit" },
 	{ "Temporary until %s", "Tijdelijk tot %s" },
 	{ "At %s set to %s", "Om %s op %s" },
 	{ "Then %s at %s", "Daarna %s om %s" },

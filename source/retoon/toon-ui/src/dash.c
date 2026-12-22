@@ -2485,13 +2485,16 @@ static lv_obj_t *thermostat_classic(lv_obj_t *parent, cJSON *cfg, const char *en
 	lv_obj_set_flex_flow(row, LV_FLEX_FLOW_ROW);
 	lv_obj_set_flex_align(row, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
 	lv_obj_set_style_pad_column(row, S(4), 0);
-	lv_obj_align(row, LV_ALIGN_TOP_MID, 0, y - (hit - CL_INFO) / 2);
+	/* Anchor the switch at its usual position, even for shorter labels. */
+	int inset = LV_MAX(S(12), w / 2 - S(106));
+	lv_obj_align(row, show_program ? LV_ALIGN_TOP_RIGHT : LV_ALIGN_TOP_MID,
+		     show_program ? -inset : 0, y - (hit - CL_INFO) / 2);
 	if (own) {
 		c->info_icon = text(row, i_tiny, C_MUTED, "");
 		lv_obj_add_flag(c->info_icon, LV_OBJ_FLAG_HIDDEN);
 	}
 	c->info = text(row, f_small, C_MUTED, "");
-	lv_obj_set_style_max_width(c->info, LV_MAX(S(36), w - (show_program ? S(104) : S(60))), 0);
+	lv_obj_set_style_max_width(c->info, LV_MAX(S(36), w - (show_program ? inset + S(104) : S(60))), 0);
 	lv_obj_set_style_text_align(c->info, LV_TEXT_ALIGN_CENTER, 0);
 	lv_obj_set_height(c->info, CL_INFO);	/* one line: a longer text is cut */
 	lv_label_set_long_mode(c->info, LV_LABEL_LONG_CLIP);
@@ -3802,6 +3805,8 @@ static void pages_status(cJSON *list)
    dimmed screen or one that is off, with or without such a page */
 static lv_obj_t *shield;
 static bool shield_down, is_dimmed;
+
+bool dash_is_dimmed(void) { return is_dimmed; }
 static bool touch_pass;		/* the waking touch may also press (dim_touch) */
 
 /* Preserve full-screen dashboards whose bottom row would be covered. */

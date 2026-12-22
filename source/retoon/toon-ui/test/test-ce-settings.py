@@ -2,7 +2,7 @@
 """Run the CE Settings app and its private save helper against test data."""
 from pathlib import Path
 import tempfile, os, sys, json, subprocess
-from test_support import run
+from test_support import run, function
 
 root = Path(__file__).resolve().parents[1]
 pkg = root / 'ce-apps/retoon-settings'
@@ -86,7 +86,9 @@ if(calls.pop().join()!=='sound,||,75,click')throw Error('sound');
 current.result=1;draw();if(buttons.Back||!ceBack()||ceBack())throw Error('back');draw();boxes[4]();draw();buttons.Day();buttons.Save();
 if(calls.pop().join()!=='screen,|||||,80,80,10,10,day')throw Error('screen');
 current.session++;current.nl=true;el.height=480;draw();boxes[5]();draw();if(lines!==12||!['0,69 · Normaal','0,70 · Verhoogd','1,80 · Hoog','100 / 200 MiB · 50% vrij','0 / 100 MiB · 0% vrij'].every(s=>labels.includes(s)))throw Error('meters');
-buttons.Vernieuwen();draw();
+if(buttons.Vernieuwen||buttons.Refresh)throw Error('manual refresh');
+draw();
+if(calls.filter(c=>c[0]==='status').length!==2||lines!==24)throw Error('refresh');
 if(buttons.Terug||!ceBack()||ceBack())throw Error('terug');draw();buttons.Webbeheer();
 """
 q=Path(os.environ['QUICKJS_DIR'])
@@ -103,3 +105,27 @@ int main(void){
  JS_FreeValue(ctx,r);JS_FreeContext(ctx);JS_FreeRuntime(rt);
 }
 """.replace('APP_JS',json.dumps(js,ensure_ascii=False)),[str(q/'libquickjs.a'),'-lm','-ldl','-lpthread'])
+
+run('''
+#include <assert.h>
+#include <stdint.h>
+#include <stdbool.h>
+static bool status_visible, status_paused, dimmed, active=true;
+static uint32_t status_sampled, now;
+static int draws;
+static bool settings_active(void){return active;}
+static bool dash_is_dimmed(void){return dimmed;}
+static uint32_t now_ms(void){return now;}
+static void draw_screen(void){draws++;status_sampled=now;status_paused=false;}
+''' + function((root/'src/ce_settings.h').read_text(),'settings_status_poll') + '''
+int main(void){
+ now=40000;settings_status_poll();assert(!draws);
+ status_visible=true;status_sampled=UINT32_MAX-100;
+ now=status_sampled+29999;settings_status_poll();assert(!draws);
+ now++;settings_status_poll();settings_status_poll();assert(draws==1);
+ dimmed=true;now+=60000;settings_status_poll();assert(draws==1);
+ dimmed=false;settings_status_poll();assert(draws==2);
+ active=false;now+=30000;settings_status_poll();assert(draws==2);
+ status_visible=false;active=true;settings_status_poll();assert(draws==2);
+}
+''')

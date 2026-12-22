@@ -589,8 +589,11 @@ void local_poll(void)
 		/* for the card: a choice by hand (1 until the program's next step,
 		   2 locked) and whether the week program is on and running */
 		set_num_attr(e, "hold", !file_value(BOILER, "hold", buf, sizeof(buf)) ? atoi(buf) : 0);
-		set_num_attr(e, "program_enabled",
-			     !file_value(BOILER, "program_enabled", buf, sizeof(buf)) && buf[0] == '1');
+		bool known = !file_value(BOILER, "program_enabled", buf, sizeof(buf));
+		set_num_attr(e, "program_enabled", known && buf[0] == '1');
+		/* Do not mistake a missing reading for a confirmed off state. */
+		if (known && !strcmp(buf, "0") && !flag[0])
+			snprintf(classic_next, sizeof(classic_next), "%s", tr("Program off"));
 		set_num_attr(e, "program",
 			     !file_value(BOILER, "program", buf, sizeof(buf)) && buf[0] == '1');
 	}
