@@ -27,3 +27,9 @@ for (const [domain, rows] of [['sensor', 1], ['climate', 2], ['fan', 2]]) {
 }
 assert.equal(rules({type: 'tile', entity: 'sensor.room', features: []}).auto, 1);
 assert.deepEqual(rules({type: 'thermostat', entity: 'climate.room'}).min, [3, 4]);
+
+const filled = {type: 'tile', entity: 'climate.room', state_size: 'fill',
+  features: [{type: 'climate-preset-modes'}]};
+assert.equal(rules(filled).min[1], 1);
+delete filled.state_size;
+assert.equal(rules(filled).min[1], 2);

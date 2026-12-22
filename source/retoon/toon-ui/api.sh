@@ -117,6 +117,15 @@ save_conf() {	# file, allowed keys...
 		line=$(grep -m 1 "^$key=" $tmp.in)
 		# Older clients omit these overrides. Only an explicit auto clears one.
 		case "$key" in
+		dim_night|night_dim_level|night_brightness)
+			# Other forms and older clients may omit the night settings.
+			[ -n "$line" ] || line=$(grep -m 1 "^$key=" "$file" 2>/dev/null || :)
+			if [ "$key" = dim_night ]; then
+				case "$line" in
+				""|dim_night=0|dim_night=1) ;;
+				*) rm -f "$tmp" "$tmp.in"; fail "Invalid night theme option" ;;
+				esac
+			fi ;;
 		theme_*_settings_icon|theme_*_active_bg)
 			[ -n "$line" ] || line=$(grep -m 1 "^$key=" "$file" 2>/dev/null || :)
 			case "${line#*=}" in
@@ -459,6 +468,7 @@ case "$REQUEST_METHOD $PATH_INFO" in
 "night_dim_level":"$(esc "$(val $DIR/ui.conf night_dim_level)")",
 "dim_level":"$(esc "$(val $DIR/ui.conf dim_level)")","dim_grey":"$(esc "$(val $DIR/ui.conf dim_grey)")","dim_touch":"$(esc "$(val $DIR/ui.conf dim_touch)")",
 "dashboard_font":"$(esc "$(val $DIR/ui.conf dashboard_font)")",
+"dim_night":"$(esc "$(val $DIR/ui.conf dim_night)")",
 "theme_mode":"$(esc "$(val $DIR/ui.conf theme_mode)")",
 "theme_day_from":"$(esc "$(val $DIR/ui.conf theme_day_from)")",
 "theme_night_from":"$(esc "$(val $DIR/ui.conf theme_night_from)")",
@@ -518,7 +528,7 @@ JSON
 	flock -n 9 || fail "Try again" "409 Conflict"
 	[ ! -e /run/toon/update.lock ] || fail "Update in progress" "409 Conflict"
 	old_font=$(val "$DIR/ui.conf" dashboard_font)
-	save_conf $DIR/ui.conf brightness night_brightness dim_after dim_level night_dim_level dim_grey dim_touch home_auto home_after page_anim nav_icons_only nav_status nav_mqtt nav_ha nav_clock nav_info thermostat_buttons \
+	save_conf $DIR/ui.conf brightness night_brightness dim_after dim_level night_dim_level dim_grey dim_touch dim_night home_auto home_after page_anim nav_icons_only nav_status nav_mqtt nav_ha nav_clock nav_info thermostat_buttons \
 		dashboard_font theme_mode theme_day_from theme_night_from theme_day_bg theme_day_card theme_day_text theme_day_accent theme_night_bg theme_night_card theme_night_text theme_night_accent theme_day_bar theme_night_bar \
 		theme_day_settings_icon theme_day_active_bg \
 		theme_night_settings_icon theme_night_active_bg \

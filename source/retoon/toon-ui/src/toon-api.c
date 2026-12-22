@@ -546,6 +546,7 @@ static void settings(void)
 	js("night_dim_level", v(ui, "night_dim_level"), 0);
 	js("dim_grey", v(ui, "dim_grey"), 0);
 	js("dim_touch", v(ui, "dim_touch"), 0);
+	js("dim_night", v(ui, "dim_night"), 0);
 	js("sleep_off", v(ui, "sleep_off"), 0);
 	js("off_from", v(ui, "off_from"), 0);
 	js("off_to", v(ui, "off_to"), 0);

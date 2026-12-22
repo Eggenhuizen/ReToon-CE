@@ -171,6 +171,7 @@ void dash_load(void);
 void dash_poll(void);
 void dash_show(int view);
 int dash_current(void);		/* the page shown, 0 = the home page */
+bool dash_brightness_day(void);	/* scheduled theme before the dimmed palette override */
 bool dash_theme_day(void);	/* the day palette in use (Screen, Theme) */
 bool dash_is_dimmed(void);
 uint32_t ui_text_on(uint32_t bg);	/* a readable text colour on that background */

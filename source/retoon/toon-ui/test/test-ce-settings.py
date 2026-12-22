@@ -48,11 +48,14 @@ if '--no-run' not in sys.argv:
             theme(removed+'=#123456\n')
             assert removed not in ui.read_text()
         values = ''.join(key+'=#00abCD\n' for key in keys)
-        assert b'200 OK' in theme(values)
+        assert b'200 OK' in theme(values+'dim_night=1\nnight_dim_level=15\n')
         assert all(key+'=#00abCD' in ui.read_text() for key in keys)
         assert b'200 OK' in theme('brightness=80\n')
         before=ui.read_text()
+        assert 'dim_night=1' in before and 'night_dim_level=15' in before
         assert all(key+'=#00abCD' in before for key in keys)
+        assert b'200 OK' not in theme('dim_night=2\n')
+        assert ui.read_text()==before
         for invalid in ('#12345','#1234567','red','#FFFFFF;bad',''):
             assert b'200 OK' not in theme(keys[0]+'='+invalid+'\n')
             assert ui.read_text()==before

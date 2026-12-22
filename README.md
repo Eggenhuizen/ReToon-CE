@@ -158,6 +158,14 @@ Install the optional apps under **Apps → Available**. For schedule editing, gr
 
 ## Versions and updates
 
+### 1.115-rc1
+
+Development now includes [ReToon 1.115](https://github.com/ToonSoftwareCollective/ReToon-images/releases/tag/1.115) and the intervening meter, MQTT and Zigbee updates from 1.113 and 1.114.
+
+- Choose **Fill the tile** for the state text size. The value grows with the tile. Extra controls are hidden until you select another size.
+- Under **Screen → Theme**, choose **Always night theme while dimmed** to switch palettes while keeping the scheduled day and night brightness levels. The seven colour rows and single Save button remain in place.
+- The frozen 2.0 candidate remains on 1.112-rc37. This Development build has not been tested on hardware.
+
 ### 1.112-rc37 · tested on Toon 2
 
 Verified on a physical Toon 2. The running display software and installed files matched this build. The settings service responded and the boiler connection was healthy.

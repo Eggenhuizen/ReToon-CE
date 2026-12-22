@@ -182,7 +182,7 @@ lv_font_t *icon_font(int px)
  * do not use is freed (its clocks are gone). NULL when that does not
  * help either: the caller keeps f_big.
  */
-static struct { int size; lv_font_t *f; unsigned int gen; } clocks[4];
+static struct { int size; lv_font_t *f; unsigned int gen; } clocks[6];	/* also a tile's value ("fill") */
 static unsigned int clock_gen;
 
 void clock_fonts_new(void)
@@ -374,7 +374,7 @@ static void info_line(lv_obj_t *parent, int y, const char *key, const char *valu
 	lv_obj_set_pos(l, S(300), y);
 }
 
-const char ce_suffix[] = "-rc37";
+const char ce_suffix[] = "-rc1";
 
 void info_open(void)
 {
@@ -747,7 +747,7 @@ apply:
 	/* Follow the active palette, including sun changes without a config write.
 	   Never wake a dimmed or switched-off screen at sunrise. */
 	{
-		bool day = dash_theme_day();
+		bool day = dash_brightness_day();
 		int target = day || night_level < 0 ? day_level : night_level;
 
 		if (target > 0 && target != normal) {

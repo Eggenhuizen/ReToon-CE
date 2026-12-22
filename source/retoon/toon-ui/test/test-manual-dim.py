@@ -23,7 +23,7 @@ static int test_stat(const char *file, struct stat *sb){
   sb->st_mtim.tv_sec = revision; sb->st_mtim.tv_nsec = 0; return 0;
 }
 #define stat(f, s) test_stat(f, s)
-static bool dash_theme_day(void){return day;}
+static bool dash_brightness_day(void){return day;}
 static bool dimmed, dim_requested, pass, grey;
 static uint32_t now=5000, touch=5000;
 static uint32_t now_ms(void){return now;}

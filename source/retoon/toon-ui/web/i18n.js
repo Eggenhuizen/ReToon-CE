@@ -116,6 +116,7 @@ const NL = {
   'In the navigation bar': 'In de navigatiebalk',
   'Hold the WiFi icon to see the address and login of the web interface.': 'Houd het wifi-pictogram ingedrukt voor het adres en de inloggegevens van de webinterface.',
   'Buttons work at once on the dimmed screen': 'Knoppen werken meteen op het gedimde scherm',
+  'Always night theme while dimmed': 'Altijd nachtthema op het gedimde scherm',
   'Without this, the first touch only wakes the screen. It always does when the screen is off, or shows its own page while dimmed.': 'Zonder deze optie maakt de eerste aanraking het scherm alleen wakker. Dat is altijd zo als het scherm uit is, of gedimd een eigen pagina toont.',
   'Go back to the home page when the screen is not touched': 'Terug naar de startpagina als het scherm niet wordt aangeraakt', 'Go back after (seconds)': 'Terug na (seconden)', 'Show only icons in the navigation bar': 'Alleen pictogrammen in de navigatiebalk tonen', 'Slide the pages when swiping': "Pagina's laten schuiven bij vegen",
   'Presets and week program under the thermostat': 'Standen en weekprogramma onder de thermostaat',
@@ -170,6 +171,8 @@ const NL = {
     ' Na 10 minuten verwarmen loopt de kamer nog ongeveer {0} °C op door de warme radiatoren; daarvoor stopt de thermostaat eerder.',
   " Started from what the Toon's original software had learned.": ' Begonnen met wat de originele software van de Toon had geleerd.',
   'Standard': 'Standaard', 'Large': 'Groot', 'Name: text size': 'Naam: tekstgrootte', 'Name: colour': 'Naam: kleur', 'State: text size': 'Status: tekstgrootte',
+  'Fill the tile': 'Tegelvullend', 'Show the icon': 'Pictogram tonen',
+  'The value grows with the tile: make it larger (more columns or rows) for larger digits.': 'De waarde groeit mee met de tegel: maak hem groter (meer kolommen of rijen) voor grotere cijfers.',
   'State: colour': 'Status: kleur', 'Extra large': 'Extra groot', 'Own colour…': 'Eigen kleur…', 'White': 'Wit',
   'Grey': 'Grijs', 'Red': 'Rood', 'Orange': 'Oranje', 'Amber': 'Amber', 'Yellow': 'Geel', 'Green': 'Groen',
   'Teal': 'Blauwgroen', 'Cyan': 'Cyaan', 'Blue': 'Blauw', 'Purple': 'Paars', 'Pink': 'Roze',
@@ -234,8 +237,8 @@ const NL = {
   '{0} power': '{0}, vermogen', 'Use the meter adapter at node {0}': 'Meteradapter op node {0} gebruiken', ', now {0}': ', nu {0}',
   'None seen yet. A meter adapter shows up here when it sends a reading, every 10 seconds while a value changes.':
     'Nog geen gezien. Een meteradapter verschijnt hier zodra hij een meting stuurt, elke 10 seconden zolang een waarde verandert.',
-  'An adapter only sends values that change. After a start, the other tariff and the export appear as soon as they change, which can take a few days.':
-    'Een adapter stuurt alleen waarden die veranderen. Na een start verschijnen het andere tarief en de teruglevering zodra ze veranderen, en dat kan een paar dagen duren.',
+  "An adapter only sends values that change. When you tick one, ReToon asks it once for all its values (while no Z-Wave JS is connected); after that, Home Assistant's MQTT broker keeps them.":
+    'Een adapter stuurt alleen waarden die veranderen. Als je er een aanvinkt, vraagt ReToon hem één keer om al zijn waarden (zolang er geen Z-Wave JS verbonden is); daarna bewaart de MQTT-broker van Home Assistant ze.',
   'Turn on the Z-Wave radio above: meter adapters are found while it is on.':
     'Zet hierboven de Z-Wave-radio aan: meteradapters worden gevonden zolang die aan staat.',
   'Z-Wave JS does not support the readings of these meter adapters yet, so ReToon reads them itself, from what passes through the radio.':

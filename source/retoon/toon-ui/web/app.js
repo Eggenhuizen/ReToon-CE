@@ -40,9 +40,11 @@ const TEXT_SIZES = { '': 'Standard', small: 'Small', large: 'Large', 'x-large': 
 const TEXT_COLORS = { '': 'Standard', white: 'White', grey: 'Grey', red: 'Red', orange: 'Orange', amber: 'Amber',
   yellow: 'Yellow', green: 'Green', teal: 'Teal', cyan: 'Cyan', blue: 'Blue', purple: 'Purple', pink: 'Pink',
   own: 'Own colour…' };
-function sizePicker(c, key) {
-  const s = el('select', {}, Object.entries(TEXT_SIZES).map(([k, v]) => el('option', { value: k, textContent: v, selected: (c[key] || '') === k })));
-  s.onchange = () => { if (s.value) c[key] = s.value; else delete c[key]; };
+function sizePicker(c, key, onchange) {
+  /* the state can also fill the tile (our own "fill": the value as large as the tile allows) */
+  const sizes = key === 'state_size' ? { ...TEXT_SIZES, fill: 'Fill the tile' } : TEXT_SIZES;
+  const s = el('select', {}, Object.entries(sizes).map(([k, v]) => el('option', { value: k, textContent: v, selected: (c[key] || '') === k })));
+  s.onchange = () => { if (s.value) c[key] = s.value; else delete c[key]; if (onchange) onchange(); };
   return s;
 }
 function colorPicker(c, key) {
@@ -556,6 +558,7 @@ function tileFeatureAllowed(c, type) {
 }
 
 function tileControl(c) {
+  if (c.state_size === 'fill') return;
   return (c.features || []).find(f => f && f.type && FEATURES[f.type] && tileFeatureAllowed(c, f.type));
 }
 
@@ -1072,6 +1075,7 @@ function editCard(cards, index, at) {
         const fs = el('select', {}, Object.entries(FEATURES).map(([k, v]) => el('option', { value: k, textContent: v, selected: (feat.type || '') === k })));
         refreshTileControls = () => {
           for (const option of fs.options) option.disabled = !tileFeatureAllowed(c, option.value);
+          fs.disabled = c.state_size === 'fill';
           fs.value = (tileControl(c) || {}).type || '';
         };
         refreshTileControls();
@@ -1084,7 +1088,17 @@ function editCard(cards, index, at) {
         kids.push(el('label', { className: 'check' }, hide, 'Hide the state text'),
           el('label', { textContent: 'Name: text size' }, sizePicker(c, 'name_size')),
           el('label', { textContent: 'Name: colour' }, colorPicker(c, 'name_color')),
-          el('label', { textContent: 'State: text size' }, sizePicker(c, 'state_size')),
+          el('label', { textContent: 'State: text size' }, sizePicker(c, 'state_size', draw)));
+        if (c.state_size === 'fill') {
+          /* the value alone, as large as the tile: icon and name can go (as Home Assistant's show_icon / show_name) */
+          for (const [key, label] of [['show_icon', 'Show the icon'], ['show_name', 'Show the name']]) {
+            const cb = el('input', { type: 'checkbox', checked: c[key] !== false });
+            cb.onchange = () => { if (cb.checked) delete c[key]; else c[key] = false; };
+            kids.push(el('label', { className: 'check' }, cb, label));
+          }
+          kids.push(el('p', { className: 'hint', textContent: 'The value grows with the tile: make it larger (more columns or rows) for larger digits.' }));
+        }
+        kids.push(
           el('label', { textContent: 'State: colour' }, colorPicker(c, 'state_color')),
           el('label', { textContent: 'Colour when on' }, colorPicker(c, 'on_color')),
           ...tapEditor(c));
@@ -1151,7 +1165,7 @@ function editCard(cards, index, at) {
       /* a large dial keeps its buttons (climate-hvac-modes / -preset-modes) */
       if (!(c.type === 'thermostat' && ['dial', 'classic'].includes(c.style || 'dial'))) delete c.features;
       delete c.hide_state;
-      for (const k of ['name_size', 'name_color', 'state_size', 'state_color', 'on_color']) delete c[k];
+      for (const k of ['name_size', 'name_color', 'state_size', 'state_color', 'on_color', 'show_icon']) delete c[k];
     }
     if (c.tap_action && c.tap_action.action === 'perform-action' && !/^[a-z_]+\.[a-z0-9_]+$/.test(c.tap_action.perform_action || ''))
       return alert('Give the action as domain.action, for example script.turn_on.');
@@ -1489,7 +1503,9 @@ async function loadSettings() {
   const off = $('#f-off'); off.sleep_off.checked = s.sleep_off === '1'; off.off_from.value = s.off_from || ''; off.off_to.value = s.off_to || '';
   loadExtraColors(s);
   const theme = $('#f-theme');
-  for (const [key, fallback] of Object.entries(themeDefaults)) theme.elements[key].value = s[key] || fallback; themeTimes();
+  for (const [key, fallback] of Object.entries(themeDefaults)) theme.elements[key].value = s[key] || fallback;
+  theme.dim_night.checked = s.dim_night === '1';
+  themeTimes();
   const hp = $('#f-home'); hp.home_auto.checked = s.home_auto !== '0'; hp.home_after.value = s.home_after || 10; hp.page_anim.checked = s.page_anim !== '0'; hp.nav_icons_only.checked = s.nav_icons_only === '1';
   for (const key of ['nav_mqtt', 'nav_ha', 'nav_clock'])
     hp.elements[key].checked = (s[key] || s.nav_status) !== '0';
@@ -1641,7 +1657,7 @@ async function drawMeters(s) {
         lines.length ? el('p', { className: 'hint', textContent: lines.join('\n'), style: 'white-space:pre-line' }) : '');
     }));
   if (on.length)
-    box.append(el('p', { className: 'hint', textContent: 'An adapter only sends values that change. After a start, the other tariff and the export appear as soon as they change, which can take a few days.' }));
+    box.append(el('p', { className: 'hint', textContent: 'An adapter only sends values that change. When you tick one, ReToon asks it once for all its values (while no Z-Wave JS is connected); after that, Home Assistant\'s MQTT broker keeps them.' }));
 }
 $('#f-zwave').onsubmit = async ev => {
   ev.preventDefault();
@@ -2480,6 +2496,7 @@ const saveUi = async ev => {
   const theme = Object.fromEntries(Object.entries(themeDefaults).map(([key, fallback]) => [key,
     (ev.currentTarget.id === 'f-theme' ? $('#f-theme').elements[key].value : lastSettings[key]) || fallback]));
   if (ev.currentTarget === themeForm) {
+    theme.dim_night = themeForm.dim_night.checked ? '1' : '0';
     for (const {key,color,auto} of extraColors) theme[key] = auto.checked ? 'auto' : color.value;
   }
   try {
@@ -2502,8 +2519,12 @@ $('#f-ui').onsubmit = saveUi;
 $('#f-home').onsubmit = saveUi;
 $('#f-off').onsubmit = saveUi;
 $('#f-theme').onsubmit = saveUi;
-/* the times only matter for Automatic */
-const themeTimes = () => { $('#theme-times').hidden = $('#f-theme').theme_mode.value !== 'auto'; };
+/* the times only matter for Automatic, night while dimmed not for Night */
+const themeTimes = () => {
+  const mode = $('#f-theme').theme_mode.value;
+  $('#theme-times').hidden = mode !== 'auto';
+  $('#theme-dimnight').hidden = mode === 'night';
+};
 $('#f-theme').theme_mode.addEventListener('change', themeTimes);
 $('#theme-reset').onclick = () => {
   const f = $('#f-theme');
@@ -2568,7 +2589,7 @@ $('#reset-dash').onclick = async () => {
 
 async function loadStatus() {
   const s = await (await api('status')).json();
-  const rows = [['ReToon CE', s.version ? s.version + '-rc37' : 'own build'], ['Name', s.hostname], ['Address', s.ip], ['WiFi signal', s.wifi_signal ? `${s.wifi_signal} dBm` : '-'],
+  const rows = [['ReToon CE', s.version ? s.version + '-rc1' : 'own build'], ['Name', s.hostname], ['Address', s.ip], ['WiFi signal', s.wifi_signal ? `${s.wifi_signal} dBm` : '-'],
     ['Home Assistant', s.ha || '-'], ['MQTT', s.mqtt || '-'], ['Installation', s.boiler_link === 'ok' ? `${s.boiler_mode} — ${s.boiler_message}` : (s.boiler_message || 'not found')],
     ['Room', `${s.temperature} °C` + (s.humidity ? `, ${s.humidity} %` : '')], ['Running for', T`${Math.floor(s.uptime / 3600)} h ${Math.floor(s.uptime % 3600 / 60)} min`],
     ['System', s.system]];
