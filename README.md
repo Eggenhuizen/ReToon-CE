@@ -158,6 +158,10 @@ Install the optional apps under **Apps → Available**. For schedule editing, gr
 
 ## Versions and updates
 
+### 1.118-rc4
+
+Centre the Airco dial symbols and add 16 px outer margins to the navigation bar. Temperature Manager 1.0.6 uses round preset controls and the Classic schedule switch.
+
 ### 1.118-rc3 · tested on Toon 2
 
 Verified on a physical Toon 2. The running display software and installed files matched this build. The settings service responded and the boiler connection was healthy.
