@@ -62,8 +62,8 @@ const retoon={tile(){},screen(fn){render=fn},update(){},device(...args){
  if(args[0]==='status')return {version:'test',suffix:'test',load:'0.69 / 0.70 / 1.80',memoryUsed:[43*1024,489*1024],storageUsed:[0,100*1024]};
  return true;
 }};
-let bars=[],lines=0,labels=[],inkByText={};
-const el={width:992,height:580,text(s,o){labels.push(s);inkByText[s]=o.color},circle(o){if(o.r!==8||o.y!==218)throw Error('hub')},line(points){
+let cards=[],bars=[],lines=0,labels=[],inkByText={};
+const el={width:992,height:580,text(s,o){labels.push(s);inkByText[s]=o.color},circle(o){if(o.r!==8||o.y!==cards[0]+162)throw Error('hub')},line(points){
  if(points.some((v,i)=>!Number.isFinite(v)||v<0||v>=(i%2?this.height:this.width)))throw Error('meter bounds');
  lines++;
 },icon(s,o){
@@ -73,7 +73,11 @@ const el={width:992,height:580,text(s,o){labels.push(s);inkByText[s]=o.color},ci
   headings++;return;
  }
  if(o.color!==(retoon.theme==='night'?'#bfccd6':'#8292a0')||o.align!=='top-mid'||o.size!==(this.height>=568?96:'big'))throw Error('icon alignment')},box(o){
- if(o.y===422)bars.push(o.w);
+ if(o.h===258||o.h===126)cards.push(o.y);
+ if(o.h===10){
+  if(o.y!==cards[0]+366)throw Error('bar offset');
+  bars.push(o.w);
+ }
  if(o.x<0||o.y<0||o.x+o.w>this.width||o.y+o.h>this.height)throw Error('bounds');
  return this;
 },onClick(fn){boxes.push(fn)},button(s,o,fn){
@@ -82,8 +86,12 @@ const el={width:992,height:580,text(s,o){labels.push(s);inkByText[s]=o.color},ci
 }};
 let headings;
 function draw(){
- headings=0;buttons={};boxes=[];labels=[];render(el);
+ cards=[];headings=0;buttons={};boxes=[];labels=[];render(el);
  const title=section===null?'CE Settings':section==='sound'?'Sound':section==='screen'?'Display':'Systeem';
+ if(section==='status'){
+  const [top,left,right]=cards;
+  if(cards.length!==3||top<56||left!==right||left!==top+274||Math.abs(el.height-left-126-top)>1)throw Error('status centering');
+ }
  if(headings!==1||labels[0]!==title || (section && labels.includes('CE Settings')))throw Error('title '+labels[0]);
 }
 """ + (pkg/'main.js').read_text() + """
@@ -104,7 +112,7 @@ function colors(expected){
     ['0,69','0,70','1,80'].some(s=>inkByText[s]!=='text'))throw Error('load colors');
 }
 colors(['#117442','#a44900','#ba2336']);
-retoon.theme='night';
+retoon.theme='night';el.height=580;
 if(buttons.Vernieuwen||buttons.Refresh)throw Error('manual refresh');
 draw();
 colors(['#55d69a','#ffc45b','#ff707b']);
