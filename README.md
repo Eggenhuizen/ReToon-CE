@@ -158,7 +158,9 @@ Install the optional apps under **Apps → Available**. For schedule editing, gr
 
 ## Versions and updates
 
-### 1.112-rc37
+### 1.112-rc37 · tested on Toon 2
+
+Verified on a physical Toon 2. The running display software and installed files matched this build. The settings service responded and the boiler connection was healthy.
 
 Combine day and night colours in one Theme table with a single Save button. The active navigation icon and Classic preset now follow the exact accent colour.
 
