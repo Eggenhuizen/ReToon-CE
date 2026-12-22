@@ -35,7 +35,7 @@ struct card {
 	bool row;			/* a line in an entities card */
 	lv_obj_t *root, *icon_bg, *icon, *name, *state;
 	lv_obj_t *slider, *btns, *big, *target, *action;
-	lv_obj_t *arc, *dot, *act_icon, *radiator, *info, *mode;	/* the thermostat dial */
+	lv_obj_t *arc, *dot, *act_icon, *info, *mode;	/* the thermostat dial */
 	lv_obj_t *prog;			/* ReToon's thermostat: week program on/off */
 	lv_obj_t *info_icon;		/* ... and who chose: hourglass, lock */
 	int arc_from;			/* the dial's value when its knob was taken, -1: not */
@@ -1718,8 +1718,6 @@ static void card_update(void *user)
 				 tr(ent_num(e, "external", 0) ? "External device" : "No boiler module") :
 				 !sides ? "" : tr(strcmp(side, "cool") ? "Mode: heating" : "Mode: cooling"));
 		if (c->act_icon && c->classic) {
-			if (c->radiator)
-				lv_obj_set_style_text_opa(c->radiator, heating ? LV_OPA_COVER : LV_OPA_TRANSP, 0);
 			/* by the target: a flame (snowflake) that lights up while it runs */
 			set_text(c->act_icon, mdi(cooling ? "mdi:snowflake" : "mdi:fire", ""));
 			lv_obj_set_style_text_opa(c->act_icon, idle ? LV_OPA_TRANSP : LV_OPA_COVER, 0);
@@ -2468,13 +2466,10 @@ static lv_obj_t *thermostat_classic(lv_obj_t *parent, cJSON *cfg, const char *en
 		text(row, f_head, C_TEXT, tr("Target"));
 	c->target = text(row, own ? f_body : f_head, C_TEXT, "–");
 	if (own) {
-		/* Keep the target row stable when heating starts and stops. */
-		lv_obj_t *icons = box(row, S(44), CL_TARGET);
-		c->radiator = text(icons, i_small, C_TEXT, mdi("mdi:radiator", ""));
-		lv_obj_align(c->radiator, LV_ALIGN_LEFT_MID, 0, S(2));
-		lv_obj_set_style_text_opa(c->radiator, LV_OPA_TRANSP, 0);
-		c->act_icon = text(icons, i_small, C_MUTED, "");
-		lv_obj_align(c->act_icon, LV_ALIGN_TOP_RIGHT, 0, 0);
+		/* Preserve the target position and keep the flame next to the value. */
+		lv_obj_t *indicator = box(row, S(44), CL_TARGET);
+		c->act_icon = text(indicator, i_small, C_MUTED, "");
+		lv_obj_align(c->act_icon, LV_ALIGN_TOP_LEFT, 0, 0);
 	} else {
 		c->act_icon = text(row, i_small, C_MUTED, "");
 	}

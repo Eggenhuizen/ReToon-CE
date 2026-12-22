@@ -83,7 +83,7 @@ Thank you to Igor and the ToonSoftwareCollective contributors for bringing the T
 ### Classic thermostat and Home
 
 - A target icon replaces the setpoint label. Whole degrees lose the trailing zero. The next transition shows its time and target temperature beside a fixed switch. Turning the schedule off changes the text to **Program off** and keeps the switch in place.
-- An orange flame and a neutral radiator indicate active heating. The idle label and flame disappear at rest. The temperature stays in place. Timer and lock indicators remain visible when relevant.
+- An orange flame indicates active heating. The idle label and flame disappear at rest. The temperature stays in place. Timer and lock indicators remain visible when relevant.
 - The active preset uses the same light background tint as the selected Home icon. The plus and minus buttons show it while pressed. Extra spacing separates the controls from the schedule.
 - Large digital clocks have a more legible 30 px date in the main text colour. The clock digits keep their size.
 

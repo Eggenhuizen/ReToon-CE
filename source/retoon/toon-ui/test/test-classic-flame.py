@@ -8,8 +8,10 @@ start = src.index('bool own_classic = c->classic && c->act_icon')
 logic = src[start:src.index('set_text(c->action, quiet', start)]
 assert 'set_text(c->action, quiet ? "" : buf);' in src
 assert 'lv_obj_set_style_text_opa(c->act_icon, idle ? LV_OPA_TRANSP : LV_OPA_COVER' in src
-assert 'text(icons, i_small, C_TEXT, mdi("mdi:radiator"' in src
-assert 'c->radiator, heating ? LV_OPA_COVER : LV_OPA_TRANSP' in src
+assert 'mdi:radiator' not in src and 'c->radiator' not in src
+assert 'mdi(cooling ? "mdi:snowflake" : "mdi:fire", "")' in src
+assert 'indicator = box(row, S(44), CL_TARGET)' in src
+assert 'lv_obj_align(c->act_icon, LV_ALIGN_TOP_LEFT, 0, 0)' in src
 assert 'lv_obj_set_size(c->action, w - 2 * S(62), lv_font_get_line_height(f_body))' in src
 run("""
 #include <stdbool.h>
