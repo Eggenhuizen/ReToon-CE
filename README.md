@@ -65,7 +65,9 @@ We verify the source commit because an official release tag can point to an earl
 
 ## Versions and updates
 
-### 1.112-rc23
+### 1.112-rc23 · tested on Toon 2
+
+Verified on a physical Toon 2. The running display software and installed files matched this build. The settings service responded and the boiler connection was healthy.
 
 Show ReToon CE during screen restarts while preserving the original early boot image. Remove the redundant Temperature Manager title.
 
