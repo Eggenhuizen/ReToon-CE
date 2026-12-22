@@ -12,7 +12,7 @@ We share the same foundation and have different priorities for the display. We w
 
 ## Screenshots
 
-Select an image to open it at full size. Home and Dimmed Home show ReToon CE 2.0 with Plus Jakarta Sans. The [enlarged target temperature](assets/screenshots/target.png) shows 1.118-rc9, before the current temperature gained a label. The two electricity charts and System status show 1.118-rc6 on Toon 2 with CE Settings 1.0.16 and the [optional SpotEnergy colours](source/optional/spotenergy/README.md). The other display captures show 1.118-rc5 unless marked otherwise. Dimmed Home shows the layout without the backlight effect. Scroll down on Home to see the current electricity rate and hourly prices. Both camera examples use privacy placeholders. The four-camera layout comes from 1.112-rc27.
+Select an image to open it at full size. Home and Dimmed Home show ReToon CE 2.0 with Plus Jakarta Sans. The [enlarged target temperature](assets/screenshots/target.png) shows 1.118-rc9, before the current temperature gained a label. System status shows 1.118-rc6 on Toon 2 with CE Settings 1.0.16. The other display captures show 1.118-rc5 unless marked otherwise. Dimmed Home shows the layout without the backlight effect. Both camera examples use privacy placeholders. The four-camera layout comes from 1.112-rc27.
 
 | **Home** | **Dimmed Home** |
 | --- | --- |
@@ -30,11 +30,9 @@ Select an image to open it at full size. Home and Dimmed Home show ReToon CE 2.0
 | --- | --- |
 | [![Four privacy placeholders in the camera grid](assets/screenshots/cameras.png)](assets/screenshots/cameras.png) | [![One masked camera filling the screen without navigation](assets/screenshots/camera-full.png)](assets/screenshots/camera-full.png) |
 
-| **Home · Electricity rates** | **Energy** |
+| **Adjusting the target temperature** | **Energy** |
 | --- | --- |
-| [![Current electricity rate and hourly price chart below the clock on Home](assets/screenshots/rates.png)](assets/screenshots/rates.png) | [![Energy flow and current usage readings](assets/screenshots/energy.png)](assets/screenshots/energy.png) |
-
-[![Full-screen electricity rates with an orange price and euro values on the vertical axis](assets/screenshots/rates-full.png)](assets/screenshots/rates-full.png)
+| [![Enlarged target temperature while adjusting the thermostat](assets/screenshots/target.png)](assets/screenshots/target.png) | [![Energy flow and current usage readings](assets/screenshots/energy.png)](assets/screenshots/energy.png) |
 
 | **CE Settings** | **System status** |
 | --- | --- |
