@@ -172,6 +172,10 @@ Install the optional apps under **Apps → Available**. For schedule editing, gr
 
 ## Versions and updates
 
+### 1.119-rc1
+
+Based on [ReToon 1.119](https://github.com/ToonSoftwareCollective/ReToon-images/releases/tag/1.119). List settings, fullscreen apps, entity and graph fixes.
+
 ### 1.118-rc6 · tested on Toon 2
 
 Verified on a physical Toon 2. The running display software and installed files matched this build. The settings service responded and the boiler connection was healthy.
