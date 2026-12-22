@@ -1,5 +1,7 @@
 # Customize Settings icons and active navigation and thermostat colors by day and night
 
+This records rc36. From rc37, the active navigation icon and Classic preset label follow the exact accent. See [the updated theme checks](theme-colours.md).
+
 Let users adjust the Settings icons, active navigation icon, active Classic preset text and shared selection background separately for day and night. Preserve the previous night palette by default and improve the daytime contrast of warm selections.
 
 ## Acceptance checks
