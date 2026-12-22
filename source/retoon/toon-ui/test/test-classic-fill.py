@@ -54,7 +54,7 @@ int main(void) {
     accent_value=0xffcd60;
     day=true;
     assert(home_fill(false)==0xffee60u*1000u+200u+120u);
-    assert(home_selection_fill()==lv_color_mix(0xffffffu,home_fill(false),150));
+    assert(home_selection_fill()==lv_color_mix(0xffffffu,home_fill(false),195));
     day=false;
     assert(home_selection_fill()==0xffee60u*1000u+200u+60u);
     day=true; accent_value=1;

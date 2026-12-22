@@ -1435,7 +1435,7 @@ static lv_color_t home_fill(bool selection)
 	lv_color_t fill = lv_color_mix(lv_color_hex(accent), lv_color_hex(C_SIDEBAR), warm_day ? 120 : 60);
 	/* A lighter tint separates amber text from the warm daytime fill.
 	   Keep the stronger feedback on momentary temperature buttons. */
-	return selection && warm_day ? lv_color_mix(lv_color_hex(0xffffff), fill, 150) : fill;
+	return selection && warm_day ? lv_color_mix(lv_color_hex(0xffffff), fill, 195) : fill;
 }
 
 static lv_color_t home_selection_fill(void)
