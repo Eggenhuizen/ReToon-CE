@@ -146,6 +146,10 @@ Install the optional apps under **Apps → Available**. For schedule editing, gr
 
 ## Versions and updates
 
+### 1.112-rc35
+
+Remove the duplicate Web admin button from CE Settings. Open WiFi and select Info to view the administration login details.
+
 ### 1.112-rc34
 
 Use the exact Close button background for all six CE Settings icons. Show the active Classic preset and selected navigation icon in the full theme accent.
