@@ -1606,7 +1606,10 @@ static void card_update(void *user)
 
 		if (!c->feat)
 			c->feature = cJSON_GetArraySize(pm) ? "climate-preset-modes" : "climate-hvac-modes";
-		set_text(c->info, ent_str(e, "status_text") ? ent_str(e, "status_text") : "");
+		const char *info = c->classic && !strcmp(c->ent, "toon.thermostat") ?
+			ent_str(e, "classic_next") : NULL;
+		if (!info || !*info) info = ent_str(e, "status_text");
+		set_text(c->info, info ? info : "");
 		/* ReToon's own with the week program running: chosen by hand until
 		   the program's next step (hourglass) or locked (lock) */
 		if (c->info_icon) {
@@ -2489,7 +2492,7 @@ static lv_obj_t *thermostat_classic(lv_obj_t *parent, cJSON *cfg, const char *en
 	lv_obj_set_style_max_width(c->info, LV_MAX(S(36), w - (show_program ? S(104) : S(60))), 0);
 	lv_obj_set_style_text_align(c->info, LV_TEXT_ALIGN_CENTER, 0);
 	lv_obj_set_height(c->info, CL_INFO);	/* one line: a longer text is cut */
-	lv_label_set_long_mode(c->info, LV_LABEL_LONG_DOT);
+	lv_label_set_long_mode(c->info, LV_LABEL_LONG_CLIP);
 	if (show_program) {
 		/* A taller touch area leaves the temperature and text baselines intact. */
 		lv_obj_t *area = box(row, S(60), hit);

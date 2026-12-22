@@ -394,6 +394,37 @@ static void opentherm_poll(void)
 			ot_missing(ot_ids[i]);
 }
 
+/* Reuse the settings snapshot already loaded by control_poll. The boiler
+ * still decides when to switch, whether to preheat and which season to use. */
+static const char *const next_names[] = {"comfort", "home", "sleep", "away"};
+static double next_degrees[2][4];
+
+static void read_next_degrees(const cJSON *doc)
+{
+	for (int side=0; side<2; side++) {
+		cJSON *presets = cJSON_GetObjectItemCaseSensitive(doc, side ? "presets_cool" : "presets");
+		for (int i=0; i<4; i++) {
+			cJSON *v = cJSON_GetObjectItemCaseSensitive(presets, next_names[i]);
+			next_degrees[side][i] = cJSON_IsNumber(v) && v->valuedouble >= 6 &&
+				v->valuedouble <= 30 ? v->valuedouble : 0;
+		}
+	}
+}
+
+static double next_setpoint(const char *preset, bool cool)
+{
+	for (int i=0; i<4; i++)
+		if (!strcmp(preset, next_names[i])) return next_degrees[cool][i];
+	return 0;
+}
+
+static void format_next(char *out, size_t size, const char *at, double degrees)
+{
+	char temp[24];
+	snprintf(temp, sizeof(temp), degrees == round(degrees) ? "%.0f°C" : "%.1f°C", degrees);
+	snprintf(out, size, tr("At %s set to %s"), at, temp);
+}
+
 void local_poll(void)
 {
 	char buf[96], air[96], mode[32] = "", hvac[16] = "off";
@@ -407,6 +438,7 @@ void local_poll(void)
 		return;
 	t_next = now_ms() + 10000;
 
+	control_poll();
 	meter_poll();
 	opentherm_poll();
 	/* the room temperature is what the thermostat works with (with sensors
@@ -490,6 +522,7 @@ void local_poll(void)
 		ent_set(e, !strcmp(e->state, "1") ? "on" : "off");
 
 	e = ent_get("toon.thermostat");
+	char classic_next[96] = "";
 	if (file_value(BOILER, "hvac", hvac, sizeof(hvac))) {
 		ent_set(e, "unavailable");	/* toon-boilerd is not running */
 	} else {
@@ -515,6 +548,7 @@ void local_poll(void)
 			file_value(BOILER, "season", buf, sizeof(buf));
 		else
 			buf[0] = 0;
+		bool cool_season = !strcmp(buf, "cool");
 		set_str_attr(e, "season", buf);
 		file_value(BOILER, "preset", preset, sizeof(preset));
 		set_str_attr(e, "preset_mode", preset[0] && strcmp(preset, "manual") ? preset : "none");
@@ -523,6 +557,7 @@ void local_poll(void)
 		file_value(BOILER, "next", next, sizeof(next));	/* "22:30 sleep" */
 		file_value(BOILER, "until", until, sizeof(until));
 		sp = strchr(next, ' ');
+		double degrees = sp ? next_setpoint(sp+1, cool_season) : 0;
 		if (sp) {
 			*sp++ = 0;
 			if (state_text(sp))
@@ -546,8 +581,10 @@ void local_poll(void)
 			snprintf(info, sizeof(info), "%s", tr("Locked"));
 		else if (flag[2] && until[0])
 			snprintf(info, sizeof(info), tr("Temporary until %s"), until);
-		else if (sp)
+		else if (sp) {
 			snprintf(info, sizeof(info), tr("Then %s at %s"), sp, next);
+			if (degrees > 0) format_next(classic_next, sizeof(classic_next), next, degrees);
+		}
 		set_str_attr(e, "status_text", info);
 		/* for the card: a choice by hand (1 until the program's next step,
 		   2 locked) and whether the week program is on and running */
@@ -558,6 +595,7 @@ void local_poll(void)
 			     !file_value(BOILER, "program", buf, sizeof(buf)) && buf[0] == '1');
 	}
 
+	set_str_attr(e, "classic_next", classic_next);
 	e = ent_get("toon.boiler_connection");
 	ent_set(e, !link ? "unavailable" : !strcmp(mode, "opentherm") ? "OpenTherm" :
 		!strcmp(mode, "onoff") ? "On/off" : !strcmp(mode, "detecting") ? "Detecting" : "unknown");
@@ -569,7 +607,6 @@ void local_poll(void)
 		set_num_attr(e, "brightness", v * 255 / 100);
 	}
 
-	control_poll();
 
 	e = ent_get("toon.wifi");
 	if (wifi_signal()) {
@@ -668,6 +705,7 @@ static void control_poll(void)
 			doc = cJSON_Parse(txt);
 			free(txt);
 		}
+		read_next_degrees(doc);
 		s = cJSON_GetObjectItemCaseSensitive(doc, "sensors");
 		if (cJSON_IsArray(s) && cJSON_GetArraySize(s)) {
 			cJSON *i;
