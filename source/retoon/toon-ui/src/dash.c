@@ -2488,6 +2488,9 @@ static lv_obj_t *thermostat_classic(lv_obj_t *parent, cJSON *cfg, const char *en
 	y = CL_TOP + CL_ACTION;
 	spare = bot - y - (lv_font_get_line_height(fb) + CL_TARGET + CL_INFO);
 	y += LV_MAX(0, spare) / 2 - lift;
+	/* Shift the readout and side controls together without moving the warning line. */
+	if (stacked && with_row)
+		y -= LV_CLAMP(0, spare / 2, S(8));
 	c->big = text(c->root, fb, C_TEXT, "–");
 	lv_obj_align(c->big, LV_ALIGN_TOP_MID, stacked ? -S(30) : 0, y);
 	if (stacked)

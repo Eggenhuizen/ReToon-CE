@@ -64,3 +64,8 @@ assert 'int lift = own ? S(8) : 0;' in classic
 assert 'CL_TOP - lift' in classic
 assert 'y += LV_MAX(0, spare) / 2 - lift;' in classic
 assert classic.index('lv_obj_set_pos(c->steps') < classic.index('int lift')
+# The dimmed copy uses the same layout even when the controls are hidden.
+shift = classic.index('if (stacked && with_row)\n\t\ty -= LV_CLAMP(0, spare / 2, S(8));')
+assert classic.index('CL_TOP - lift') < shift < classic.index('c->big = text')
+assert shift < classic.index('lv_obj_align(c->steps, LV_ALIGN_TOP_RIGHT')
+assert classic.index('lv_obj_set_pos(c->btns') < shift

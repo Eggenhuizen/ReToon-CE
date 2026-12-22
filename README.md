@@ -84,7 +84,7 @@ Thank you to Igor and the ToonSoftwareCollective contributors for bringing the T
 
 - A target icon replaces the setpoint label. Whole degrees lose the trailing zero. The next transition shows its time and target temperature beside a fixed switch. Turning the schedule off changes the text to **Program off** and keeps the switch in place.
 - An orange flame indicates active heating. The idle label and flame disappear at rest. The temperature stays in place. Timer and lock indicators remain visible when relevant.
-- The active preset uses the same light background tint as the selected Home icon. The lighter round buttons sit to the right of the room temperature with plus above minus and show this tint while pressed. Compact cards keep a horizontal row. Extra spacing separates the controls from the schedule.
+- The active preset uses the same light background tint as the selected Home icon. The lighter round buttons sit to the right of the room temperature with plus above minus and show this tint while pressed. Compact cards keep a horizontal row. Extra space separates the schedule from the preset buttons.
 - Large digital clocks have a more legible 30 px date in the main text colour. The clock digits keep their size.
 
 ### Navigation, cards and dimming
