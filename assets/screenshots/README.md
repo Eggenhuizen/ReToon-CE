@@ -1,8 +1,8 @@
 ## ReToon CE 2.0 · Toon 2
 
-Start en de gedimde weergave zijn vastgelegd op een Toon 2 met ReToon CE 2.0. Het voorbeeld van de vergrote doeltemperatuur komt uit rc9, vóór de toevoeging van ‘Nu’. De twee tariefgrafieken en Systeem tonen 1.118-rc6 op een Toon 2. De overige schermen tonen rc5 tenzij anders vermeld. De dimstand toont de indeling zonder het effect van de achtergrondverlichting. Scrol op Start omlaag voor het huidige stroomtarief en de uurprijzen. Beide cameravoorbeelden zijn afgeschermd. De indeling met vier camera’s komt uit 1.112-rc27.
+De opnamen tonen ReToon CE 2.0 op een Toon 2. De dimstand toont de indeling zonder het effect van de achtergrondverlichting. De vergrote doeltemperatuur is lokaal gesimuleerd. De cameravoorbeelden bevatten geen echte beelden. De tariefgrafieken tonen de optionele SpotEnergy-aanpassing.
 
-Home and Dimmed Home were captured on Toon 2 running ReToon CE 2.0. The enlarged setpoint shows rc9, before the room reading gained a label. Both electricity charts and System status show 1.118-rc6 on Toon 2. Other screens show rc5 unless indicated. Dimmed Home shows the layout without the backlight effect. Scroll down on Home to see the current electricity rate and hourly prices. Both camera examples use privacy placeholders. The four-camera layout comes from 1.112-rc27.
+The captures show ReToon CE 2.0 on a Toon 2. Dimmed Home shows the layout without the backlight effect. The enlarged setpoint is simulated locally. Both camera examples use privacy placeholders. The price charts show the optional SpotEnergy customisation.
 
 | **Start** · Home | **Gedimde Startpagina** · Dimmed Home |
 | --- | --- |
@@ -36,15 +36,15 @@ Home and Dimmed Home were captured on Toon 2 running ReToon CE 2.0. The enlarged
 
 [![Elektriciteitstarieven op volledig scherm / Full-screen electricity rates](rates-full.png)](rates-full.png)
 
-### Doeltemperatuur · Setpoint
-
-[![Doeltemperatuur / Setpoint](target.png)](target.png)
+| **Doeltemperatuur · Setpoint** | **Scherm · Display** |
+| --- | --- |
+| [![Doeltemperatuur / Setpoint](target.png)](target.png) | [![Scherm / Display](screen.png)](screen.png) |
 
 ### Webbeheer · Web admin
 
-De voorbeelden tonen de 1.118-rc5-webinterface met voorbeeldinstellingen en een schermopname van de Toon 2.
+De voorbeelden tonen de webinterface van CE 2.0 met voorbeeldinstellingen en een schermopname van de Toon 2.
 
-These examples show the 1.118-rc5 web interface with sample settings and a capture from the Toon 2.
+These examples show the CE 2.0 web interface with sample settings and a capture from the Toon 2.
 
 | **Vergrote schermweergave** · Enlarged live view | **Themakleuren** · Theme colours |
 | --- | --- |

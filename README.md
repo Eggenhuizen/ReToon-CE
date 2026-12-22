@@ -12,7 +12,7 @@ We share the same foundation and have different priorities for the display. We w
 
 ## Screenshots
 
-Select an image to open it at full size. Home and Dimmed Home show ReToon CE 2.0 with Plus Jakarta Sans. The [enlarged target temperature](assets/screenshots/target.png) shows 1.118-rc9, before the current temperature gained a label. System status shows 1.118-rc6 on Toon 2 with CE Settings 1.0.16. The other display captures show 1.118-rc5 unless marked otherwise. Dimmed Home shows the layout without the backlight effect. Both camera examples use privacy placeholders. The four-camera layout comes from 1.112-rc27.
+Select an image to open it at full size. The display captures show ReToon CE 2.0 on a Toon 2 with Plus Jakarta Sans. The dimmed layout excludes the physical backlight effect. The enlarged setpoint is simulated locally to avoid changing the heating. The camera examples use privacy placeholders.
 
 | **Home** | **Dimmed Home** |
 | --- | --- |
@@ -42,9 +42,13 @@ Select an image to open it at full size. Home and Dimmed Home show ReToon CE 2.0
 | --- | --- |
 | [![Volume and tap sound with controls grouped around each value](assets/screenshots/sound.png)](assets/screenshots/sound.png) | [![Web load gauges, memory and data partition usage with sample readings](assets/screenshots/health.png)](assets/screenshots/health.png) |
 
+### Display settings
+
+[![Display settings on Stable 2.0](assets/screenshots/screen.png)](assets/screenshots/screen.png)
+
 ### Web admin
 
-The web examples use 1.118-rc5 with sample settings and a capture from the same Toon 2.
+The web examples use CE 2.0 with sample data and a Home capture from the same Toon 2.
 
 | **Screen → Pages → Enlarge** | **Screen → Theme → Colours** |
 | --- | --- |
