@@ -58,3 +58,7 @@ assert classic.index('c->info = text') < classic.index('c->prog = box')
 assert 'if (!read_only)' in classic.split('if (show_program)')[1]
 assert 'lv_obj_add_event_cb(area, on_prog, LV_EVENT_CLICKED, c)' in classic
 assert 'on ? LV_ALIGN_RIGHT_MID : LV_ALIGN_LEFT_MID' in function(src, 'card_update')
+assert 'int lift = own ? S(8) : 0;' in classic
+assert 'CL_TOP - lift' in classic
+assert 'y += LV_MAX(0, spare) / 2 - lift;' in classic
+assert classic.index('lv_obj_set_pos(c->steps') < classic.index('int lift')

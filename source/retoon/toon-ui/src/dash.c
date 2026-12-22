@@ -2439,17 +2439,20 @@ static lv_obj_t *thermostat_classic(lv_obj_t *parent, cJSON *cfg, const char *en
 		lv_obj_add_flag(c->steps, LV_OBJ_FLAG_HIDDEN);
 	bot -= CL_GAP;
 
+	/* Move the complete readout together, including the reserved warning
+	 * line. Keep the same touch areas and geometry on the dimmed copy. */
+	int lift = own ? S(8) : 0;
 	/* Keep the action row reserved for cooling and warnings. */
 	c->action = text(c->root, f_body, C_MUTED, "");
 	lv_label_set_long_mode(c->action, LV_LABEL_LONG_DOT);
 	lv_obj_set_size(c->action, w - 2 * S(62), lv_font_get_line_height(f_body));	/* clear of the button */
 	lv_obj_set_style_text_align(c->action, LV_TEXT_ALIGN_CENTER, 0);
-	lv_obj_align(c->action, LV_ALIGN_TOP_MID, 0, CL_TOP);
+	lv_obj_align(c->action, LV_ALIGN_TOP_MID, 0, CL_TOP - lift);
 
 	/* the room, the target and what comes next, in the middle of what is left */
 	y = CL_TOP + CL_ACTION;
 	spare = bot - y - (lv_font_get_line_height(fb) + CL_TARGET + CL_INFO);
-	y += LV_MAX(0, spare) / 2;
+	y += LV_MAX(0, spare) / 2 - lift;
 	c->big = text(c->root, fb, C_TEXT, "–");
 	lv_obj_align(c->big, LV_ALIGN_TOP_MID, 0, y);
 	y += lv_font_get_line_height(fb);
