@@ -1423,17 +1423,24 @@ static void free_user_data(lv_event_t *ev)
 
 /* Warm accents look pink when lightly blended over a cool sidebar.
  * Shift amber towards yellow for selections only, keeping text contrast at night. */
-static lv_color_t home_selection_fill(void)
+static lv_color_t home_fill(bool selection)
 {
-	unsigned accent = C_ACCENT, opacity = 60;
+	unsigned accent = C_ACCENT;
 	unsigned r = accent >> 16 & 255, g = accent >> 8 & 255, b = accent & 255;
 
-	if (r > g && g >= 160 && g - 80 >= b) {
+	bool amber = r > g && g >= 160 && g - 80 >= b;
+	bool warm_day = amber && dash_theme_day();
+	if (amber)
 		accent += ((r - g) * 2 / 3) << 8;
-		if (dash_theme_day())
-			opacity = 120;
-	}
-	return lv_color_mix(lv_color_hex(accent), lv_color_hex(C_SIDEBAR), opacity);
+	lv_color_t fill = lv_color_mix(lv_color_hex(accent), lv_color_hex(C_SIDEBAR), warm_day ? 120 : 60);
+	/* A lighter tint separates amber text from the warm daytime fill.
+	   Keep the stronger feedback on momentary temperature buttons. */
+	return selection && warm_day ? lv_color_mix(lv_color_hex(0xffffff), fill, 150) : fill;
+}
+
+static lv_color_t home_selection_fill(void)
+{
+	return home_fill(true);
 }
 
 /* Move the outer edges inward, leaving the central gap and narrow cards intact. */
@@ -1452,7 +1459,7 @@ static void classic_step_feedback(lv_obj_t *button, int width, int height)
 		lv_obj_set_style_transform_height(button, (width - height) / 2, 0);
 
 	/* A press is transient. Only the click handler changes the target. */
-	lv_obj_set_style_bg_color(button, home_selection_fill(), LV_STATE_PRESSED);
+	lv_obj_set_style_bg_color(button, home_fill(false), LV_STATE_PRESSED);
 	lv_obj_set_style_color_filter_opa(button, LV_OPA_TRANSP, LV_STATE_PRESSED);
 }
 

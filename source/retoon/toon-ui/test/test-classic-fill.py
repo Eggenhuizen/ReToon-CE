@@ -47,16 +47,18 @@ static bool day;
 #define lv_obj_set_style_color_filter_opa(o,v,state) do { assert((state)==LV_STATE_PRESSED); (o)->filter=(v); } while(0)
 #define lv_obj_set_style_border_width(o,width,state) border=(width)
 #define lv_obj_set_style_text_color(o,col,state) fg=(col)
-""" + function(src, 'home_selection_fill') + function(src, 'classic_step_inset') + function(src, 'classic_step_feedback') + function(src, 'classic_preset') + r"""
+""" + function(src, 'home_fill') + function(src, 'home_selection_fill') + function(src, 'classic_step_inset') + function(src, 'classic_step_feedback') + function(src, 'classic_preset') + r"""
 #undef lv_obj_set_style_bg_color
 #define lv_obj_set_style_bg_color(o,col,state) bg=(col)
 int main(void) {
     accent_value=0xffcd60;
     day=true;
-    assert(home_selection_fill()==0xffee60u*1000u+200u+120u);
+    assert(home_fill(false)==0xffee60u*1000u+200u+120u);
+    assert(home_selection_fill()==lv_color_mix(0xffffffu,home_fill(false),150));
     day=false;
     assert(home_selection_fill()==0xffee60u*1000u+200u+60u);
-    accent_value=1;
+    day=true; accent_value=1;
+    assert(home_selection_fill()==1260);
     for (int h=36; h<=48; h+=12) for (int w=32; w<=256; w++){
         int inset=classic_step_inset(w,h);
         assert(inset>=0 && inset<=h);
