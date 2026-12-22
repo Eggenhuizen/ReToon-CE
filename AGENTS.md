@@ -52,10 +52,14 @@ maintainers. Keep all current work in CE.
 - The daily build checks official releases. Verify the source commit for the
   release, merge it into Development and review conflicts against CE behaviour.
   Preserve CE-specific files, including these instructions and the Claude import.
-- The pipeline publishes tested CE source to `main` and creates a
-  `ce-<base>-rc<number>` tag after the ARM build and automated checks pass.
-  On conflict or failure, keep the last working build. If GitHub has independent
-  commits, integrate them and retest. Never force-push or move a published RC tag.
+- All updates to `main` go through a pull request, including release notes,
+  gallery updates and automated changes. Never push directly to `main`.
+- After the ARM build and automated checks pass, publish the candidate to a
+  review branch. Open a draft PR after hardware verification. Use a merge
+  commit to preserve the tested revision. The pipeline publishes the RC tag
+  on the tested commit only after it is part of `main`.
+- On conflict or failure, keep the last working build. Integrate independent
+  commits and retest. Never force-push or move a published RC tag.
 - Describe user-visible changes in English in the release commit. Verify the
   automatic [README update](README.md#versions-and-updates) on GitHub for every
   RC. Mark a version as tested on Toon 2 only after the hardware verifier and
