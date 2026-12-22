@@ -158,7 +158,9 @@ Install the optional apps under **Apps → Available**. For schedule editing, gr
 
 ## Versions and updates
 
-### 1.118-rc5
+### 1.118-rc5 · tested on Toon 2
+
+Verified on a physical Toon 2. The running display software and installed files matched this build. The settings service responded and the boiler connection was healthy.
 
 CE Settings 1.0.15 centres the tile grid and groups the sound controls. Temperature Manager 1.0.7 places the other view beside Close. Close aligns with the cards across apps, WiFi and web access. Both system views use Dataopslag in Dutch.
 
