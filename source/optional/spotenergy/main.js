@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-// ReToon CE, 2026-12-22. Theme-aware prices and softer tariff colours for SpotEnergy 3.0.0 by Igor Ybema.
+// ReToon CE, 2026-12-22. Orange price, labelled scale and softer tariff colours for SpotEnergy 3.0.0 by Igor Ybema.
 // SpotEnergy for ReToon: dynamic electricity prices (ENTSO-E, easyEnergy as
 // backup) as a dashboard card and a full-screen graph. Ported from the
 // SpotEnergy app for the original Toon software; the price logic is the same.
@@ -59,11 +59,9 @@ function currentTariff() {
 	return i >= 0 && i < tariffValues.length ? tariffValues[i] : NaN;
 }
 
-function tariffTextColor(t) {
-	const night = retoon.theme === "night";
-	if (t < q1) return night ? "#55d69a" : "#117442";
-	if (t < q3) return night ? "#ffc45b" : "#a44900";
-	return night ? "#ff707b" : "#ba2336";
+function tariffOrange(large) {
+	if (retoon.theme === "night") return "#ff913b";
+	return large ? "#ed6100" : "#c94e00";
 }
 
 function barColor(v) {
@@ -218,7 +216,7 @@ async function refresh() {
 
 // ---- drawing ------------------------------------------------------------------
 function barHeight(space, t) {
-	if (S().scaleGraph)
+	if (S().scaleGraph || normalizeTariff(maxTariff) <= 0)
 		return maxTariff > minTariff ? 5 + (space - 5) * (t - minTariff) / (maxTariff - minTariff) : space / 2;
 	return space * normalizeTariff(t) / normalizeTariff(maxTariff);
 }
@@ -229,6 +227,26 @@ function drawGraph(el, x, y, w, h, quarter, big) {
 	if (!values.length) return;
 	const labelH = big ? 24 : 18;
 	const space = h - labelH;
+	// The scaled chart reserves five pixels for the lowest bar. Place the
+	// midpoint halfway between that bar and the highest one.
+	const scaled = S().scaleGraph || normalizeTariff(maxTariff) <= 0;
+	const flat = scaled && maxTariff === minTariff;
+	const axis = big || (w >= 220 && space >= 55);
+	const labels = [];
+	if (axis) {
+		const gutter = big ? 100 : 96;
+		if (!big) { x += gutter; w -= gutter; }
+		const mark = (price, height) => {
+			const cy = y + space - height;
+			labels.push(cy);
+			el.text(price, { x: x - gutter, y: Math.round(cy - 10), w: gutter - 9,
+				textAlign: "right", font: "small", color: "muted" });
+		};
+		if (!flat) mark(scaled ? euro(minTariff) : "€0.0000", scaled ? 5 : 0);
+		mark(scaled ? euro((minTariff + maxTariff) / 2) :
+			"€" + (normalizeTariff(maxTariff) / 2).toFixed(4),
+			flat || !scaled ? space / 2 : (space + 5) / 2);
+	}
 	const bw = w / values.length;
 	const cur = nowIndex(quarter);
 	for (let i = 0; i < values.length; i++) {
@@ -243,21 +261,24 @@ function drawGraph(el, x, y, w, h, quarter, big) {
 	}
 	for (const [t, color] of [[q3, "#da5063"], [median, "#d58a26"], [q1, "#219960"]]) {
 		const ly = y + space - barHeight(space, t);
+		if (ly < y || ly > y + space) continue;
 		el.box({ x: x, y: ly, w: w, h: big ? 2 : 1, bg: color, opacity: 0.36 });
-		if (big)
-			el.text(euro(t), { x: x - 92, y: ly - 10, font: "small", color: "muted" });
+		if (big && labels.every(cy => Math.abs(ly - cy) >= 22)) {
+			labels.push(ly);
+			el.text(euro(t), { x: x - 100, y: ly - 10, w: 91, textAlign: "right", font: "small", color: "muted" });
+		}
 	}
 }
 
 retoon.tile((el) => {
 	const w = el.width, h = el.height;
 	const t = currentTariff();
-	el.text("Huidig tarief", { x: 0, y: 0, font: "small", color: "muted" });
+	el.text("Huidig tarief", { x: 0, y: 0, font: "small", color: tariffOrange(false) });
 	if (status || isNaN(t)) {
 		el.text(status || "No price for now", { x: 0, y: 26, font: "body" });
 		return;
 	}
-	el.text(euro(t), { x: 0, y: 20, font: "head", color: tariffTextColor(t) });
+	el.text(euro(t), { x: 0, y: 20, font: "head", color: tariffOrange(true) });
 	drawGraph(el, 0, 56, w, h - 56, false, false);
 });
 
@@ -268,8 +289,8 @@ retoon.screen((el) => {
 		el.text(status || "No price for now", { align: "center", font: "head" });
 		return;
 	}
-	el.text("Huidig tarief", { align: "top-mid", y: 0, font: "body", color: "muted" });
-	el.text(euro(t), { align: "top-mid", y: 26, font: "mid", color: tariffTextColor(t) });
+	el.text("Huidig tarief", { align: "top-mid", y: 0, font: "body", color: tariffOrange(false) });
+	el.text(euro(t), { align: "top-mid", y: 26, font: "mid", color: tariffOrange(true) });
 	drawGraph(el, 100, 100, w - 120, h - 110, S().showQuarterHour, true);
 });
 

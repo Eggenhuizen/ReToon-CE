@@ -1,7 +1,7 @@
 # Installing and recovering ReToon CE on Toon 2
 
 **ReToon CE 2.0 is a preview.** The example below builds a full image from the
-1.118-rc5 source tag. The hardware result in the [README](README.md#development-and-stable)
+1.118-rc6 source tag. The hardware result in the [README](README.md#development-and-stable)
 covers the maintainer's installation. An independently built image needs its
 own test. Toon 1 has a different kernel and recovery process. Do not use these
 commands on Toon 1.
@@ -87,18 +87,18 @@ Allow about 25 GB. Run these commands from a new, empty working directory. The e
 label. Keep the commit ID with the build. The CE interface adds its own RC suffix.
 
 ```bash
-git clone --branch ce-1.118-rc5 --single-branch https://github.com/Eggenhuizen/ReToon-CE.git ReToon-CE
+git clone --branch ce-1.118-rc6 --single-branch https://github.com/Eggenhuizen/ReToon-CE.git ReToon-CE
 cd ReToon-CE/source
 git rev-parse HEAD
 ```
 
-For this example the commit must be `ca77887c8e266ba7ae8590285eb25f5dc61c2378`.
+For this example the commit must be `bbcc7edb8b3a309f808eb893a500d7fe7984ad41`.
 Keep these instructions open from the default branch. The older tag predates
 this guide.
 
 ```bash
-build="$HOME/retoon-build-118-rc5"
-out="$HOME/retoon-images-118-rc5"
+build="$HOME/retoon-build-118-rc6"
+out="$HOME/retoon-images-118-rc6"
 version=local-118
 (
   set -eo pipefail

@@ -12,7 +12,7 @@ We share the same foundation and have different priorities for the display. We w
 
 ## Screenshots
 
-Select an image to open it at full size. Eleven screens were captured on a Toon 2 running 1.118-rc5 with CE Settings 1.0.15 and Temperature Manager 1.0.7. Dimmed Home shows the layout without the backlight effect. Scroll down on Home to see the current electricity rate and hourly prices. Both camera examples use privacy placeholders. The four-camera layout comes from 1.112-rc27.
+Select an image to open it at full size. The two electricity charts and System status show 1.118-rc6 on Toon 2 with CE Settings 1.0.16 and the [optional SpotEnergy colours](source/optional/spotenergy/README.md). The other display captures show 1.118-rc5 unless marked otherwise. Dimmed Home shows the layout without the backlight effect. Scroll down on Home to see the current electricity rate and hourly prices. Both camera examples use privacy placeholders. The four-camera layout comes from 1.112-rc27.
 
 | **Home** | **Dimmed Home** |
 | --- | --- |
@@ -33,6 +33,8 @@ Select an image to open it at full size. Eleven screens were captured on a Toon 
 | **Home · Electricity rates** | **Energy** |
 | --- | --- |
 | [![Current electricity rate and hourly price chart below the clock on Home](assets/screenshots/rates.png)](assets/screenshots/rates.png) | [![Energy flow and current usage readings](assets/screenshots/energy.png)](assets/screenshots/energy.png) |
+
+[![Full-screen electricity rates with an orange price and euro values on the vertical axis](assets/screenshots/rates-full.png)](assets/screenshots/rates-full.png)
 
 | **CE Settings** | **System status** |
 | --- | --- |
@@ -91,9 +93,9 @@ Both channels are tracked on the local build machine. **Changing a channel never
 | **Development** | The build machine checks official ReToon releases daily. After a successful merge, ARM build and automated tests, it publishes the CE source to `main` with a release candidate tag such as `ce-1.110-rc12`. Development follows that tag. |
 | **Stable** | A maintainer selects a specific candidate for review. It stays fixed even if Development advances. A Stable release requires a review of the hardware tests and monitoring results, followed by explicit approval. The first planned release is **ReToon CE 2.0** (tag `ce-2.0`). CE has its own version number. The current 2.0 preview uses ReToon 1.118. |
 
-**The first Stable release is pending.** We are monitoring `1.118-rc5` for one week on a physical Toon 2. We check for restarts, loss of the boiler connection, memory growth and gaps in the measurements. We also check the controls on the display. A **tested on Toon 2** label in the [release notes](#versions-and-updates) records a hardware check. It does not by itself qualify a build for Stable.
+**The first Stable release is pending.** We are monitoring `1.118-rc6` for one week on a physical Toon 2. We check for restarts, loss of the boiler connection, memory growth and gaps in the measurements. We also check the controls on the display. A **tested on Toon 2** label in the [release notes](#versions-and-updates) records a hardware check. It does not by itself qualify a build for Stable.
 
-The screenshots show Development on ReToon 1.118. The 2.0 preview is based on the frozen 1.118-rc5 candidate. Screen restarts display ReToon CE. The early boot image remains unchanged. It includes the card background control, **System → Connections**, on-demand memory and storage rankings, a 30 px date on large digital clocks and an optional expand icon for app cards. The Classic thermostat keeps the temperature in place when the flame disappears at rest. The setpoint uses regular text above the next scheduled time and temperature. Classic uses round 50 px buttons and centres the target below the room temperature. The program switch stays in place when the program is off and is read-only while dimmed.
+The screenshots show Development on ReToon 1.118. The 2.0 preview is based on the frozen 1.118-rc6 candidate. Screen restarts display ReToon CE. The early boot image remains unchanged. It includes the card background control, **System → Connections**, on-demand memory and storage rankings, a 30 px date on large digital clocks and an optional expand icon for app cards. The Classic thermostat keeps the temperature in place when the flame disappears at rest. The setpoint uses regular text above the next scheduled time and temperature. Classic uses round 50 px buttons and centres the target below the room temperature. The program switch stays in place when the program is off and is read-only while dimmed.
 
 ### Local installation on Toon 2
 
@@ -103,7 +105,7 @@ GitHub source archives cannot be installed on a Toon.
 
 **Maintainer workflow.** GitHub hosts the source and version tags. The maintainer keeps the installation package on the local build machine and transfers it directly to the Toon over SSH. The Toon needs no GitHub account or internet access for this step.
 
-The rc5 package updates an existing CE installation on ReToon 1.118 with a matching previous version and an authorised Temperature Manager app. **Do not flash the package as a firmware image.** For a fresh build, see [Start contributing](#start-contributing). The local deployment tools are separate from this repository.
+The rc6 package updates an existing CE installation on ReToon 1.118 with a matching previous version and an authorised Temperature Manager app. **Do not flash the package as a firmware image.** For a fresh build, see [Start contributing](#start-contributing). The local deployment tools are separate from this repository.
 
 After a successful installation, the local installer keeps the running version and its three installed predecessors. It archives older packages off the device and verifies the copy before removal. A skipped build does not take a recovery slot. A package from an older firmware line requires its matching base for recovery.
 
