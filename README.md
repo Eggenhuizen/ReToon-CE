@@ -56,6 +56,8 @@ The web examples use CE 2.0 with sample data and a Home capture from the same To
 
 ## What you can try
 
+[Set up a simple Home page](examples/home-classic/README.md) with a digital clock, the Classic thermostat and a CE Settings shortcut. The example is optional and leaves the factory dashboard unchanged.
+
 | Feature | How to use it |
 | --- | --- |
 | Temperature Manager | Choose **Apps → Available → Temperature Manager → Install** and grant access under **Apps → Installed**. Add an App card in the dashboard editor and choose **Temperature Manager**. Put it alone on a page after Home to open it directly. On a shared page, tap the card. |
@@ -94,7 +96,7 @@ Both channels are tracked on the local build machine. **Changing a channel never
 
 | Channel | How it changes |
 | --- | --- |
-| **Development** | After the ARM build and automated tests pass, the daily job pushes a candidate to a review branch. Physical verification precedes the draft PR. Every change to `main` requires a pull request and owner review. After the merge, the pipeline publishes the RC tag on the tested commit. |
+| **Development** | Each day at 04:30 Amsterdam time, the build machine checks for an official ReToon release. When it finds new source, it merges the changes locally, builds for ARM and runs the automated tests. The public `development` branch can lag behind the local build. |
 | **Stable** | A maintainer selects a specific candidate for review. It stays fixed even if Development advances. A Stable release requires a review of the hardware tests and monitoring results, followed by explicit approval. The first Stable release is [ReToon CE 2.0](https://github.com/Eggenhuizen/ReToon-CE/releases/tag/ce-2.0) on ReToon 1.118. |
 
 **ReToon CE 2.0** was installed and checked on a physical Toon 2. The rc12 monitoring period ended early. Long-term stability and Toon 1 remain unverified.
@@ -122,7 +124,11 @@ The upstream setup app and built-in firmware updater install official ReToon ima
 
 ### How we track upstream changes
 
-We verify the source commit because an official release tag can point to an earlier revision. For example, the source for 1.110 is [d321e76](https://github.com/ToonSoftwareCollective/ReToon-images/commit/d321e76bcb4ca54e9d86b9471910824f892c20ae). Merge conflicts or failed checks leave the previous CE version in place. If `main` has independent contributions, publication pauses for review. The next daily check retries a failed push.
+We verify the source commit because an official release tag can point to an earlier revision. For example, the source for 1.110 is [d321e76](https://github.com/ToonSoftwareCollective/ReToon-images/commit/d321e76bcb4ca54e9d86b9471910824f892c20ae). Merge conflicts or failed checks leave the previous CE version in place.
+
+**Publication requires explicit owner approval.** The daily job keeps builds and test results local. It never pushes to GitHub, opens a PR, publishes a tag or installs software on a Toon.
+
+After approval, a maintainer can push a candidate to GitHub. Functional changes require a hardware test before opening a PR. Every change to `main` goes through a PR with owner approval for the exact revision. Publishing a tag or release and installing on a Toon each require separate approval. See [the maintainer workflow](CONTRIBUTING.md#how-maintainers-release-a-change).
 
 ## ReToon CE 2.0 release notes
 
@@ -568,6 +574,8 @@ On a physical Toon 2 we opened Temperature Manager from an existing shortcut, ch
 
 ## Start contributing
 
+Anyone with a GitHub account can open an issue. Only repository collaborators can open pull requests. If you have a fix, describe it in an issue and remove any private details before sharing examples.
+
 1. Read [CONTRIBUTING.md](CONTRIBUTING.md). Use [CE issues](https://github.com/Eggenhuizen/ReToon-CE/issues) for CE bugs and proposals.
 2. Clone this repository and create a branch from `main`.
 
@@ -585,7 +593,7 @@ On a physical Toon 2 we opened Temperature Manager from an existing shortcut, ch
    ```
 
 4. Follow [steps 3–5 of the build guide](source/README.md#3-toon-2-only-one-firmware-file) for the SDMA firmware, checksum, build and packaging. Substitute your CE checkout and build directory wherever the guide uses upstream paths. Use a distinct local version. Back up your configuration and prepare a recovery path before installing any test image.
-5. Test the change on real hardware and open a focused pull request against **Eggenhuizen/ReToon-CE → main**. Include the model, version, test steps and results.
+5. Collaborators should test the change on real hardware and open a focused pull request against **Eggenhuizen/ReToon-CE → main**. Include the model, version, test steps and results.
 
 ## Find your way around
 
