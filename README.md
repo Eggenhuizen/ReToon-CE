@@ -146,6 +146,10 @@ Install the optional apps under **Apps → Available**. For schedule editing, gr
 
 ## Versions and updates
 
+### 1.112-rc34
+
+Use the exact Close button background for all six CE Settings icons. Show the active Classic preset and selected navigation icon in the full theme accent.
+
 ### 1.112-rc33 · tested on Toon 2
 
 Verified on a physical Toon 2. The running display software and installed files matched this build. The settings service responded and the boiler connection was healthy.
