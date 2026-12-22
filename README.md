@@ -2,13 +2,37 @@
 
 ReToon CE is an independent edition of [ReToon](https://github.com/ToonSoftwareCollective/ReToon-images) for Toon thermostats. It lets you edit heating presets and the weekly schedule on the wall display and keep your most-used pages within one tap.
 
-[Read the draft release notes for ReToon CE 2.0](#retoon-ce-20-release-notes)
+[Screenshots](#screenshots) · [Read the draft release notes for ReToon CE 2.0](#retoon-ce-20-release-notes)
 
 ## Thank you, Igor
 
 This project exists thanks to [Igor](https://github.com/IgorYbema) and everyone at [ToonSoftwareCollective](https://github.com/ToonSoftwareCollective). They gave the Toon a second life and made the software open enough for others to build on. We particularly appreciate the care Igor takes with real hardware. He tested our [Classic thermostat layout fix](https://github.com/ToonSoftwareCollective/ReToon-images/pull/37) and [navigation settings](https://github.com/ToonSoftwareCollective/ReToon-images/pull/38) on both generations of the Toon. Those changes shipped in ReToon 1.109 and 1.110.
 
 We share the same foundation and have different priorities for the display. Official ReToon keeps detailed schedule editing in the browser and favours a single navigation bar. We want someone standing at the thermostat to be able to change tomorrow’s heating schedule without reaching for a phone. CE gives us a place to explore that direction and take responsibility for maintaining it. We continue to follow official releases. The CE maintainers handle CE releases, support and design decisions independently.
+
+## Screenshots
+
+Select an image to open it at full size. Home and Dimmed Home were captured on a Toon 2 running 1.112-rc31. The other eight examples are from rc27. The dimmed view shows the layout change only. Camera feeds are hidden for privacy.
+
+| **Home** | **Dimmed Home** |
+| --- | --- |
+| [![Clock, Classic thermostat and quick temperature controls](assets/screenshots/home.png)](assets/screenshots/home.png) | [![The same dashboard with controls hidden and fixed shortcuts visible](assets/screenshots/dim.png)](assets/screenshots/dim.png) |
+
+| **Temperature presets** | **Weekly schedule** |
+| --- | --- |
+| [![Four colour-coded heating presets with individual controls](assets/screenshots/presets.png)](assets/screenshots/presets.png) | [![Seven days of heating transitions in a timeline](assets/screenshots/week.png)](assets/screenshots/week.png) |
+
+| **Lighting** | **Air conditioning** |
+| --- | --- |
+| [![Six lights with individual dimmers](assets/screenshots/lights.png)](assets/screenshots/lights.png) | [![Two room temperatures with cooling and heating controls](assets/screenshots/airco.png)](assets/screenshots/airco.png) |
+
+| **Four cameras** | **Energy** |
+| --- | --- |
+| [![Four privacy placeholders in the camera grid](assets/screenshots/cameras.png)](assets/screenshots/cameras.png) | [![Energy flow and current usage readings](assets/screenshots/energy.png)](assets/screenshots/energy.png) |
+
+| **CE Settings** | **System status** |
+| --- | --- |
+| [![Settings overview with six shortcuts](assets/screenshots/settings.png)](assets/screenshots/settings.png) | [![Load gauges and memory and storage usage bars](assets/screenshots/system.png)](assets/screenshots/system.png) |
 
 ## What you can try
 
