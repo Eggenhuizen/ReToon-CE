@@ -66,7 +66,7 @@ let lines=0,labels=[],inkByText={};
 const el={width:992,height:520,text(s,o){labels.push(s);inkByText[s]=o.color},line(points){
  if(points.some((v,i)=>!Number.isFinite(v)||v<0||v>=(i%2?this.height:this.width)))throw Error('meter bounds');
  lines++;
-},icon(s,o){if(o.align!=='top-mid'||o.size!==(this.height>=508?96:'big'))throw Error('icon alignment')},box(o){
+},icon(s,o){if(o.color!==(retoon.theme==='night'?'#bfccd6':'#8292a0')||o.align!=='top-mid'||o.size!==(this.height>=508?96:'big'))throw Error('icon alignment')},box(o){
  if(o.x<0||o.y<0||o.x+o.w>this.width||o.y+o.h>this.height)throw Error('bounds');
  return this;
 },onClick(fn){boxes.push(fn)},button(s,o,fn){
