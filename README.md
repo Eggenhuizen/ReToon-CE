@@ -12,7 +12,7 @@ We share the same foundation and have different priorities for the display. Offi
 
 ## Screenshots
 
-Select an image to open it at full size. Nine screens were captured on a Toon 2 running 1.118-rc4 with Temperature Manager 1.0.6. Dimmed Home shows the layout without the backlight effect. The masked camera example comes from 1.112-rc27.
+Select an image to open it at full size. Ten screens were captured on a Toon 2 running 1.118-rc5 with CE Settings 1.0.15 and Temperature Manager 1.0.7. Dimmed Home shows the layout without the backlight effect. The masked camera example comes from 1.112-rc27.
 
 | **Home** | **Dimmed Home** |
 | --- | --- |
@@ -34,9 +34,13 @@ Select an image to open it at full size. Nine screens were captured on a Toon 2 
 | --- | --- |
 | [![Settings overview with six shortcuts](assets/screenshots/settings.png)](assets/screenshots/settings.png) | [![Load gauges and memory and storage usage bars](assets/screenshots/system.png)](assets/screenshots/system.png) |
 
+| **Sound on the Toon** | **System status in the web admin** |
+| --- | --- |
+| [![Volume and tap sound with controls grouped around each value](assets/screenshots/sound.png)](assets/screenshots/sound.png) | [![Web load gauges, memory and data partition usage with sample readings](assets/screenshots/health.png)](assets/screenshots/health.png) |
+
 ### Web admin
 
-The web examples use 1.118-rc4 with sample settings and a capture from the same Toon 2.
+The web examples use 1.118-rc5 with sample settings and a capture from the same Toon 2.
 
 | **Screen → Pages → Enlarge** | **Screen → Theme → Colours** |
 | --- | --- |
@@ -47,10 +51,10 @@ The web examples use 1.118-rc4 with sample settings and a capture from the same 
 | Feature | How to use it |
 | --- | --- |
 | Temperature Manager | Choose **Apps → Available → Temperature Manager → Install** and grant access under **Apps → Installed**. Add an App card in the dashboard editor and choose **Temperature Manager**. Put it alone on a page after Home to open it directly. On a shared page, tap the card. |
-| Presets and weekly schedule | The four presets are centered vertically below the shared header. Preset changes save immediately. Choose **Weekly schedule** beside **Presets** in the top row to edit a switching time. The program on or off button is at the bottom right beside the legend. These controls affect your actual heating settings. |
+| Presets and weekly schedule | The four presets are centered vertically below the shared header. Preset changes save immediately. Tap **Weekly schedule** next to **Close** to edit a switching time. In the weekly schedule, **Presets** occupies the same spot. The program switch is at the bottom right beside the legend. These controls affect your actual heating settings. |
 | Dim now | Tap the moon in the top-right corner of Home to enter the configured dim mode. Tap again to wake. The moon appears on grid dashboards when the top-right cell is free. Night-time screen-off rules still apply. |
 | Fixed shortcuts | In the page editor, choose **Page navigation → Secondary navigation**. Up to five shortcuts stay beside the system icons. Extra shortcuts from imported dashboards appear in the main bar. |
-| CE Settings | Install **CE Settings** under **Apps → Available**. The overview alone is titled **CE Settings**. Each detail page has one heading with a matching icon beside **Close**. The nine-square grid opens presets, the weekly schedule, sound, WiFi, display settings and system status. Temperature controls require Temperature Manager with permission. **Close** steps back one level. Under **Sound**, preview the selected tap at the chosen volume before saving. Under **System**, the load gauges and capacity bars refresh every 30 seconds while visible and resume on wake. Both interfaces show used capacity as a share of the total. Memory use excludes available memory. Occupied storage excludes reserved free blocks. The numbers stay neutral. Green, orange and red labels indicate normal, elevated and high load. The Guest WiFi QR shortcut stays separate. **WiFi → Info** reveals login details. |
+| CE Settings | Install **CE Settings** under **Apps → Available**. The overview alone is titled **CE Settings**. Each detail page has one heading with its icon on the left. **Close** aligns with the right edge of the tiles. The nine-square grid opens presets, the weekly schedule, sound, WiFi, display settings and system status. Temperature controls require Temperature Manager with permission. **Close** steps back one level. Under **Sound**, use − and + to adjust volume and the arrows to select a tap sound. Tap **Preview** to listen before saving. Under **System**, the load gauges and capacity bars refresh every 30 seconds while visible and resume on wake. Both interfaces show used capacity as a share of the total. Memory use excludes available memory. **Data storage** (**Dataopslag** in Dutch) covers the data partition, including apps, configuration, CE packages and backups. Reserved free blocks do not count as used. The meter excludes other partitions. The numbers stay neutral. Green, orange and red labels indicate normal, elevated and high load. The Guest WiFi QR shortcut stays separate. **WiFi → Info** reveals login details. |
 | Information shortcut | The information toggle under **Screen → Other → Secondary navigation** controls the grid. Without CE Settings it controls the information icon. Hiding the icon does not restrict access. |
 
 ### Web settings
@@ -83,15 +87,15 @@ Both channels are tracked on the local build machine. **Changing a channel never
 | **Development** | The build machine checks official ReToon releases daily. After a successful merge, ARM build and automated tests, it publishes the CE source to `main` with a release candidate tag such as `ce-1.110-rc12`. Development follows that tag. |
 | **Stable** | A maintainer selects a specific candidate for review. It stays fixed even if Development advances. A Stable release requires a review of the hardware tests and monitoring results, followed by explicit approval. The first planned release is **ReToon CE 2.0** (tag `ce-2.0`). CE has its own version number. The current 2.0 preview uses ReToon 1.118. |
 
-**The first Stable release is pending.** We are monitoring `1.118-rc4` for one week on a physical Toon 2. We check for restarts, loss of the boiler connection, memory growth and gaps in the measurements. We also check the controls on the display. A **tested on Toon 2** label in the [release notes](#versions-and-updates) records a hardware check. It does not by itself qualify a build for Stable.
+**The first Stable release is pending.** We are monitoring `1.118-rc5` for one week on a physical Toon 2. We check for restarts, loss of the boiler connection, memory growth and gaps in the measurements. We also check the controls on the display. A **tested on Toon 2** label in the [release notes](#versions-and-updates) records a hardware check. It does not by itself qualify a build for Stable.
 
-The screenshots show Development on ReToon 1.118. The separate 2.0 preview uses 1.118-rc3. Screen restarts display ReToon CE. The early boot image remains unchanged. It includes the card background control, **System → Connections**, on-demand memory and storage rankings, a 30 px date on large digital clocks and an optional expand icon for app cards. The Classic thermostat keeps the temperature in place when the flame disappears at rest. The setpoint uses regular text above the next scheduled time and temperature. Classic uses round 50 px buttons and centres the target below the room temperature. The program switch stays in place when the program is off and is read-only while dimmed.
+The screenshots show Development on ReToon 1.118. The separate 2.0 preview uses 1.118-rc4. Screen restarts display ReToon CE. The early boot image remains unchanged. It includes the card background control, **System → Connections**, on-demand memory and storage rankings, a 30 px date on large digital clocks and an optional expand icon for app cards. The Classic thermostat keeps the temperature in place when the flame disappears at rest. The setpoint uses regular text above the next scheduled time and temperature. Classic uses round 50 px buttons and centres the target below the room temperature. The program switch stays in place when the program is off and is read-only while dimmed.
 
 ### Local installation on Toon 2
 
 GitHub hosts the source and version tags. The maintainer keeps the installation package on the local build machine and transfers it directly to the Toon over SSH. The Toon needs no GitHub account or internet access for this step.
 
-The rc4 package updates an existing CE installation on ReToon 1.118 with a matching previous version and an authorised Temperature Manager app. **Do not flash the package as a firmware image.** For a fresh build, see [Start contributing](#start-contributing). The local deployment tools are separate from this repository.
+The rc5 package updates an existing CE installation on ReToon 1.118 with a matching previous version and an authorised Temperature Manager app. **Do not flash the package as a firmware image.** For a fresh build, see [Start contributing](#start-contributing). The local deployment tools are separate from this repository.
 
 After a successful installation, the local installer keeps the running version and its three installed predecessors. It archives older packages off the device and verifies the copy before removal. A skipped build does not take a recovery slot. A package from an older firmware line requires its matching base for recovery.
 
