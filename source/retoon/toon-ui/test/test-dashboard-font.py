@@ -31,7 +31,7 @@ body() { cat; }
 val() { sed -n "s/^$2=//p" "$1"; }
 fail() { exit 1; }
 ok() { :; }
-""" + api[api.index('save_conf()'):api.index('\n}', api.index('save_conf()'))+2] + handler
+""" + api[api.index('save_conf()'):api.index('if [ "$REQUEST_METHOD" = POST ]')] + handler
 with tempfile.TemporaryDirectory() as tmp:
     config = Path(tmp) / 'ui.conf'
     config.touch()

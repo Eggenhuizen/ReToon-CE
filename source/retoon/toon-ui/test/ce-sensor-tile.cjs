@@ -15,6 +15,7 @@ for (const [domain, rows] of [['sensor', 1], ['climate', 2], ['fan', 2]]) {
     features: [{type: 'climate-preset-modes'}]};
   const orig = structuredClone(tile);
   assert.equal(rules({retoon_card: tile}).auto, rows);
+  assert.deepEqual(rules(tile).min, [rows, rows]);
   const handlers = {};
   const handle = {setPointerCapture() {}, classList: {add() {}, remove() {}},
     addEventListener(k, fn) {handlers[k] = fn;}, removeEventListener() {}};
@@ -30,6 +31,6 @@ assert.deepEqual(rules({type: 'thermostat', entity: 'climate.room'}).min, [3, 4]
 
 const filled = {type: 'tile', entity: 'climate.room', state_size: 'fill',
   features: [{type: 'climate-preset-modes'}]};
-assert.equal(rules(filled).min[1], 1);
+assert.deepEqual(rules(filled).min, [1, 1]);
 delete filled.state_size;
-assert.equal(rules(filled).min[1], 2);
+assert.deepEqual(rules(filled).min, [2, 2]);

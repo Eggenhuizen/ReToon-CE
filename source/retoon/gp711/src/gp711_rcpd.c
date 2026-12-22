@@ -247,12 +247,17 @@ static int get_uint(const uint8_t *p, int len, unsigned int *v)
 	return 0;
 }
 
+#define PROP_MAX	300	/* bytes of one property's value; a frame is far smaller */
+
 /* Send PROP_VALUE_IS for one property with a raw value. */
 static void send_prop(uint8_t tid, unsigned int prop, const uint8_t *val, int len)
 {
 	uint8_t buf[320];
 	int n = 0;
 
+	/* what the host set comes back in its own length: it must fit */
+	if (len < 0 || len > PROP_MAX)
+		return;
 	buf[n++] = SPINEL_HEADER_FLAG | tid;
 	buf[n++] = CMD_PROP_VALUE_IS;
 	n += put_uint(buf + n, prop);
@@ -819,7 +824,7 @@ static void prop_set(uint8_t tid, unsigned int prop, const uint8_t *p, int len)
 		dp_update();
 		return send_prop(tid, prop, p, 0);
 	}
-	if (len < 1)
+	if (len < 1 || len > PROP_MAX)
 		return send_status(tid, STATUS_INVALID_ARGUMENT);
 
 	switch (prop) {

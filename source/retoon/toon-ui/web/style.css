@@ -252,6 +252,9 @@ button.ghost { background:none; color:var(--muted); }
 .gcard .t small { color:var(--muted); font-size:11px; display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .gcard.one .t small { display:none; }
 .gcard.short { padding-top:2px; } .gcard.short .size { left:auto; right:44px; bottom:auto; top:5px; }
+/* one column: room for one button only, or the card itself cannot be clicked */
+.gcard.slim .tools button:not(.danger) { display:none; } .gcard.slim .tools button { padding:0 3px; font-size:11px; }
+.gcard.slim.one .size { display:none; }
 .gcard.unsupported .t b { color:var(--muted); font-style:italic; }
 .gcard .size { position:absolute; left:6px; bottom:2px; color:var(--muted); font-size:11px; pointer-events:none; }
 .gcard .tools { position:absolute; top:2px; right:2px; display:none; background:var(--hi); border-radius:6px; }

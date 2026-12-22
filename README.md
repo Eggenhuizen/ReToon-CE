@@ -158,6 +158,15 @@ Install the optional apps under **Apps → Available**. For schedule editing, gr
 
 ## Versions and updates
 
+### 1.118-rc1
+
+Development includes [ReToon 1.118](https://github.com/ToonSoftwareCollective/ReToon-images/releases/tag/1.118) and the changes in 1.116 and 1.117.
+
+- Tiles without extra controls can shrink to one column. They show a state icon or, in fill mode, the value. Tiles with usable controls keep a two-column minimum.
+- The display reuses font sizes for tile values and clocks. The CE clock date and dashboard font settings remain available.
+- The official system adds service monitoring, validates more settings before writing them and improves temperature recovery on Toon 1 after a restart. System services require the corresponding firmware.
+- The frozen 2.0 candidate remains on 1.112-rc37. Hardware verification for this Development version is pending.
+
 ### 1.115-rc1
 
 Development now includes [ReToon 1.115](https://github.com/ToonSoftwareCollective/ReToon-images/releases/tag/1.115) and the intervening meter, MQTT and Zigbee updates from 1.113 and 1.114.
