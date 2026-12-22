@@ -16,14 +16,14 @@ We share the same foundation and have different priorities for the display. Offi
 | Presets and weekly schedule | Adjust a preset on the display. Preset changes save immediately. Open the weekly schedule to edit a switching time and apply the change. These controls affect your actual heating settings. |
 | Dim now | Tap the moon in the top-right corner of Home to enter the configured dim mode. Tap again to wake. The moon appears on grid dashboards when the top-right cell is free. Night-time screen-off rules still apply. |
 | Fixed shortcuts | In the page editor, choose **Page navigation → Secondary navigation**. Up to five shortcuts stay beside the system icons. Extra shortcuts from imported dashboards appear in the main bar. |
-| CE Settings | Install **CE Settings** under **Apps → Available**. The nine-square grid opens presets, the weekly schedule, sound, WiFi, display settings and system status. Temperature controls require Temperature Manager with permission. **Close** steps back one level. Under **Sound**, preview the selected tap at the chosen volume before saving. Under **System**, the load gauges and capacity bars refresh every 30 seconds while visible and resume on wake. The numbers stay neutral. Green, orange and red labels indicate normal, elevated and high load. The Guest WiFi QR shortcut stays separate. **Web admin** reveals login details. |
+| CE Settings | Install **CE Settings** under **Apps → Available**. The nine-square grid opens presets, the weekly schedule, sound, WiFi, display settings and system status. Temperature controls require Temperature Manager with permission. **Close** steps back one level. Under **Sound**, preview the selected tap at the chosen volume before saving. Under **System**, the load gauges and capacity bars refresh every 30 seconds while visible and resume on wake. Both interfaces show used capacity as a share of the total. Memory use excludes available memory. Occupied storage excludes reserved free blocks. The numbers stay neutral. Green, orange and red labels indicate normal, elevated and high load. The Guest WiFi QR shortcut stays separate. **Web admin** reveals login details. |
 | Information shortcut | The information toggle under **Screen → Other → Secondary navigation** controls the grid. Without CE Settings it controls the information icon. Hiding the icon does not restrict access. |
 
 ### Web settings
 
 Under **Screen → Theme**, choose a dashboard font to preview a room name, preset and temperature in the browser. The preview loads the two font files from the Toon on demand. Only saving a different font restarts the display software.
 
-Under **System**, start with **Overview** for the 1, 5 and 15 minute load averages, available memory and free data storage. These readings refresh every 30 seconds while visible. **Settings** groups sound, time and the network name. Changing the name requires confirmation because it replaces the certificate and briefly interrupts web and MQTT connections. **Security** contains passwords and encryption. **Maintenance** groups updates, startup and recovery.
+Under **System**, start with **Overview** for the 1, 5 and 15 minute load averages, memory and data storage in use. These readings refresh every 30 seconds while visible. **Settings** groups sound, time and the network name. Changing the name requires confirmation because it replaces the certificate and briefly interrupts web and MQTT connections. **Security** contains passwords and encryption. **Maintenance** groups updates, startup and recovery.
 
 ### Moving from the built-in editor
 
@@ -40,7 +40,7 @@ Both channels are tracked on the local build machine. **Changing a channel never
 | **Development** | The build machine checks official ReToon releases daily. After a successful merge, ARM build and automated tests, it publishes the CE source to `main` with a release candidate tag such as `ce-1.110-rc12`. Development follows that tag. |
 | **Stable** | A maintainer selects a specific candidate for review. It stays fixed even if Development advances. A Stable release requires a review of the hardware tests and monitoring results, followed by explicit approval. It gets its own version, such as `1.110-CE.1`. |
 
-**The first Stable release is pending.** We selected `1.112-rc19` for a week of monitoring on a physical Toon 2. We check for restarts, loss of the boiler connection, memory growth and gaps in the measurements. We also check the controls on the display. A **tested on Toon 2** label in the [release notes](#versions-and-updates) records a hardware check. It does not by itself qualify a build for Stable.
+**The first Stable release is pending.** We selected `1.112-rc20` for a week of monitoring on a physical Toon 2. We check for restarts, loss of the boiler connection, memory growth and gaps in the measurements. We also check the controls on the display. A **tested on Toon 2** label in the [release notes](#versions-and-updates) records a hardware check. It does not by itself qualify a build for Stable.
 
 The current candidate runs on the official ReToon 1.112 base. It includes the card background control, **System → Connections**, on-demand memory and storage rankings, a 30 px date on large digital clocks and an optional expand icon for app cards. The Classic thermostat keeps the temperature in place when the flame disappears at rest. The setpoint uses regular text above the next scheduled time and temperature. The program switch stays in place when the program is off and is read-only while dimmed.
 
@@ -185,7 +185,7 @@ The dimmed navigation bar now blends into the page background. Primary icons dis
 
 ### 1.111-rc2
 
-Preview dashboard fonts before saving under Screen / Theme. System now groups device status, settings, security and maintenance. View load, available memory and free data storage. Changing the network name requires confirmation before repla.
+Preview dashboard fonts before saving under Screen / Theme. System now groups device status, settings, security and maintenance. View load, memory and data storage in use. Changing the network name requires confirmation before repla.
 
 ### 1.111-rc1
 
