@@ -64,7 +64,9 @@ We verify the source commit because an official release tag can point to an earl
 
 ## Versions and updates
 
-### 1.112-rc12
+### 1.112-rc12 · tested on Toon 2
+
+Verified on a physical Toon 2. The running display software and installed files matched this build. The settings service responded and the boiler connection was healthy.
 
 Use a nine-square grid for CE Settings next to the guest WiFi shortcut.
 
