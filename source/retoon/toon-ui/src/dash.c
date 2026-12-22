@@ -39,6 +39,8 @@ struct card {
 	lv_obj_t *prog;			/* ReToon's thermostat: week program on/off */
 	lv_obj_t *info_icon;		/* ... and who chose: hourglass, lock */
 	int arc_from;			/* the dial's value when its knob was taken, -1: not */
+	lv_obj_t *now_label;		/* temporary room reading caption */
+	lv_obj_t *focus_row;		/* fixed digit slots during a local adjustment */
 	bool classic;			/* the thermostat's "classic" style: no ring */
 	lv_obj_t *steps;		/* ... its - and + (the others: c->target's parent) */
 	lv_point_precise_t tick[2];	/* dot: a bar where the room is now */
@@ -1239,9 +1241,133 @@ static void on_option(lv_event_t *ev)
 static void target_text(struct card *c, char *out, size_t len, double value)
 {
 	if (c->classic && !strcmp(c->ent, "toon.thermostat"))
-		snprintf(out, len, value == round(value) ? "%.0f°C" : "%.1f°C", value);
+		snprintf(out, len, value == round(value) ? "%.0f°" : "%.1f°", value);
 	else
 		snprintf(out, len, "%.1f°", value);
+}
+
+/* Give every digit its own slot. Proportional digits must not move the
+ * decimal point, degree sign, target icon or flame while stepping. */
+static lv_obj_t *classic_digits(struct card *c, lv_obj_t *row, int available)
+{
+	const lv_font_t *font = setpoint_font();
+	int digit, dot, degree, width;
+
+	for (;;) {
+		digit = 0;
+		for (char d = '0'; d <= '9'; d++) {
+			char glyph[] = {d, 0};
+			int advance = lv_text_get_width(glyph, 1, font, 0);
+			digit = LV_MAX(digit, advance);
+		}
+		dot = lv_text_get_width(".", 1, font, 0);
+		degree = lv_text_get_width("°", strlen("°"), font, 0);
+		width = digit * 3 + dot + degree + S(4);
+		if (width <= available || font == f_body)
+			break;
+		font = font == f_mid ? f_body : f_mid;
+	}
+	lv_obj_t *digits = box(row, width, lv_font_get_line_height(font) + S(4));
+	lv_obj_remove_flag(digits, LV_OBJ_FLAG_CLICKABLE);
+	lv_obj_add_flag(digits, LV_OBJ_FLAG_HIDDEN);
+	lv_obj_set_user_data(digits, c);
+	lv_obj_set_style_transform_pivot_x(digits, lv_pct(50), 0);
+	lv_obj_set_style_transform_pivot_y(digits, lv_pct(50), 0);
+	lv_obj_set_style_transform_pivot_x(c->big, lv_pct(50), 0);
+	lv_obj_set_style_transform_pivot_y(c->big, lv_pct(50), 0);
+	int x = S(2);
+	for (int i = 0; i < 5; i++) {
+		int slot = i == 2 ? dot : i == 4 ? degree : digit;
+		lv_obj_t *l = text(digits, font, C_TEXT, i == 2 ? "." : i == 4 ? "°" : "");
+		lv_obj_align(l, LV_ALIGN_LEFT_MID, x, 0);
+		lv_obj_set_width(l, slot);
+		lv_obj_set_style_text_align(l, LV_TEXT_ALIGN_CENTER, 0);
+		x += slot;
+	}
+	return digits;
+}
+
+static bool classic_value(lv_obj_t *digits, double value)
+{
+	char buf[16];
+
+	if (!isfinite(value) || value < 0 || snprintf(buf, sizeof(buf), "%4.1f", value) != 4)
+		return false;
+	for (int i = 0; i < 4; i++) {
+		if (i == 2)
+			continue;
+		char glyph[] = { buf[i], 0 };
+		set_text(lv_obj_get_child(digits, i), glyph);
+	}
+	return true;
+}
+
+/* Keep the reading centred. LVGL aligns to the original label bounds,
+ * so compensate for the scale around its midpoint. */
+static void classic_now(struct card *c, int32_t room)
+{
+	if (room != 104 || !strcmp(lv_label_get_text(c->big), "–")) {
+		lv_obj_add_flag(c->now_label, LV_OBJ_FLAG_HIDDEN);
+		return;
+	}
+	lv_obj_remove_flag(c->now_label, LV_OBJ_FLAG_HIDDEN);
+	lv_obj_update_layout(c->big);
+	int inset = lv_obj_get_width(c->big) * (256 - room) / 512;
+	lv_obj_align_to(c->now_label, c->big, LV_ALIGN_OUT_LEFT_MID, inset - S(8), 0);
+}
+
+/* The animation belongs to the digit group. LVGL cancels it on reload.
+ * The resting and editing labels share a baseline and never overlap. */
+static void classic_scale(void *obj, int32_t room)
+{
+	struct card *c = lv_obj_get_user_data(obj);
+	lv_obj_t *row = lv_obj_get_parent(obj);
+
+	lv_obj_set_style_transform_scale(c->big, room, 0);
+	classic_now(c, room);
+	lv_obj_set_style_text_opa(c->big, LV_CLAMP(175, room - 1, LV_OPA_COVER), 0);
+	if (room == 256) {
+		lv_obj_add_flag(obj, LV_OBJ_FLAG_HIDDEN);
+		lv_obj_remove_flag(c->target, LV_OBJ_FLAG_HIDDEN);
+	} else {
+		lv_obj_add_flag(c->target, LV_OBJ_FLAG_HIDDEN);
+		lv_obj_remove_flag(obj, LV_OBJ_FLAG_HIDDEN);
+	}
+	int progress = 256 - room;
+	int scale = 100 + 156 * progress / 152;
+	int inset = room == 256 ? 0 : lv_obj_get_style_width(obj, 0) * (256 - scale) / 512;
+	lv_obj_set_style_transform_scale(obj, scale, 0);
+	lv_obj_t *target_icon = lv_obj_get_child(row, 0);
+	lv_obj_set_style_text_opa(target_icon, room == 256 ? 140 : LV_OPA_COVER, 0);
+	lv_obj_set_style_translate_x(target_icon, inset - S(3), 0);
+	lv_obj_set_style_translate_x(c->act_icon, -inset - S(3), 0);
+	lv_obj_set_style_translate_y(row, -S(8) * progress / 152, 0);
+}
+
+static void classic_focus(struct card *c, bool active)
+{
+	lv_anim_t a;
+	int32_t current = lv_obj_get_style_transform_scale_x(c->big, 0);
+
+	lv_anim_delete(c->focus_row, classic_scale);
+	if (!active) {
+		if (current != 256)
+			classic_scale(c->focus_row, 256);
+		return;
+	}
+	lv_anim_init(&a);
+	lv_anim_set_var(&a, c->focus_row);
+	lv_anim_set_exec_cb(&a, classic_scale);
+	lv_anim_set_duration(&a, 200);
+	lv_anim_set_path_cb(&a, lv_anim_path_ease_out);
+	if (current != 104) {
+		lv_anim_set_values(&a, current, 104);
+		lv_anim_start(&a);
+	}
+	lv_anim_set_early_apply(&a, false);
+	lv_anim_set_delay(&a, 3000);
+	lv_anim_set_values(&a, 104, 256);
+	lv_anim_start(&a);
 }
 
 static void on_step(lv_event_t *ev)
@@ -1250,7 +1376,8 @@ static void on_step(lv_event_t *ev)
 	struct entity *e = ent_get(c->ent);
 	int dir = (intptr_t)lv_obj_get_user_data(lv_event_get_target(ev));
 	double step = ent_num(e, "target_temp_step", 0.5);
-	double t = ent_num(e, "temperature", 20) + dir * step;
+	double previous = ent_num(e, "temperature", 20);
+	double t = previous + dir * step;
 	cJSON *d = cJSON_CreateObject();
 	char buf[24];
 
@@ -1260,6 +1387,8 @@ static void on_step(lv_event_t *ev)
 	/* show it at once; the real value follows from the entity */
 	target_text(c, buf, sizeof(buf), t);
 	set_text(c->target, buf);
+	if (c->focus_row && t != previous)
+		classic_focus(c, classic_value(c->focus_row, t));
 	cJSON_DeleteItemFromObjectCaseSensitive(e->attr, "temperature");
 	cJSON_AddNumberToObject(e->attr, "temperature", t);
 }
@@ -1582,7 +1711,7 @@ static int text_w(const char *txt, const lv_font_t *f)
 
 /*
  * A tile with state_size "fill": the value as large as its room allows, in
- * the clock's digits (InterDisplay Light, any size: clock_font); below
+ * the clock's digits (dashboard font, any size: clock_font); below
  * f_mid's size the largest of the standard fonts that fits.
  */
 static void fill_font(struct card *c, const char *txt)
@@ -1599,29 +1728,23 @@ static void fill_font(struct card *c, const char *txt)
 	lv_obj_set_style_text_font(c->state, f_big, 0);
 	clock_font_put(old);
 
-	/* f_big is the same face at S(78): widths grow with the size */
+	/* f_big may have been sized down for Classic. Use its measured line height. */
 	w = text_w(txt, f_big);
+	lh = lv_font_get_line_height(f_big);
 	size = c->fill_h * 10 / 12;
 	if (w > 0)
-		size = LV_MIN(size, (int)((int64_t)c->fill_w * S(78) / w));
-	if (size >= S(78) && size < S(88)) {
-		f = f_big;
-	} else {
-		/* steps of S(8): fewer sizes to keep. Each glyph's width is rounded,
-		   so measure, and go a step down when it is too wide after all */
-		for (size -= size % S(8); !f && size > S(34); size -= S(8)) {
-			f = clock_font(size, size > S(78) ? S(78) : S(34));
-			if (!f) {	/* all in use */
-				if (size > S(78))
-					f = f_big;
-				break;
-			}
-			if (text_w(txt, f) > c->fill_w) {
-				clock_font_put(f);
-				f = NULL;
-			}
-		}
+		size = LV_MIN(size, (int)((int64_t)c->fill_w * lh * 10 / (12 * w)));
+	for (size -= size % S(8); size > S(34); size -= S(8)) {
+		f = clock_font(size, S(34));
+		if (!f)
+			break;
+		if (text_w(txt, f) <= c->fill_w && lv_font_get_line_height(f) <= c->fill_h)
+			break;
+		clock_font_put(f);
+		f = NULL;
 	}
+	if (!f && w <= c->fill_w && lh <= c->fill_h)
+		f = f_big;
 	for (unsigned i = 0; !f && i < sizeof(std) / sizeof(std[0]); i++)
 		if (text_w(txt, std[i]) <= c->fill_w && lv_font_get_line_height(std[i]) <= c->fill_h)
 			f = std[i];
@@ -1771,7 +1894,11 @@ static void card_update(void *user)
 			snprintf(buf, sizeof(buf), "%.1f°", ent_num(e, "current_temperature", 0));
 		else
 			snprintf(buf, sizeof(buf), "–");
-		set_text(c->big, buf);
+		if (strcmp(lv_label_get_text(c->big), buf)) {
+			lv_label_set_text(c->big, buf);
+			if (c->now_label)
+				classic_now(c, lv_obj_get_style_transform_scale_x(c->big, 0));
+		}
 	}
 	if (c->target) {
 		if (cJSON_IsNumber(cJSON_GetObjectItemCaseSensitive(e->attr, "temperature")))
@@ -1779,6 +1906,9 @@ static void card_update(void *user)
 		else
 			snprintf(buf, sizeof(buf), "–");
 		set_text(c->target, buf);
+		if (c->focus_row && !lv_obj_has_flag(c->focus_row, LV_OBJ_FLAG_HIDDEN) &&
+		    !classic_value(c->focus_row, ent_num(e, "temperature", -1)))
+			classic_focus(c, false);
 	}
 	if (c->action) {
 		const char *a = ent_str(e, "hvac_action"), *s = e->state ? e->state : "";
@@ -1824,6 +1954,10 @@ static void card_update(void *user)
 				 !sides ? "" : tr(strcmp(side, "cool") ? "Mode: heating" : "Mode: cooling"));
 		if (c->act_icon && c->classic) {
 			/* by the target: a flame (snowflake) that lights up while it runs */
+			if (own_classic) {
+				lv_obj_set_style_text_font(c->act_icon, cooling ? i_small : classic_flame_font(), 0);
+				lv_obj_set_style_translate_y(c->act_icon, cooling ? 0 : -S(2), 0);
+			}
 			set_text(c->act_icon, mdi(cooling ? "mdi:snowflake" : "mdi:fire", ""));
 			lv_obj_set_style_text_opa(c->act_icon, idle ? LV_OPA_TRANSP : LV_OPA_COVER, 0);
 			lv_obj_set_style_text_color(c->act_icon, lv_color_hex(heating || cooling ? tint : 0x4a5262), 0);
@@ -2052,6 +2186,9 @@ static lv_obj_t *tile(lv_obj_t *parent, cJSON *cfg, const char *entity, int w)
 
 	/* the name and the state: their own size and colour when chosen */
 	lv_font_t *fn = size_font(jstr(cfg, "name_size"), f_body);
+	const char *tile_icon = jstr(cfg, "icon");
+	if (!narrow && fn == f_head && tile_icon && !strcmp(tile_icon, "mdi:air-conditioner"))
+		fn = airco_name_font();
 	lv_font_t *fs = size_font(jstr(cfg, "state_size"), f_small);
 	uint32_t cn = dash_color(jstr(cfg, "name_color"), C_TEXT);
 	uint32_t cs = dash_color(jstr(cfg, "state_color"), C_MUTED);
@@ -2650,8 +2787,14 @@ static lv_obj_t *thermostat_classic(lv_obj_t *parent, cJSON *cfg, const char *en
 	row = box(c->root, LV_SIZE_CONTENT, CL_TARGET);
 	lv_obj_set_flex_flow(row, LV_FLEX_FLOW_ROW);
 	lv_obj_set_flex_align(row, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
-	lv_obj_set_style_pad_column(row, S(6), 0);
-	lv_obj_align(row, LV_ALIGN_TOP_MID, stacked ? -S(30) : 0, y);
+	lv_obj_set_style_pad_column(row, own ? S(3) : S(6), 0);
+	/* Spend up to seven pixels of the spare space above the program on the target. */
+	int gap = stacked && with_row ? LV_CLAMP(0, spare / 2 - S(9), S(7)) : 0;
+	bool editable = stacked && with_row && !read_only;
+	int margin = editable ? S(24) : 0;
+	lv_obj_set_height(row, CL_TARGET + 2 * margin);
+	lv_obj_remove_flag(row, LV_OBJ_FLAG_CLICKABLE);
+	lv_obj_align(row, LV_ALIGN_TOP_MID, stacked ? -S(30) : 0, y + gap - margin);
 	/* Equal icon widths keep the target value centred even with the flame hidden. */
 	lv_obj_t *target_icon = NULL;
 	if (own)
@@ -2659,10 +2802,18 @@ static lv_obj_t *thermostat_classic(lv_obj_t *parent, cJSON *cfg, const char *en
 	else
 		text(row, f_head, C_TEXT, tr("Target"));
 	c->target = text(row, own ? f_body : f_head, C_TEXT, "–");
+	if (editable) {
+		c->focus_row = classic_digits(c, row, w - S(94) - 2 * (S(32) + S(3)));
+		c->now_label = text(c->root, f_small, C_MUTED, tr("Now"));
+		lv_obj_add_flag(c->now_label, LV_OBJ_FLAG_HIDDEN);
+	}
 	c->act_icon = text(row, i_small, C_MUTED, "");
 	if (target_icon) {
-		lv_obj_set_width(target_icon, S(26));
-		lv_obj_set_width(c->act_icon, S(26));
+		lv_obj_set_style_text_opa(target_icon, 140, 0);
+		lv_obj_set_width(target_icon, S(32));
+		lv_obj_set_style_translate_x(target_icon, -S(3), 0);
+		lv_obj_set_style_translate_x(c->act_icon, -S(3), 0);
+		lv_obj_set_width(c->act_icon, S(32));
 		lv_obj_set_style_text_align(target_icon, LV_TEXT_ALIGN_CENTER, 0);
 		lv_obj_set_style_text_align(c->act_icon, LV_TEXT_ALIGN_CENTER, 0);
 	}
@@ -2941,33 +3092,42 @@ static lv_obj_t *dclock_card(lv_obj_t *parent, int w, int h)
 {
 	/* Leave room for long dates in both languages on compact clocks. */
 	bool large_date = w >= S(470) && h >= S(230);
-	/* Reserve the previous line height to keep digit size and position stable. */
-	const lv_font_t *slot = clock_text_font(large_date ? f_mid : f_body);
-	const lv_font_t *date_font = large_date ? clock_date_font() : slot;
-	int date_h = lv_font_get_line_height(slot);
-	/* "00:00" in this font is about 2.7 times its size wide; its line
-	   about 1.2 times its size high */
-	int size = LV_MIN((h - S(40) - date_h) * 10 / 12, (w - S(32)) * 10 / 27);
+	bool day = large_date && dash_theme_day();
+	const lv_font_t *date_font = large_date ? clock_date_font(day) : f_body;
+	int date_h = lv_font_get_line_height(date_font);
+	int available = h - S(26) - date_h;
+	int size = LV_MIN(available, (w - S(32)) * 10 / 25);
 	lv_obj_t *root = panel(parent, w, h), *l;
-	lv_font_t *big = f_big;
+	lv_font_t *big = NULL;
 
-	size -= size % S(8);		/* fewer sizes to keep */
-	if (size > S(78) + S(8) && (big = clock_font(size, S(78))) == NULL)
-		big = f_big;
-	l = text(root, big, C_TEXT, "");
-	if (big == f_big) {
-		lv_obj_align(l, LV_ALIGN_TOP_MID, 0, S(14));
-		lv_obj_set_user_data(root, l);
-		l = text(root, date_font, large_date ? C_TEXT : C_MUTED, "");
-		lv_obj_align(l, LV_ALIGN_BOTTOM_MID, 0, -S(16));
-	} else {
-		int line = lv_font_get_line_height(big);
-
-		lv_obj_align(l, LV_ALIGN_CENTER, 0, -(date_h + S(8)) / 2);
-		lv_obj_set_user_data(root, l);
-		l = text(root, date_font, large_date ? C_TEXT : C_MUTED, "");
-		lv_obj_align(l, LV_ALIGN_CENTER, 0, (line + S(8)) / 2);
+	/* ReToon CE 2026-12-22: measure once per card, never resize on a minute tick. */
+	for (size -= size % S(8); size > S(34); size -= S(8)) {
+		big = clock_font(size, S(34));
+		if (!big)
+			break;
+		int widest = 0;
+		for (char d = '0'; d <= '9'; d++) {
+			char glyph[] = {d, 0};
+			int width = text_w(glyph, big);
+			widest = LV_MAX(widest, width);
+		}
+		if (4 * widest + text_w(":", big) <= w - S(32) &&
+		    lv_font_get_line_height(big) <= available)
+			break;
+		clock_font_put(big);
+		big = NULL;
 	}
+	if (!big)
+		big = f_mid;
+	l = text(root, big, C_TEXT, "");
+	lv_obj_align(l, LV_ALIGN_CENTER, 0, -(date_h + S(8)) / 2);
+	lv_obj_set_user_data(root, l);
+	/* Preserve theme text on darker custom cards. */
+	bool light_card = (C_CARD & 0xff) >= 232 && ((C_CARD >> 8) & 0xff) >= 232 &&
+			  ((C_CARD >> 16) & 0xff) >= 232;
+	uint32_t ink = day && light_card ? 0x718096 : C_TEXT;
+	l = text(root, date_font, large_date ? ink : C_MUTED, "");
+	lv_obj_align(l, LV_ALIGN_CENTER, 0, (lv_font_get_line_height(big) + S(8)) / 2);
 	lv_obj_add_flag(root, LV_OBJ_FLAG_USER_1);	/* found by the clock tick */
 	return root;
 }
@@ -4203,6 +4363,12 @@ bool dash_dim(bool on)
 		if (on) lv_obj_add_flag(moon, LV_OBJ_FLAG_HIDDEN);
 		else lv_obj_remove_flag(moon, LV_OBJ_FLAG_HIDDEN);
 	}
+	if (on) {
+		for (struct card *c = cards; c; c = c->next) {
+			if (c->focus_row)
+				classic_focus(c, false);
+		}
+	}
 	temperature_dim(on && dimpage);
 	is_dimmed = on;
 	t_tick = 0;	/* dash_poll looks at the theme at once (Night while dimmed) */
@@ -4370,7 +4536,7 @@ static void drop_hot_water(cJSON *list)
 uint32_t ui_colors[UI_COLOR_COUNT] = { 0x000000, 0x151a23, 0x1c222d, 0x283040, 0xe9edf3, 0x8c96a8, 0x4da3ff, 0x193550, 0xa6d7ff, 0x4caf50, 0xffb300, 0xef5350, UI_AUTO_COLOR, UI_AUTO_COLOR };
 
 static uint32_t theme_palettes[2][UI_COLOR_COUNT];
-static enum { THEME_NIGHT, THEME_DAY, THEME_AUTO } theme_mode;
+static enum { THEME_NIGHT, THEME_DAY, THEME_AUTO, THEME_TIME } theme_mode;
 static int theme_day_from, theme_night_from;
 static bool theme_day_now;	/* the day palette is in use */
 static bool brightness_day;
@@ -4437,6 +4603,8 @@ static void theme_read(void)
 			theme_mode = THEME_DAY;
 		else if (!strcmp(value, "auto"))
 			theme_mode = THEME_AUTO;
+		else if (!strcmp(value, "time"))
+			theme_mode = THEME_TIME;
 	}
 	theme_dim_night = !file_value(UI_CONF, "dim_night", value, sizeof(value)) && atoi(value) == 1;
 	theme_day_from = file_value(UI_CONF, "theme_day_from", value, sizeof(value)) ?
@@ -4454,8 +4622,8 @@ static void theme_read(void)
 static bool theme_apply(void)
 {
 	bool day = theme_mode == THEME_DAY;
-	if (theme_mode == THEME_AUTO) {
-		struct entity *sun = ha_ready() ? ent_find("sun.sun") : NULL;
+	if (theme_mode == THEME_AUTO || theme_mode == THEME_TIME) {
+		struct entity *sun = theme_mode == THEME_AUTO && ha_ready() ? ent_find("sun.sun") : NULL;
 		if (sun && sun->state && !strcmp(sun->state, "above_horizon"))
 			day = true;
 		else if (!(sun && sun->state && !strcmp(sun->state, "below_horizon"))) {
@@ -4470,7 +4638,7 @@ static bool theme_apply(void)
 		}
 	}
 	brightness_day = day;
-	/* dimmed (or off): the night palette, whatever Day or Automatic say */
+	/* dimmed (or off): the night palette, regardless of the active schedule */
 	if (theme_dim_night && is_dimmed)
 		day = false;
 	theme_day_now = day;
@@ -4864,7 +5032,7 @@ void dash_init(lv_obj_t *parent)
 			 mdi("mdi:information-outline", "mdi:information"));
 	lv_obj_center(info_icon);
 
-	clock_lbl = text(bar, clock_text_font(f_head), C_TEXT, "--:--");
+	clock_lbl = text(bar, f_head, C_TEXT, "--:--");
 	lv_obj_align(clock_lbl, LV_ALIGN_RIGHT_MID, -NAV_INSET, 0);
 
 	b = nav_ha = box(bar, S(50), BAR_H);

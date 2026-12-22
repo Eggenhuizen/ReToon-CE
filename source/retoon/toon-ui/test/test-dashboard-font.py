@@ -62,7 +62,7 @@ head = r"""
 typedef struct { const void *fallback; char file[64]; } lv_font_t;
 static lv_font_t fonts[32], *f_small, *f_body, *f_head, *f_mid;
 static int count;
-static bool custom_dashboard_font;
+static char dashboard_regular[48], dashboard_medium[48];
 static const char *selected = "nunito";
 static int file_value(const char *p, const char *k, char *out, size_t n) {
     snprintf(out,n,"%s",selected);
@@ -75,18 +75,26 @@ static lv_font_t *font(const char *name,int size,int cache) {
 }
 #define access(path, mode) (strstr(path,"nunito") ? 0 : -1)
 """
-run(head + function(src, 'dashboard_fonts') + function(src, 'clock_text_font') + r"""
+run(head + function(src, 'dashboard_fonts') + function(src, 'airco_name_font') + function(src, 'clock_date_font') + r"""
 int main(void) {
     dashboard_fonts(true);
-    assert(!custom_dashboard_font && clock_text_font(f_body)==f_body);
+    assert(!strcmp(dashboard_regular,"Inter-Regular.ttf"));
     selected="roboto";
     dashboard_fonts(false);
-    assert(!custom_dashboard_font && !strcmp(f_body->file,"Inter-Regular.ttf"));
+    assert(!strcmp(f_body->file,"Inter-Regular.ttf"));
     selected="nunito";
     dashboard_fonts(false);
     assert(!strcmp(f_body->file,"nunito-Regular.ttf") && !strcmp(f_head->file,"nunito-Heading.ttf"));
     assert(count==12);
-    assert(!strcmp(clock_text_font(f_body)->file,"Inter-Regular.ttf"));
-    assert(clock_text_font(f_body)==clock_text_font(f_body) && count==13);
+    assert(!strcmp(dashboard_regular,"nunito-Regular.ttf"));
+    assert(!strcmp(dashboard_medium,"nunito-Heading.ttf"));
+    assert(!strcmp(clock_date_font(false)->file,"nunito-Heading.ttf") && count==13);
+    assert(!strcmp(clock_date_font(true)->file,"nunito-Regular.ttf") && count==14);
+    assert(!strcmp(airco_name_font()->file,"nunito-Regular.ttf") && count==15);
+    assert(clock_date_font(false)!=clock_date_font(true) && airco_name_font()!=f_head && count==15);
 }
 """)
+apps=(root/'src/apps.c').read_text()
+assert 'clock-studio' not in apps and 'font_of(fname)' in apps
+assert 'font(dashboard_regular, size, 12)' in src
+assert 'font(dashboard_regular, size, 24)' in src

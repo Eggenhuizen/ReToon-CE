@@ -25,6 +25,9 @@ if '--no-run' not in sys.argv:
         assert 'nav_info=1' in ui.read_text() and 'dashboard_font=inter' in ui.read_text()
         assert 'night_dim_level=10' in ui.read_text()
         assert save('screen','90||||auto|','80','50','30','10','day')==2
+        assert save('screen','80|50|30|10|night|','80','50','30','10','time')==0
+        assert 'theme_mode=time' in ui.read_text()
+        assert save('screen','80|50|30|10|time|','80','50','30','10','unknown')!=0
         sound=config/'sound.conf'
         assert save('sound','||','50','beep')==0
         for bad in ['../bad','missing','other\nvolume=0','']:
@@ -42,6 +45,12 @@ if '--no-run' not in sys.argv:
             env=dict(os.environ,REQUEST_METHOD='POST',PATH_INFO='/settings/ui',
                      CONTENT_TYPE='application/x-toon',CONTENT_LENGTH=str(len(body)))
             return subprocess.run(['busybox','sh','-c',api],env=env,input=body.encode(),capture_output=True).stdout
+        assert b'200 OK' in theme('theme_mode=time\ntheme_day_from=06:15\ntheme_night_from=22:45\n')
+        for bad in ['theme_mode=unknown','theme_night_from=24:00','theme_day_from=06:60']:
+            assert b'200 OK' not in theme(bad+'\n')
+        assert b'200 OK' in theme('brightness=80\n')
+        for line in ['theme_mode=time','theme_day_from=06:15','theme_night_from=22:45']:
+            assert line in ui.read_text()
         keys = ['theme_'+period+'_'+role for period in ('day','night')
                 for role in ('settings_icon','active_bg')]
         for removed in ('theme_day_nav_active', 'theme_night_preset_active'):
@@ -138,6 +147,8 @@ buttons.Save();
 if(calls.pop().join()!=='sound,||,75,click')throw Error('sound');
 current.result=1;draw();if(buttons.Back||!ceBack()||ceBack())throw Error('back');draw();boxes[4]();draw();buttons.Day();buttons.Save();
 if(calls.pop().join()!=='screen,|||||,80,80,10,10,day')throw Error('screen');
+current.result=1;draw();buttons['By time']();buttons.Save();
+if(calls.pop().join()!=='screen,|||||,80,80,10,10,time')throw Error('time');
 current.session++;current.tileInk="#283040";current.nl=true;el.height=540;draw();boxes[5]();draw();if(lines!==3||arcs!==9||!['0,69','0,70','1,80','Normaal','Verhoogd','Hoog','Dataopslag','43 / 489 MiB · 9% in gebruik','0 / 100 MiB · 0% in gebruik'].every(s=>labels.includes(s)))throw Error('meters');
 if(bars.join()!=='444,39,444')throw Error('used bars');
 function colors(expected){

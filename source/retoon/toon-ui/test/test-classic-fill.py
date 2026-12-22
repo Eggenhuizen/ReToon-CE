@@ -101,3 +101,40 @@ int main(void) {
     }
 }
 """)
+
+# A visual change must leave program and step button placement unchanged.
+assert 'spare / 2 - S(9), S(7)' in classic and 'y + gap - margin' in classic
+assert 'editable = stacked && with_row && !read_only' in classic
+assert 'c->focus_row = classic_digits(' in classic
+step = function(src, 'on_step')
+assert 'c->focus_row && t != previous' in step and 'classic_value(c->focus_row, t)' in step
+assert 'classic_focus(c, false)' in function(src, 'dash_dim')
+assert 'lv_anim_set_delay(&a, 3000)' in function(src, 'classic_focus')
+run(r"""
+#include <assert.h>
+#include <math.h>
+#include <stdbool.h>
+#include <stdio.h>
+#include <string.h>
+typedef char lv_obj_t;
+static char *lv_obj_get_child(char *cells, int i) {return cells+i;}
+static void set_text(char *cell, const char *s) {*cell=*s;}
+""" + function(src, 'classic_value') + r"""
+int main(void) {
+    char cells[]="  . ";
+    const char *expected[]={"20.0","20.5","21.0","21.5"," 9.5"};
+    double values[]={20,20.5,21,21.5,9.5};
+    for(int i=0;i<5;i++){
+        assert(classic_value(cells, values[i]));
+        assert(!strcmp(cells, expected[i]));
+    }
+    assert(!classic_value(cells, NAN) && !classic_value(cells, -1) && !classic_value(cells, 100));
+}
+""")
+
+assert 'text(c->root, f_small, C_MUTED, tr("Now"))' in classic
+assert 'classic_now(c, room)' in function(src, 'classic_scale')
+assert 'LV_OBJ_FLAG_HIDDEN' in function(src, 'classic_now')
+assert '{ "Now", "Nu" }' in (Path(__file__).parent / '../src/i18n.c').read_text()
+assert 'lv_obj_set_style_text_opa(target_icon, 140, 0)' in classic
+assert 'room == 256 ? 140 : LV_OPA_COVER' in function(src, 'classic_scale')

@@ -14,6 +14,7 @@ document.documentElement.lang = LANG;
 const NL = {
   'The active navigation icon and thermostat preset use the accent colour. Auto follows the theme.': 'Het actieve navigatie-icoon en de gekozen thermostaatstand volgen de accentkleur. Auto volgt het thema.',
   'Settings icons': 'Iconen instellingen', 'Active background': 'Achtergrond selectie',
+  'Invalid theme setting': 'Ongeldige thema-instelling',
   'Invalid theme color': 'Ongeldige themakleur',
   'Enlarge': 'Vergroten',
   'Boiler connection': 'Ketelverbinding', 'Boiler fault': 'Ketelstoring',
@@ -93,11 +94,15 @@ const NL = {
     "Kies een van je dashboards in Home Assistant en welke pagina's je wilt kopiëren. De kopieën kun je daarna zelf aanpassen; in Home Assistant verandert niets.",
   'Show my dashboards': 'Mijn dashboards tonen', 'Close': 'Sluiten', 'Brightness': 'Helderheid',
   'Theme settings': 'Thema instellen', 'Normal (%)': 'Normaal (%)', 'Dimmed (%)': 'Gedimd (%)',
-  'Brightness follows the active theme. Choose Automatic under Theme to switch between day and night. Set dimmed brightness to 0% to turn the screen off when dimmed.':
-    'De helderheid volgt het actieve thema. Kies Automatisch bij Thema om te wisselen tussen dag en nacht. Bij 0% gaat het scherm uit zodra het dimt.', 'Dim after (seconds, 0 = never)': 'Dimmen na (seconden, 0 = nooit)',
+  'Brightness follows the active theme. Choose Automatic or By time under Theme to switch between day and night. Set dimmed brightness to 0% to turn the screen off when dimmed.':
+    'De helderheid volgt het actieve thema. Kies Automatisch of Op tijd bij Thema om te wisselen tussen dag en nacht. Bij 0% gaat het scherm uit zodra het dimt.', 'Dim after (seconds, 0 = never)': 'Dimmen na (seconden, 0 = nooit)',
   'Screen off at night': 'Scherm uit in de nacht', 'Page behaviour': 'Gedrag van de pagina\'s', 'Other': 'Overig', 'Instead of dimming, the screen goes off after the dim time (half a minute when it does not dim). A touch wakes it.': 'In plaats van dimmen gaat het scherm na de dimtijd uit (na een halve minuut als het niet dimt). Een aanraking maakt het wakker.', 'Screen off while the thermostat is on Sleep': 'Scherm uit als de thermostaat op Slapen staat', 'Screen off from': 'Scherm uit van', 'until': 'tot', 'Grey instead of colour while dimmed': 'Grijs in plaats van kleur als het scherm gedimd is',
   'Theme': 'Thema', 'Day': 'Dag', 'Night': 'Nacht', 'Automatic': 'Automatisch',
-  'Day from': 'Dag vanaf', 'Night from': 'Nacht vanaf', 'Colours': 'Kleuren', 'Default colours': 'Standaardkleuren', 'Night is the dark look ReToon always had, Day a light one. Colours chosen for a single card stay as they are.': 'Nacht is de donkere weergave die ReToon altijd had, Dag een lichte. Kleuren die je voor een losse kaart kiest blijven zoals ze zijn.', 'Automatic follows the sun in Home Assistant; without Home Assistant it uses these times.': 'Automatisch volgt de zon in Home Assistant; zonder Home Assistant gebruikt hij deze tijden.', 
+  'Day from': 'Dag vanaf', 'Night from': 'Nacht vanaf', 'Colours': 'Kleuren', 'Default colours': 'Standaardkleuren', 'Night is the dark look ReToon always had, Day a light one. Colours chosen for a single card stay as they are.': 'Nacht is de donkere weergave die ReToon altijd had, Dag een lichte. Kleuren die je voor een losse kaart kiest blijven zoals ze zijn.',
+  'Automatic (Home Assistant)': 'Automatisch (Home Assistant)', 'By time': 'Op tijd',
+  'Follow sunrise and sunset in Home Assistant. If sun data is unavailable, use these times.': 'Volg zonsopkomst en zonsondergang via Home Assistant. Zonder zongegevens gelden deze tijden.',
+  'Switch at these local times, independently of Home Assistant.': 'Wissel op deze lokale tijden, onafhankelijk van Home Assistant.',
+  'Choose different start times for day and night.': 'Kies verschillende begintijden voor dag en nacht.',
   'Background': 'Achtergrond', 'Card background': 'Kaartachtergrond', 'Text color': 'Tekstkleur', 'Accent color': 'Accentkleur',
   'All five shortcuts are in use. Move one to the main bar to free a slot.': 'Alle vijf snelkoppelingen zijn in gebruik. Verplaats er één naar de hoofdbalk om ruimte te maken.',
   'Official updates do not include Community Edition features. Install a matching CE build to keep them.': 'Officiële updates bevatten geen Community Edition-functies. Installeer een bijbehorende CE-versie om ze te behouden.',
@@ -498,7 +503,7 @@ const NL = {
   'Keep a log of thermostat changes': 'Wijzigingen van de thermostaat bijhouden',
   'A line for each change of the target, preset, hold or week program, with where it came from: the screen, the web interface, Home Assistant, an app, or the week program itself. Kept on the Toon, also over a restart. Off by default.': 'Een regel voor elke wijziging van de doeltemperatuur, stand, tijdelijke of vaste keuze of het weekprogramma, met waar die vandaan kwam: het scherm, de webinterface, Home Assistant, een app of het weekprogramma zelf. Bewaard op de Toon, ook na een herstart. Standaard uit.',
   'Show the log': 'Log tonen', 'Nothing logged yet.': 'Nog niets bijgehouden.', 'The log is off.': 'Het bijhouden staat uit.',
-  'Dashboard font': 'Dashboardlettertype', 'Preview only. Saving a different font restarts the display. Clocks keep their own font.': 'Voorbeeld. Alleen als je een ander lettertype opslaat, herstart het scherm. Klokken behouden hun eigen lettertype.',
+  'Dashboard font': 'Dashboardlettertype', 'Preview only. Saving a different font restarts the display. This font applies to text and numbers on the Toon, including apps.': 'Voorbeeld. Alleen als je een ander lettertype opslaat, herstart het scherm. Dit lettertype geldt voor tekst en cijfers op de Toon, ook in apps.',
   'Loading preview…': 'Voorbeeld laden…', 'Preview unavailable': 'Voorbeeld niet beschikbaar',
   'Living room': 'Woonkamer', '20.5 °C': '20,5 °C',
 };

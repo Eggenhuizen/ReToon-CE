@@ -123,6 +123,13 @@ read_conf() {	# allowed keys...
 		line=$(grep -m 1 "^$key=" $tmp.in)
 		# Older clients omit these overrides. Only an explicit auto clears one.
 		case "$key" in
+		theme_mode|theme_day_from|theme_night_from)
+			[ -n "$line" ] || line=$(grep -m 1 "^$key=" "$conf" 2>/dev/null || :)
+			case "$line" in
+			""|theme_mode=day|theme_mode=night|theme_mode=auto|theme_mode=time) ;;
+			theme_*_from=[01][0-9]:[0-5][0-9]|theme_*_from=2[0-3]:[0-5][0-9]) ;;
+			*) rm -f "$tmp" "$tmp.in"; fail "Invalid theme setting" ;;
+			esac ;;
 		dim_night|night_dim_level|night_brightness)
 			# Other forms and older clients may omit the night settings.
 			[ -n "$line" ] || line=$(grep -m 1 "^$key=" "$conf" 2>/dev/null || :)

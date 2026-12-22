@@ -11,7 +11,7 @@ assert 'lv_obj_set_style_text_opa(c->act_icon, idle ? LV_OPA_TRANSP : LV_OPA_COV
 assert 'mdi:radiator' not in src and 'c->radiator' not in src
 assert 'mdi(cooling ? "mdi:snowflake" : "mdi:fire", "")' in src
 for icon in ('target_icon', 'c->act_icon'):
-    assert f'lv_obj_set_width({icon}, S(26))' in src
+    assert f'lv_obj_set_width({icon}, S(32))' in src
     assert f'lv_obj_set_style_text_align({icon}, LV_TEXT_ALIGN_CENTER, 0)' in src
 assert 'lv_obj_set_size(c->action, w - 2 * S(62), lv_font_get_line_height(f_body))' in src
 run("""
@@ -46,9 +46,9 @@ int main(void){
     char label[32];
     struct card c={1,"toon.thermostat"};
     target_text(&c,label,sizeof(label),20);
-    assert(!strcmp(label,"20°C"));
+    assert(!strcmp(label,"20°"));
     target_text(&c,label,sizeof(label),20.5);
-    assert(!strcmp(label,"20.5°C"));
+    assert(!strcmp(label,"20.5°"));
     c.classic=0;
     target_text(&c,label,sizeof(label),20);
     assert(!strcmp(label,"20.0°"));

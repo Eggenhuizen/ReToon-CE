@@ -422,7 +422,7 @@ static double next_setpoint(const char *preset, bool cool)
 static void format_next(char *out, size_t size, const char *at, double degrees)
 {
 	char temp[24];
-	snprintf(temp, sizeof(temp), degrees == round(degrees) ? "%.0f°C" : "%.1f°C", degrees);
+	snprintf(temp, sizeof(temp), degrees == round(degrees) ? "%.0f°" : "%.1f°", degrees);
 	snprintf(out, size, tr("At %s set to %s"), at, temp);
 }
 
