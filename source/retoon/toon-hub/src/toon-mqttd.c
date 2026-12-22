@@ -344,13 +344,15 @@ static FILE *text_file(const char *text)
 /*
  * While one round of values is made, each state is read once and the values
  * come from that copy: some thirty values out of the same few states was the
- * larger part of this program's work on a Toon 1.
+ * larger part of this program's work on a Toon 1. Per thread: only the main
+ * loop makes rounds, the links' own threads read the states directly.
  */
 static struct snap {
 	const char *path;
 	char *text;		/* NULL: no such state */
 } snaps[12];
-static int snapping, nsnaps;
+static __thread int snapping;
+static int nsnaps;
 
 static void snap_begin(void)
 {
@@ -1223,12 +1225,17 @@ static void meter_publish(int all)
 	}
 }
 
+/* the round of values, and the announcement when a link comes up (from that
+   link's own thread): one at a time */
+static pthread_mutex_t round_lock = PTHREAD_MUTEX_INITIALIZER;
+
 static void publish_states(int all)
 {
 	static char lim_sent[48] = "-";
 	char topic[160], value[96], lim[48];
 	unsigned int i;
 
+	pthread_mutex_lock(&round_lock);
 	snap_begin();
 	/* the installation's hot water limits came (or changed) after the
 	   announcement: announce again, with them */
@@ -1267,6 +1274,7 @@ static void publish_states(int all)
 			page_discovery();
 	}
 	snap_end();
+	pthread_mutex_unlock(&round_lock);
 }
 
 /* who the next boiler command comes from, for the thermostat's change log:
@@ -1524,7 +1532,9 @@ static void on_connect(struct mosquitto *m, void *arg, int rc)
 			snprintf(topic, sizeof(topic), "%s/status", idbase);
 			mosquitto_publish(m, NULL, topic, 0, NULL, 0, true);
 		}
+		pthread_mutex_lock(&round_lock);
 		publish_discovery();
+		pthread_mutex_unlock(&round_lock);
 		snprintf(topic, sizeof(topic), "%s/status", base);
 		publish(l, topic, "online", 1);
 	}

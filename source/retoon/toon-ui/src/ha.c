@@ -9,6 +9,7 @@
  * (verify=1 in ha.conf), since most local installations sign their own.
  */
 #include <arpa/inet.h>
+#include <ctype.h>
 #include <errno.h>
 #include <fcntl.h>
 #include <netinet/in.h>
@@ -626,6 +627,22 @@ static void on_result(cJSON *m)
 	}
 }
 
+/* as Home Assistant checks them: one id that is not valid (a typing error, a
+   statistic of the energy settings such as "tibber:energy_x") and it refuses
+   the whole subscription */
+static bool valid_id(const char *id)
+{
+	const char *dot = strchr(id, '.'), *p;
+
+	if (!dot || dot == id || !dot[1] || strchr(dot + 1, '.') || strstr(id, "__") ||
+	    id[0] == '_' || dot[-1] == '_' || dot[1] == '_' || id[strlen(id) - 1] == '_')
+		return false;
+	for (p = id; *p; p++)
+		if (*p != '.' && *p != '_' && !islower((unsigned char)*p) && !isdigit((unsigned char)*p))
+			return false;
+	return true;
+}
+
 static void subscribe(void)
 {
 	cJSON *o = cJSON_CreateObject(), *ids, *e_dbg;
@@ -638,7 +655,7 @@ static void subscribe(void)
 	cJSON_AddStringToObject(o, "type", "subscribe_entities");
 	ids = cJSON_AddArrayToObject(o, "entity_ids");
 	for (e = entities; e; e = e->next)
-		if (e->wanted && !is_local(e->id) && !is_mqtt(e->id)) {
+		if (e->wanted && !is_local(e->id) && !is_mqtt(e->id) && valid_id(e->id)) {
 			cJSON_AddItemToArray(ids, cJSON_CreateString(e->id));
 			n++;
 		}
@@ -674,7 +691,8 @@ static void follow_send(void)
 	cJSON_AddStringToObject(o, "type", "subscribe_entities");
 	ids = cJSON_AddArrayToObject(o, "entity_ids");
 	for (int i = 0; i < nfollow; i++)
-		cJSON_AddItemToArray(ids, cJSON_CreateString(follow_ids[i]));
+		if (valid_id(follow_ids[i]))
+			cJSON_AddItemToArray(ids, cJSON_CreateString(follow_ids[i]));
 	DBG("ha: follow id %d, %d entities", follow_sub, nfollow);
 	send_json(o);
 }
