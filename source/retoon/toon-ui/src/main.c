@@ -122,7 +122,7 @@ const lv_font_t *clock_date_font(void)
 	static lv_font_t *date;
 
 	if (!date)
-		date = font("Inter-Medium.ttf", S(32), 48);
+		date = font("Inter-Medium.ttf", S(30), 48);
 	return date ? date : f_mid;
 }
 
@@ -374,7 +374,7 @@ static void info_line(lv_obj_t *parent, int y, const char *key, const char *valu
 	lv_obj_set_pos(l, S(300), y);
 }
 
-const char ce_suffix[] = "-rc15";
+const char ce_suffix[] = "-rc16";
 
 void info_open(void)
 {
