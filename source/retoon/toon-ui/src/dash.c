@@ -1436,6 +1436,12 @@ static lv_color_t home_selection_fill(void)
 	return lv_color_mix(lv_color_hex(accent), lv_color_hex(C_SIDEBAR), opacity);
 }
 
+/* Move the outer edges inward, leaving the central gap and narrow cards intact. */
+static int classic_step_inset(int width, int height)
+{
+	return LV_CLAMP(0, width - 2 * height, height);
+}
+
 static void classic_step_feedback(lv_obj_t *button, int width, int height)
 {
 	/* Inset only the painted background. Preserve the label center and full hit area. */
@@ -2429,15 +2435,20 @@ static lv_obj_t *thermostat_classic(lv_obj_t *parent, cJSON *cfg, const char *en
 		bot -= 2 * CL_BTN + 2 * CL_GAP;
 	bot -= CL_STEP;
 	int step_width = (w - S(28) - CL_GAP) / 2;
+	int step_inset = own ? classic_step_inset(step_width, CL_STEP) : 0;
+	step_width -= step_inset;
 	c->steps = box(c->root, w - S(28), CL_STEP);
 	lv_obj_set_pos(c->steps, S(14), bot);
 	for (int dir = -1; dir <= 1; dir += 2) {
 		b = small_button(c->steps, dir < 0 ? "−" : "+", f_mid);
 		lv_obj_set_size(b, step_width, CL_STEP);
-		lv_obj_align(b, dir < 0 ? LV_ALIGN_LEFT_MID : LV_ALIGN_RIGHT_MID, 0, 0);
+		lv_obj_align(b, dir < 0 ? LV_ALIGN_LEFT_MID : LV_ALIGN_RIGHT_MID, -dir * step_inset, 0);
 		lv_obj_set_user_data(b, (void *)(intptr_t)dir);
-		if (own)
+		if (own) {
 			classic_step_feedback(b, step_width, CL_STEP);
+			/* The middle of the glyphs sits below the middle of the font line. */
+			lv_obj_align(lv_obj_get_child(b, 0), LV_ALIGN_CENTER, 0, -S(4));
+		}
 		lv_obj_add_event_cb(b, on_step, LV_EVENT_CLICKED, c);
 		lv_obj_set_style_opa(b, LV_OPA_40, LV_STATE_DISABLED);	/* locked */
 	}

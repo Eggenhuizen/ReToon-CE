@@ -5,6 +5,10 @@ from test_support import function, run
 
 src = (Path(__file__).parent / '../src/dash.c').read_text()
 assert 'lv_obj_set_style_bg_color(b, home_selection_fill(), LV_STATE_CHECKED)' in src
+classic = function(src, 'thermostat_classic')
+assert 'step_width -= step_inset;' in classic
+assert '-dir * step_inset, 0)' in classic
+assert 'lv_obj_align(lv_obj_get_child(b, 0), LV_ALIGN_CENTER, 0, -S(4))' in classic
 options = function(src, 'set_options')
 assert '!classic_preset(c)' in options
 block = options.split('if (classic_preset(c)) {')[1].split('} else if')[0]
@@ -15,6 +19,7 @@ run(r"""
 struct card { bool classic; const char *ent, *feature; };
 typedef unsigned lv_color_t;
 typedef struct { unsigned bg, filter; int radius, dx, dy; } lv_obj_t;
+#define LV_CLAMP(lo,x,hi) ((x)<(lo)?(lo):(x)>(hi)?(hi):(x))
 #define LV_RADIUS_CIRCLE 32767
 #define lv_obj_set_style_radius(o,v,state) ((o)->radius=(v))
 #define lv_obj_set_style_transform_width(o,v,state) ((o)->dx=(v))
@@ -35,7 +40,7 @@ static bool day;
 #define lv_obj_set_style_color_filter_opa(o,v,state) do { assert((state)==LV_STATE_PRESSED); (o)->filter=(v); } while(0)
 #define lv_obj_set_style_border_width(o,width,state) border=(width)
 #define lv_obj_set_style_text_color(o,col,state) fg=(col)
-""" + function(src, 'home_selection_fill') + function(src, 'classic_step_feedback') + function(src, 'classic_preset') + r"""
+""" + function(src, 'home_selection_fill') + function(src, 'classic_step_inset') + function(src, 'classic_step_feedback') + function(src, 'classic_preset') + r"""
 #undef lv_obj_set_style_bg_color
 #define lv_obj_set_style_bg_color(o,col,state) bg=(col)
 int main(void) {
@@ -46,6 +51,10 @@ int main(void) {
     assert(home_selection_fill()==0xffee60u*1000u+200u+60u);
     accent_value=1;
     for (int h=36; h<=48; h+=12) for (int w=32; w<=256; w++){
+        int inset=classic_step_inset(w,h);
+        assert(inset>=0 && inset<=h);
+        assert(w<=2*h ? inset==0 : w-inset>=2*h);
+        if(w>=3*h) assert(inset==h);
         lv_obj_t step={.filter=35};
         classic_step_feedback(&step,w,h);
         assert(step.bg==1260 && step.filter==0 && step.radius==LV_RADIUS_CIRCLE);
