@@ -474,7 +474,8 @@ function sizeRules(c) {
   let auto = 2, min = [2, 1], max = [12, 16], fixed = false;
   if (t === 'tile') {
     auto = (c.features || []).some(f => f.type && FEATURES[f.type]) ? 2 : 1;
-    min = [2, auto];
+    /* one column: only the icon, in the colour of its state (or, filled, the value) */
+    min = [auto > 1 ? 2 : 1, auto];
   } else if (t === 'heading') {
     auto = 1; fixed = true;
   } else if (t === 'thermostat') {
@@ -513,6 +514,7 @@ function placeCard(e, c) {
   e.style.gridColumn = `${p.x + 1} / span ${p.w}`;
   e.style.gridRow = `${p.y + 1} / span ${p.h}`;
   e.classList.toggle('one', p.h === 1);
+  e.classList.toggle('slim', p.w === 1);
   if (e.size) e.size.textContent = `${p.w} × ${p.h}`;
 }
 

@@ -1640,8 +1640,15 @@ static void card_update(void *user)
 		lv_obj_set_style_bg_color(c->icon_bg, lv_color_hex(col), 0);
 	if (c->state) {
 		fmt_state(e, domain, buf, sizeof(buf));
-		if (c->fill_h)
+		if (c->fill_h) {
+			/* a number too wide in the smallest font: without its unit */
+			char *unit = strchr(buf, ' ');
+
+			if (unit && (isdigit((unsigned char)buf[0]) || buf[0] == '-') &&
+			    text_w(buf, f_small) > c->fill_w)
+				*unit = 0;
 			fill_font(c, buf);
+		}
 		set_text(c->state, buf);
 	}
 
@@ -1915,6 +1922,7 @@ static lv_obj_t *tile(lv_obj_t *parent, cJSON *cfg, const char *entity, int w)
 	struct card *c = new_card(cfg, entity);
 	cJSON *f, *hide = cJSON_GetObjectItemCaseSensitive(cfg, "hide_state");
 	bool fill = is_fill(cfg);
+	bool narrow = w < S(110);	/* one column: only the icon, its colour the state */
 	int h = fill && fit_h ? fit_h : TILE_H, y = TILE_H - 4;
 	int dy = (TILE_H - S(66)) / 2;	/* laid out for 66: the middle of the real height */
 	lv_obj_t *o;
@@ -1948,12 +1956,12 @@ static lv_obj_t *tile(lv_obj_t *parent, cJSON *cfg, const char *entity, int w)
 		/* too narrow for an icon next to the value: the value alone */
 		bool show_icon = !cJSON_IsFalse(cJSON_GetObjectItemCaseSensitive(cfg, "show_icon")) &&
 				 !(one_row && w < S(150));
-		bool show_name = !one_row && !cJSON_IsFalse(cJSON_GetObjectItemCaseSensitive(cfg, "show_name"));
+		bool show_name = !one_row && !narrow && !cJSON_IsFalse(cJSON_GetObjectItemCaseSensitive(cfg, "show_name"));
 		int top = show_name || (show_icon && !one_row) ? S(60) : S(8), x = S(14);
 
 		if (show_icon) {
 			c->icon_bg = box(c->root, S(40), S(40));
-			lv_obj_set_pos(c->icon_bg, S(11), S(11));
+			lv_obj_set_pos(c->icon_bg, narrow ? (w - S(40)) / 2 : S(11), S(11));
 			lv_obj_set_style_radius(c->icon_bg, S(20), 0);
 			lv_obj_set_style_bg_opa(c->icon_bg, 50, 0);
 			lv_obj_remove_flag(c->icon_bg, LV_OBJ_FLAG_CLICKABLE);
@@ -1986,7 +1994,7 @@ static lv_obj_t *tile(lv_obj_t *parent, cJSON *cfg, const char *entity, int w)
 	}
 
 	c->icon_bg = box(c->root, S(44), S(44));
-	lv_obj_set_pos(c->icon_bg, S(11), S(11) + dy);
+	lv_obj_set_pos(c->icon_bg, narrow ? (w - S(44)) / 2 : S(11), S(11) + dy);
 	lv_obj_set_style_radius(c->icon_bg, S(22), 0);
 	lv_obj_set_style_bg_opa(c->icon_bg, 50, 0);
 	/* a plain object takes taps itself: let them reach the card (a 1x1
@@ -2001,6 +2009,11 @@ static lv_obj_t *tile(lv_obj_t *parent, cJSON *cfg, const char *entity, int w)
 	uint32_t cn = dash_color(jstr(cfg, "name_color"), C_TEXT);
 	uint32_t cs = dash_color(jstr(cfg, "state_color"), C_MUTED);
 
+	if (narrow) {
+		c->feature = NULL;	/* no room for its control */
+		finish(c);
+		return c->root;
+	}
 	c->name = text(c->root, fn, cn, "");
 	lv_label_set_long_mode(c->name, LV_LABEL_LONG_DOT);
 	if (!cJSON_IsTrue(hide)) {
