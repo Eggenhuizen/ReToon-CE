@@ -1,3 +1,4 @@
+/* Modified by ReToon CE, 2026-12-20, 2026-12-22. Translate schedule status and upcoming temperatures. */
 /* The screen in Dutch (the default) or English: CONFIG_DIR/language holds
  * "lang=en" or "lang=nl". The texts in the code are English; tr() gives the
  * Dutch one from the table below, or the English text when the language is

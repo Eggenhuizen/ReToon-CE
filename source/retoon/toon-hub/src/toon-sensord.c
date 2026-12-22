@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
+/* Modified by ReToon CE, 2026-12-22. Fall back to the sensor type on Toon 1. */
 /*
  * toon-sensord: room climate of the Toon 2, for everything else to read.
  *

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
+/* Modified by ReToon CE, 2026-12-22. Show the CE logo on display restarts. */
 /*
  * toon-splash: what the panel shows while the system starts - the name on a
  * dark blue backdrop and a progress bar, drawn straight on the framebuffer.

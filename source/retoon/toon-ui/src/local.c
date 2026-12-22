@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
+/* Modified by ReToon CE, 2026-12-22. Read scheduled temperatures and boiler status. */
 /*
  * toon-ui: the unit's own measurements and controls as "toon.*" entities, so
  * the same cards show them and they keep working without Home Assistant.

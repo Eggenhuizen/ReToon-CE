@@ -1,3 +1,4 @@
+/* Modified by ReToon CE, 2026-12-22. Support sound previews in CE Settings. */
 /*
  * A short sound when a tap does something: sound.conf "tap=" off (the
  * standard), click, beep or the name of a WAV file in SOUND_DIR (without

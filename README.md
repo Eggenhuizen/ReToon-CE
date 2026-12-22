@@ -527,3 +527,5 @@ On a physical Toon 2 we opened Temperature Manager from an existing shortcut, ch
 ## Licence
 
 ReToon CE follows [GPL-2.0-or-later](source/COPYING) unless an individual file specifies otherwise. Preserve copyright notices and check the separate terms for fonts, icons, firmware and other dependencies before redistribution.
+
+See [third-party notices](THIRD_PARTY_NOTICES.md) for component credits, licence texts and the origins of the bundled fonts.

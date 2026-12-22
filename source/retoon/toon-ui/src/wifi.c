@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
+/* Modified by ReToon CE, 2026-12-20, 2026-12-22. Open Info and return one level from WiFi details. */
 /*
  * toon-ui: WiFi setup on the screen itself - the one setting that cannot be
  * made from the web interface. It opens by itself when there is no WiFi

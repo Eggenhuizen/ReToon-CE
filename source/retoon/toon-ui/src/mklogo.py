@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Modified by ReToon CE, 2026-12-22. Generate the optional CE splash logo.
 """Make splash-logo.h: the word "ReToon" as a run-length coded coverage map
 for toon-splash.c. Run by hand when the logo changes (needs Pillow):
     python3 mklogo.py ../fonts/Inter-SemiBold.ttf > splash-logo.h
