@@ -117,7 +117,9 @@ Install the optional apps under **Apps → Available**. For schedule editing, gr
 
 ## Versions and updates
 
-### 1.112-rc29
+### 1.112-rc29 · tested on Toon 2
+
+Verified on a physical Toon 2. The running display software and installed files matched this build. The settings service responded and the boiler connection was healthy.
 
 Center the minus and plus symbols vertically and bring the Classic buttons closer together while keeping separate touch areas.
 
