@@ -64,6 +64,10 @@ We verify the source commit because an official release tag can point to an earl
 
 ## Versions and updates
 
+### 1.112-rc11
+
+Show the next scheduled time and temperature beside the Classic program switch. Preserve warnings and temporary overrides. Enlarge the six icons in CE Settings.
+
 ### 1.112-rc10 · tested on Toon 2
 
 Verified on a physical Toon 2. The running display software and installed files matched this build. The settings service responded and the boiler connection was healthy.
