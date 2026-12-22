@@ -559,6 +559,8 @@ On a physical Toon 2 we opened Temperature Manager from an existing shortcut, ch
 
 ## Start contributing
 
+Anyone with a GitHub account can open an issue. Only repository collaborators can open pull requests. If you have a fix, describe it in an issue and remove any private details before sharing examples.
+
 1. Read [CONTRIBUTING.md](CONTRIBUTING.md). Use [CE issues](https://github.com/Eggenhuizen/ReToon-CE/issues) for CE bugs and proposals.
 2. Clone this repository and create a branch from `main`.
 
@@ -576,7 +578,7 @@ On a physical Toon 2 we opened Temperature Manager from an existing shortcut, ch
    ```
 
 4. Follow [steps 3–5 of the build guide](source/README.md#3-toon-2-only-one-firmware-file) for the SDMA firmware, checksum, build and packaging. Substitute your CE checkout and build directory wherever the guide uses upstream paths. Use a distinct local version. Back up your configuration and prepare a recovery path before installing any test image.
-5. Test the change on real hardware and open a focused pull request against **Eggenhuizen/ReToon-CE → main**. Include the model, version, test steps and results.
+5. Collaborators should test the change on real hardware and open a focused pull request against **Eggenhuizen/ReToon-CE → main**. Include the model, version, test steps and results.
 
 ## Find your way around
 

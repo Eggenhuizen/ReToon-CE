@@ -404,7 +404,7 @@ static void info_line(lv_obj_t *parent, int y, const char *key, const char *valu
 	lv_obj_set_pos(l, S(300), y);
 }
 
-const char ce_suffix[] = "-rc12";
+const char ce_version[] = "2.0";
 
 void info_open(void)
 {
@@ -460,7 +460,7 @@ void info_open(void)
 	lv_obj_set_style_text_font(l, f_body, 0);
 	lv_obj_set_style_text_color(l, lv_color_hex(C_MUTED), 0);
 	if (version[0])
-		lv_label_set_text_fmt(l, "%s%s", version, ce_suffix);
+		lv_label_set_text_fmt(l, "%s (ReToon %s)", ce_version, version);
 	else
 		lv_label_set_text(l, tr("own build"));
 	lv_obj_align_to(l, b, LV_ALIGN_OUT_RIGHT_BOTTOM, S(16), 0);
