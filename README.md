@@ -15,8 +15,9 @@ We share the same foundation and have different priorities for the display. Offi
 | Temperature Manager | Choose **Apps → Available → Temperature Manager → Install** and grant access under **Apps → Installed**. Add an App card in the dashboard editor and choose **Temperature Manager**. Put it alone on a page after Home to open it directly. On a shared page, tap the card. |
 | Presets and weekly schedule | Adjust a preset on the display. Preset changes save immediately. Open the weekly schedule to edit a switching time and apply the change. These controls affect your actual heating settings. |
 | Dim now | Tap the moon in the top-right corner of Home to enter the configured dim mode. Tap again to wake. The moon appears on grid dashboards when the top-right cell is free. Night-time screen-off rules still apply. |
-| Fixed shortcuts | In the page editor, choose **Page navigation → Secondary navigation**. Up to five icons stay next to WiFi. Extra shortcuts from imported dashboards appear in the main bar. |
-| Information shortcut | Under **Screen → Other → Secondary navigation**, toggle **Information icon**. Holding WiFi still opens device information, including web login details. Hiding the icon does not restrict access. |
+| Fixed shortcuts | In the page editor, choose **Page navigation → Secondary navigation**. Up to five shortcuts stay beside the system icons. Extra shortcuts from imported dashboards appear in the main bar. |
+| CE Settings | Install **CE Settings** under **Apps → Available**. The nine-square grid opens presets, the weekly schedule, sound, WiFi, display settings and system status. Temperature controls require Temperature Manager with permission. **Close** steps back one level. Under **Sound**, preview the selected tap at the chosen volume before saving. Under **System**, refresh the three load gauges and the bars showing available memory and free data storage. The Guest WiFi QR shortcut stays separate. **Web admin** reveals login details. |
+| Information shortcut | The information toggle under **Screen → Other → Secondary navigation** controls the grid. Without CE Settings it controls the information icon. Hiding the icon does not restrict access. |
 
 ### Web settings
 
@@ -28,7 +29,7 @@ Under **System**, start with **Overview** for the 1, 5 and 15 minute load averag
 
 Starting with **1.110-rc3**, [Temperature Manager](source/retoon/toon-ui/ce-apps/retoon-temperature) is an optional JavaScript app supplied in the CE image. Install it once and explicitly grant permission. The old card ID is preserved. Existing shortcuts show an uninstalled card until you install the app. You can revoke permission or remove the app without deleting presets, the schedule or the card. The web editor and thermostat continue working independently.
 
-The restricted CE API is available only to the verified Temperature Manager package. It does not change the official app interface level. Installation starts with access off. The local package can be installed without access to GitHub.
+The restricted heating API is available only to the verified Temperature Manager package. It does not change the official app interface level. Installation starts with access off. The local package can be installed without access to GitHub.
 
 ## Development and Stable
 
@@ -39,9 +40,9 @@ Both channels are tracked on the local build machine. **Changing a channel never
 | **Development** | The build machine checks official ReToon releases daily. After a successful merge, ARM build and automated tests, it publishes the CE source to `main` with a release candidate tag such as `ce-1.110-rc12`. Development follows that tag. |
 | **Stable** | A maintainer selects a specific candidate for review. It stays fixed even if Development advances. A Stable release requires a review of the hardware tests and monitoring results, followed by explicit approval. It gets its own version, such as `1.110-CE.1`. |
 
-**The first Stable release is pending.** We selected `1.112-rc9` for a week of monitoring on a physical Toon 2. We check for restarts, loss of the boiler connection, memory growth and gaps in the measurements. We also check the controls on the display. A **tested on Toon 2** label in the [release notes](#versions-and-updates) records a hardware check. It does not by itself qualify a build for Stable.
+**The first Stable release is pending.** We selected `1.112-rc16` for a week of monitoring on a physical Toon 2. We check for restarts, loss of the boiler connection, memory growth and gaps in the measurements. We also check the controls on the display. A **tested on Toon 2** label in the [release notes](#versions-and-updates) records a hardware check. It does not by itself qualify a build for Stable.
 
-The current candidate runs on the official ReToon 1.112 base. It includes the card background control, **System → Connections**, on-demand memory and storage rankings, a 32 px date on large digital clocks and an optional expand icon for app cards. The Classic thermostat keeps the temperature in place when the flame disappears at rest.
+The current candidate runs on the official ReToon 1.112 base. It includes the card background control, **System → Connections**, on-demand memory and storage rankings, a 30 px date on large digital clocks and an optional expand icon for app cards. The Classic thermostat keeps the temperature in place when the flame disappears at rest. The setpoint uses regular text above the next scheduled time and temperature. The program switch is read-only while dimmed.
 
 ### Local installation on Toon 2
 
