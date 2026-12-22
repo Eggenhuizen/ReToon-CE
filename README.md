@@ -64,6 +64,10 @@ We verify the source commit because an official release tag can point to an earl
 
 ## Versions and updates
 
+### 1.112-rc14
+
+Align Close at the top right in WiFi and Web admin to match CE Settings and Temperature Manager. Show three load gauges and available memory and storage bars under System. Preview tap sounds at the selected volume before saving.
+
 ### 1.112-rc13
 
 Center the CE Settings icons and captions with lighter day and night colors. Use regular weight for the Classic setpoint and separate it from the schedule.
