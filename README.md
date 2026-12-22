@@ -158,6 +158,10 @@ Install the optional apps under **Apps → Available**. For schedule editing, gr
 
 ## Versions and updates
 
+### 1.118-rc3
+
+Classic uses 50 px stacked buttons and centres the target below the room temperature. The schedule and switch sit closer to the preset buttons.
+
 ### 1.118-rc2
 
 Use the Toon 1 sensor type when the device identifier is incomplete or too long. Temperature readings are unchanged.
