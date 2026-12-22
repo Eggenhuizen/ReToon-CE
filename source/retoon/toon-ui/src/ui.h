@@ -233,7 +233,7 @@ void appbus_unsubscribe(const char *pattern);
 bool appbus_online(void);
 void appbus_poll(appbus_cb cb);
 
-extern const char ce_suffix[];
+extern const char ce_version[];
 bool settings_installed(void);
 void settings_open(void);
 void apps_init(void);

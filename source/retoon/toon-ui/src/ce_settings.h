@@ -114,8 +114,9 @@ static void device_status(JSContext *ctx, JSValue obj)
 		if (fgets(version, sizeof(version), f)) version[strcspn(version, "\r\n")] = 0;
 		fclose(f);
 	}
-	JS_SetPropertyStr(ctx, obj, "version", JS_NewString(ctx, version));
-	JS_SetPropertyStr(ctx, obj, "suffix", JS_NewString(ctx, ce_suffix));
+	JS_SetPropertyStr(ctx, obj, "version", JS_NewString(ctx, ce_version));
+	snprintf(line, sizeof(line), " (ReToon %s)", version);
+	JS_SetPropertyStr(ctx, obj, "suffix", JS_NewString(ctx, line));
 	f = fopen("/proc/loadavg", "r");
 	if (f) {
 		double a,b,c;
