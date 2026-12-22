@@ -146,6 +146,10 @@ Install the optional apps under **Apps → Available**. For schedule editing, gr
 
 ## Versions and updates
 
+### 1.112-rc36
+
+Customize day and night colors for Settings icons, navigation, Classic presets and their lighter selection background. Enlarge the live screen in Pages and tap to control the Toon.
+
 ### 1.112-rc35 · tested on Toon 2
 
 Verified on a physical Toon 2. The running display software and installed files matched this build. The settings service responded and the boiler connection was healthy.
