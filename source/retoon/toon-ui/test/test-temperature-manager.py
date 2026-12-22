@@ -135,8 +135,9 @@ int main(void) {
 mock="""
 let render, buttons=[];
 const retoon={heating:cap, theme:'day',tile(){},screen(fn){render=fn;},update(){}};
-const el={width:992,height:520,text(){},box(){return this;},onClick(){},button(s,o,fn){
+const el={width:992,height:580,text(){},box(){return this;},onClick(){},button(s,o,fn){
  if(o.x<0||o.y<0||o.x+o.w>this.width||o.y+o.h>this.height) throw Error('bounds '+s);
+ if(o.y===0 && (o.h!==48||o.x+o.w>this.width-156))throw Error('close overlap '+s);
  if(s==='Weekly schedule' && (o.x!==288||o.y!==0))throw Error('schedule tab');
  if(s==='Presets' && o.y===0 && o.x!==0)throw Error('presets tab');
  if(s==='Program on'||s==='Program off'){
@@ -153,7 +154,7 @@ function tap(s,n=0){
 """
 steps="""
 tap('+',1); tap('Weekly schedule');
-el.height=480;render(el);el.height=520;
+el.width=768;el.height=540;render(el);el.width=992;el.height=580;
 tap('Mon'); tap('+ Transition');
 for (const d of '0700') tap(d);
 tap('Apply'); tap('07:00'); tap('+ 5 min'); tap('Apply');

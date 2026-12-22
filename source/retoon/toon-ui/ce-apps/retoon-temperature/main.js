@@ -107,8 +107,8 @@ retoon.screen((el, card) => {
   if (page === 'presets' || page === 'week') {
     [presets,program].forEach((title,i)=>{
       const target=i?'week':'presets', x=i*288;
-      if (page===target) label(title,x+12,12,253,'head');
-      else btn(title,x,0,265,()=>go(target));
+      if (page===target) label(title,x+12,10,253,'head');
+      else btn(title,x,0,265,()=>go(target),'card',48);
     });
   }
   if (page === 'presets') {
@@ -139,20 +139,21 @@ retoon.screen((el, card) => {
     let active = -1;
     for (const d of week) if (d.length) active=keys.indexOf(d[d.length-1][1]);
     week.forEach((list,d)=>{
-      const y=92+d*(h<490?45:47);
-      btn(days[d],0,y,90,()=>changeDay(d),'card',44);
+      const pitch=Math.min(56,Math.floor((footer-104)/7));
+      const y=92+d*pitch;
+      btn(days[d],0,y,90,()=>changeDay(d),'card',pitch-4);
       let at=0;
       for (const [clock,key] of list.concat([['24:00',null]])) {
         const end=Math.round(width*minutes(clock)/1440);
         if (end>at) {
-          const block=el.box({x:left+at,y:y+3,w:end-at,h:38,bg:active<0?'card':colors[active]});
+          const block=el.box({x:left+at,y:y+3,w:end-at,h:pitch-10,bg:active<0?'card':colors[active]});
           if (end-at>=104 && active>=0)
-            block.text(names[active],{x:6,y:6,font:'small',color:active===1?'#413400':'#ffffff'});
+            block.text(names[active],{x:6,y:Math.floor((pitch-32)/2),font:'small',color:active===1?'#413400':'#ffffff'});
           at=end;
         }
         if (key) active=keys.indexOf(key);
       }
-      el.box({x:left,y,w:width,h:44}).onClick(()=>changeDay(d));
+      el.box({x:left,y,w:width,h:pitch-4}).onClick(()=>changeDay(d));
     });
     if (!message) keys.forEach((_,i)=>{
       const x=12+slot*i;
@@ -160,8 +161,8 @@ retoon.screen((el, card) => {
       label(names[i],x+28,footer+15,slot-28);
     });
   } else if (page === 'day') {
-    btn(presets,0,0,270,()=>go('presets'));
-    btn(overview,w-238,0,238,()=>go('week'));
+    btn(presets,0,0,265,()=>go('presets'),'card',48);
+    btn(overview,288,0,265,()=>go('week'),'card',48);
     const dw=Math.floor(w/7);
     days.forEach((s,i)=>btn(s,i*dw,70,dw-8,()=>changeDay(i),day===i?'accent':'card'));
     rows.slice(offset,offset+3).forEach(([clock,key],n)=>{
@@ -180,7 +181,7 @@ retoon.screen((el, card) => {
     if (offset) btn('‹',w-226,355,100,()=>{offset-=3;go('day');});
     if (offset+3<rows.length) btn('›',w-110,355,100,()=>{offset+=3;go('day');});
   } else {
-    label(days[day]+'  ·  '+tr('Schakelmoment','Transition'),8,5,w-20,'head');
+    label(days[day]+'  ·  '+tr('Schakelmoment','Transition'),8,10,w-172,'head');
     const shift = delta => {
       edit.clock=time((minutes(edit.clock)+delta+1440)%1440);
       go('edit');

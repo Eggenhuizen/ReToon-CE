@@ -1621,13 +1621,21 @@ static void screen_open(struct app *a, cJSON *cfg)
 	lv_obj_add_flag(screen_win, LV_OBJ_FLAG_CLICKABLE);
 	lv_obj_remove_flag(screen_win, LV_OBJ_FLAG_SCROLLABLE);
 
-	if (a != manager) {
+	bool shared_header = a == manager || a == settings_app;
+	if (!shared_header) {
 		l = lv_label_create(screen_win);
 		lv_obj_set_style_text_font(l, f_head, 0);
 		lv_obj_set_style_text_color(l, lv_color_hex(C_TEXT), 0);
 		lv_label_set_text(l, a->name);
 		lv_obj_set_pos(l, S(24), S(20));
 	}
+
+	/* Both CE apps share the header. Keep the native Close
+	 * button above the app content for drawing and hit testing. */
+	int top = shared_header ? S(8) : S(68);
+	screen_area = plain_box(screen_win);
+	lv_obj_set_size(screen_area, SCREEN_W - S(32), SCREEN_H - top - S(12));
+	lv_obj_set_pos(screen_area, S(16), top);
 
 	b = lv_button_create(screen_win);
 	lv_obj_set_size(b, S(140), S(48));
@@ -1641,9 +1649,6 @@ static void screen_open(struct app *a, cJSON *cfg)
 	lv_label_set_text(l, tr("Close"));
 	lv_obj_center(l);
 
-	screen_area = plain_box(screen_win);
-	lv_obj_set_size(screen_area, SCREEN_W - S(32), SCREEN_H - S(80));
-	lv_obj_set_pos(screen_area, S(16), S(68));
 	draw_screen();
 }
 

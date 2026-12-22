@@ -53,6 +53,7 @@ retoon.screen(el => {
       tr('Opslaan mislukt','Could not save');
   }
   if (!section) {
+    text('CE Settings',8,10,w-172,'head');
     const tiles = [
       ['presets','thermometer',tr('Temperatuurstanden','Presets'),tr('Comfort, Thuis, Slapen, Weg','Comfort, Home, Sleep, Away')],
       ['week','calendar-week',tr('Weekprogramma','Weekly schedule'),tr('Schakelmomenten','Time and preset')],
@@ -61,9 +62,9 @@ retoon.screen(el => {
       ['screen','brightness-6',tr('Scherm','Display'),tr('Helderheid en thema','Brightness and theme')],
       ['status','information-outline',tr('Systeem','System'),tr('Status en versie','Status and version')]
     ];
-    const width = Math.floor((w-48)/3), height = Math.floor((h-108)/2);
+    const width = Math.floor((w-48)/3), height = Math.floor((h-168)/2);
     tiles.forEach(([target,icon,title,sub],i) => {
-      const tile = el.box({x:8+i%3*(width+16),y:8+Math.floor(i/3)*(height+16),w:width,h:height,bg:'card',radius:16});
+      const tile = el.box({x:8+i%3*(width+16),y:68+Math.floor(i/3)*(height+16),w:width,h:height,bg:'card',radius:16});
       tile.icon('mdi:'+icon,{align:'top-mid',y:8,size:height>=200?96:'big',color:retoon.theme==='night'?'#bfccd6':'#8292a0'});
       tile.text(title,{x:12,y:height-85,w:width-24,textAlign:'center',font:'head'});
       tile.text(sub,{x:12,y:height-48,w:width-24,textAlign:'center',font:'body',color:'muted'});
@@ -79,10 +80,10 @@ retoon.screen(el => {
     btn(tr('Webbeheer','Web admin'),w-272,h-64,264,()=>device('admin'));
     return;
   }
-  text(section==='sound'?tr('Geluid','Sound'):section==='screen'?tr('Scherm','Display'):tr('Systeem','System'),8,14,w-16,'head');
+  text(section==='sound'?tr('Geluid','Sound'):section==='screen'?tr('Scherm','Display'):tr('Systeem','System'),8,10,w-172,'head');
   if (section==='status') {
     data = device('status');
-    el.text('ReToon CE '+data.version+data.suffix,{x:w-400,y:16,w:392,font:'body',textAlign:'right',color:'muted'});
+    el.text('ReToon CE '+data.version+data.suffix,{x:w-560,y:12,w:392,font:'body',textAlign:'right',color:'muted'});
     el.box({x:8,y:56,w:w-16,h:258,bg:'card',radius:14});
     text(tr('Gemiddelde belasting','Average load'),26,66,w-52,'body','muted');
     const ink=retoon.theme==='night'?['#55d69a','#ffc45b','#ff707b']:['#117442','#a44900','#ba2336'];

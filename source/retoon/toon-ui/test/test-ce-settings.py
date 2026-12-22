@@ -63,10 +63,10 @@ const retoon={tile(){},screen(fn){render=fn},update(){},device(...args){
  return true;
 }};
 let bars=[],lines=0,labels=[],inkByText={};
-const el={width:992,height:520,text(s,o){labels.push(s);inkByText[s]=o.color},circle(o){if(o.r!==8||o.y!==218)throw Error('hub')},line(points){
+const el={width:992,height:580,text(s,o){labels.push(s);inkByText[s]=o.color},circle(o){if(o.r!==8||o.y!==218)throw Error('hub')},line(points){
  if(points.some((v,i)=>!Number.isFinite(v)||v<0||v>=(i%2?this.height:this.width)))throw Error('meter bounds');
  lines++;
-},icon(s,o){if(o.color!==(retoon.theme==='night'?'#bfccd6':'#8292a0')||o.align!=='top-mid'||o.size!==(this.height>=508?96:'big'))throw Error('icon alignment')},box(o){
+},icon(s,o){if(o.color!==(retoon.theme==='night'?'#bfccd6':'#8292a0')||o.align!=='top-mid'||o.size!==(this.height>=568?96:'big'))throw Error('icon alignment')},box(o){
  if(o.y===422)bars.push(o.w);
  if(o.x<0||o.y<0||o.x+o.w>this.width||o.y+o.h>this.height)throw Error('bounds');
  return this;
@@ -74,7 +74,11 @@ const el={width:992,height:520,text(s,o){labels.push(s);inkByText[s]=o.color},ci
  if(o.x<0||o.y<0||o.x+o.w>this.width||o.y+o.h>this.height)throw Error('bounds '+s);
  buttons[s]=fn;
 }};
-function draw(){buttons={};boxes=[];render(el)}
+function draw(){
+ buttons={};boxes=[];labels=[];render(el);
+ const title=section===null?'CE Settings':section==='sound'?'Sound':section==='screen'?'Display':'Systeem';
+ if(labels[0]!==title || (section && labels.includes('CE Settings')))throw Error('title '+labels[0]);
+}
 """ + (pkg/'main.js').read_text() + """
 draw();if(boxes.length!==6)throw Error('tiles');
 boxes[0]();boxes[1]();boxes[3]();buttons['Web admin']();
@@ -86,7 +90,7 @@ buttons.Save();
 if(calls.pop().join()!=='sound,||,75,click')throw Error('sound');
 current.result=1;draw();if(buttons.Back||!ceBack()||ceBack())throw Error('back');draw();boxes[4]();draw();buttons.Day();buttons.Save();
 if(calls.pop().join()!=='screen,|||||,80,80,10,10,day')throw Error('screen');
-current.session++;current.nl=true;el.height=480;draw();boxes[5]();draw();if(lines!==24||!['0,69','0,70','1,80','Normaal','Verhoogd','Hoog','43 / 489 MiB · 9% in gebruik','0 / 100 MiB · 0% in gebruik'].every(s=>labels.includes(s)))throw Error('meters');
+current.session++;current.nl=true;el.height=540;draw();boxes[5]();draw();if(lines!==24||!['0,69','0,70','1,80','Normaal','Verhoogd','Hoog','43 / 489 MiB · 9% in gebruik','0 / 100 MiB · 0% in gebruik'].every(s=>labels.includes(s)))throw Error('meters');
 if(bars.join()!=='444,39,444')throw Error('used bars');
 function colors(expected){
  if(['Normaal','Verhoogd','Hoog'].some((s,i)=>inkByText[s]!==expected[i])||

@@ -374,7 +374,7 @@ static void info_line(lv_obj_t *parent, int y, const char *key, const char *valu
 	lv_obj_set_pos(l, S(300), y);
 }
 
-const char ce_suffix[] = "-rc23";
+const char ce_suffix[] = "-rc24";
 
 void info_open(void)
 {
