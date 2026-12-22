@@ -8,7 +8,7 @@ ReToon CE is an independent edition of [ReToon](https://github.com/ToonSoftwareC
 
 This project exists thanks to [Igor](https://github.com/IgorYbema) and everyone at [ToonSoftwareCollective](https://github.com/ToonSoftwareCollective). They gave the Toon a second life and made the software open enough for others to build on. We particularly appreciate the care Igor takes with real hardware. He tested our [Classic thermostat layout fix](https://github.com/ToonSoftwareCollective/ReToon-images/pull/37) and [navigation settings](https://github.com/ToonSoftwareCollective/ReToon-images/pull/38) on both generations of the Toon. Those changes shipped in ReToon 1.109 and 1.110.
 
-We share the same foundation and have different priorities for the display. Official ReToon keeps detailed schedule editing in the browser and favours a single navigation bar. We want someone standing at the thermostat to be able to change tomorrow’s heating schedule without reaching for a phone. CE gives us a place to explore that direction and take responsibility for maintaining it. We continue to follow official releases. The CE maintainers handle CE releases, support and design decisions independently.
+We share the same foundation and have different priorities for the display. We want someone standing at the thermostat to be able to change tomorrow’s heating schedule without reaching for a phone and thus making the display more standalone with the core features enabling this hence with the benefits of ReToon. CE gives us a place to explore that direction and take responsibility for maintaining it. We continue to follow official releases. The CE maintainers handle CE releases, support and design decisions independently.
 
 ## Screenshots
 
