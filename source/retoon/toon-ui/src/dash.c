@@ -2463,7 +2463,7 @@ static lv_obj_t *thermostat_classic(lv_obj_t *parent, cJSON *cfg, const char *en
 		text(row, i_small, C_TEXT, mdi("mdi:target", tr("Target")));
 	else
 		text(row, f_head, C_TEXT, tr("Target"));
-	c->target = text(row, f_head, C_TEXT, "–");
+	c->target = text(row, own ? f_body : f_head, C_TEXT, "–");
 	if (own) {
 		/* Keep the target row stable when heating starts and stops. */
 		lv_obj_t *icons = box(row, S(44), CL_TARGET);
@@ -2476,6 +2476,8 @@ static lv_obj_t *thermostat_classic(lv_obj_t *parent, cJSON *cfg, const char *en
 		c->act_icon = text(row, i_small, C_MUTED, "");
 	}
 	y += CL_TARGET;
+	if (own)
+		y += LV_CLAMP(0, spare / 2 - S(9), S(8));
 
 	bool show_program = own && with_row;
 	int hit = show_program ? S(38) : CL_INFO;

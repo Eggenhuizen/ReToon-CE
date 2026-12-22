@@ -56,9 +56,9 @@ retoon.screen(el => {
     const width = Math.floor((w-48)/3), height = Math.floor((h-108)/2);
     tiles.forEach(([target,icon,title,sub],i) => {
       const tile = el.box({x:8+i%3*(width+16),y:8+Math.floor(i/3)*(height+16),w:width,h:height,bg:'card',radius:16});
-      tile.icon('mdi:'+icon,{x:12,y:6,size:height>=200?96:'big',color:retoon.theme==='night'?'#ffcd60':'#135991'});
-      tile.text(title,{x:20,y:height-85,w:width-32,font:'head'});
-      tile.text(sub,{x:20,y:height-48,w:width-32,font:'body',color:'muted'});
+      tile.icon('mdi:'+icon,{align:'top-mid',y:8,size:height>=200?96:'big',color:retoon.theme==='night'?'#ffe098':'#3989bd'});
+      tile.text(title,{x:12,y:height-85,w:width-24,textAlign:'center',font:'head'});
+      tile.text(sub,{x:12,y:height-48,w:width-24,textAlign:'center',font:'body',color:'muted'});
       tile.onClick(()=>{
         if (['sound','screen','status'].includes(target)) go(target);
         else if (!device(target)) {

@@ -59,7 +59,7 @@ const retoon={tile(){},screen(fn){render=fn},update(){},device(...args){
  if(args[0]==='status')return {version:'test',suffix:'test'};
  return true;
 }};
-const el={width:992,height:520,text(){},icon(){},box(o){
+const el={width:992,height:520,text(){},icon(s,o){if(o.align!=='top-mid'||o.size!==(this.height>=508?96:'big'))throw Error('icon alignment')},box(o){
  if(o.x<0||o.y<0||o.x+o.w>this.width||o.y+o.h>this.height)throw Error('bounds');
  return this;
 },onClick(fn){boxes.push(fn)},button(s,o,fn){
