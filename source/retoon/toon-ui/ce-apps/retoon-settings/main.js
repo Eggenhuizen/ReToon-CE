@@ -78,8 +78,7 @@ retoon.screen(el => {
         }
       });
     });
-    text(message,10,h-50,w-300,'body','muted');
-    btn(tr('Webbeheer','Web admin'),w-272,h-64,264,()=>device('admin'));
+    text(message,10,h-50,w-20,'body','muted');
     return;
   }
   text(section==='sound'?tr('Geluid','Sound'):section==='screen'?tr('Scherm','Display'):tr('Systeem','System'),50,10,w-214,'head');

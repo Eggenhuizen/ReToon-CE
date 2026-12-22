@@ -97,8 +97,8 @@ function draw(){
 }
 """ + (pkg/'main.js').read_text() + """
 draw();if(boxes.length!==6)throw Error('tiles');
-boxes[0]();boxes[1]();boxes[3]();buttons['Web admin']();
-if(calls.map(c=>c[0]).join()!=='presets,week,wifi,admin')throw Error('launch');
+boxes[0]();boxes[1]();boxes[3]();if(buttons['Web admin'])throw Error('duplicate admin');
+if(calls.map(c=>c[0]).join()!=='presets,week,wifi')throw Error('launch');
 boxes[2](); draw();buttons.Preview();if(preview)throw Error('off preview');
 buttons['+']();buttons['>']();draw();buttons.Preview();preview();
 if(calls.pop().join()!=='preview,click,75')throw Error('preview');
@@ -118,7 +118,7 @@ if(buttons.Vernieuwen||buttons.Refresh)throw Error('manual refresh');
 draw();
 colors(['#55d69a','#ffc45b','#ff707b']);
 if(calls.filter(c=>c[0]==='status').length!==2||lines!==48)throw Error('refresh');
-if(buttons.Terug||!ceBack()||ceBack())throw Error('terug');draw();buttons.Webbeheer();
+if(buttons.Terug||!ceBack()||ceBack())throw Error('terug');draw();if(buttons.Webbeheer)throw Error('duplicate beheer');
 """
 q=Path(os.environ['QUICKJS_DIR'])
 run(r"""

@@ -8,7 +8,7 @@ static bool from_settings;
 static bool status_visible, status_paused;
 static uint32_t status_sampled;
 static int settings_session, saving_session, save_result;
-static enum { CE_NONE, CE_WIFI, CE_ADMIN, CE_PRESETS, CE_WEEK } launch;
+static enum { CE_NONE, CE_WIFI, CE_PRESETS, CE_WEEK } launch;
 
 bool settings_installed(void)
 {
@@ -45,7 +45,6 @@ static void settings_launch(void)
 	launch = CE_NONE;
 	if (!target || !settings_active()) return;
 	if (target == CE_WIFI) wifi_open(false);
-	else if (target == CE_ADMIN) info_open();
 	else if (manager && !manager->failed) {
 		cJSON *cfg = cJSON_CreateObject();
 		if (target == CE_WEEK) cJSON_AddStringToObject(cfg, "start", "week");
@@ -188,7 +187,6 @@ static JSValue device_api(JSContext *ctx, JSValueConst self, int argc, JSValueCo
 		result = JS_NewBool(ctx,tapsound_preview(args[1],atoi(args[2])));
 	} else if (argc==1) {
 		if (!strcmp(op,"wifi")) launch = CE_WIFI;
-		else if (!strcmp(op,"admin")) launch = CE_ADMIN;
 		else if (manager && !manager->failed && !strcmp(op,"week")) launch = CE_WEEK;
 		else if (manager && !manager->failed && !strcmp(op,"presets")) launch = CE_PRESETS;
 		else goto done;
