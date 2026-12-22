@@ -65,7 +65,9 @@ We verify the source commit because an official release tag can point to an earl
 
 ## Versions and updates
 
-### 1.112-rc20
+### 1.112-rc20 · tested on Toon 2
+
+Verified on a physical Toon 2. The running display software and installed files matched this build. The settings service responded and the boiler connection was healthy.
 
 Show used memory and occupied data storage in CE Settings and the web overview. Match the bars to the used percentages and exclude reserved filesystem blocks. Match the three load gauges to the web overview.
 
