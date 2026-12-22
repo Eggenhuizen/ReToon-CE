@@ -291,6 +291,7 @@ const char *ha_status(void) { return status; }
    (/var/log/messages, "toon-ui:"). Checked every few seconds; a restart of
    the Toon removes it. */
 static int sub_id = -1;
+static bool sub_first;		/* its first event, with every state there is, is still to come */
 static uint32_t t_dbg_check, t_last_event, n_events;
 
 static int ent_binds(struct entity *e)
@@ -632,6 +633,7 @@ static void subscribe(void)
 	int n = 0;
 
 	sub_id = next_id;
+	sub_first = true;
 	cJSON_AddNumberToObject(o, "id", next_id++);
 	cJSON_AddStringToObject(o, "type", "subscribe_entities");
 	ids = cJSON_AddArrayToObject(o, "entity_ids");
@@ -764,6 +766,26 @@ static void on_event(cJSON *ev)
 	ent_flush();
 }
 
+/*
+ * The first event of the subscription has every entity that exists. One that
+ * is not in it is gone (a sensor taken out of Home Assistant while the link
+ * was down): its value from before must not stay, a thermostat may use it.
+ */
+static void forget_missing(cJSON *ev)
+{
+	cJSON *a = cJSON_GetObjectItemCaseSensitive(ev, "a");
+	struct entity *e;
+
+	if (!cJSON_IsObject(a))
+		return;
+	sub_first = false;
+	for (e = entities; e; e = e->next)
+		if (e->wanted && e->state && !is_local(e->id) && !is_mqtt(e->id) &&
+		    !cJSON_GetObjectItemCaseSensitive(a, e->id))
+			ent_set(e, "unavailable");
+	ent_flush();
+}
+
 static void on_message(const char *text, size_t len)
 {
 	cJSON *m = cJSON_ParseWithLength(text, len), *t;
@@ -790,7 +812,12 @@ static void on_message(const char *text, size_t len)
 	} else if (!strcmp(type, "auth_invalid")) {
 		drop("Home Assistant refused the login", 60);
 	} else if (!strcmp(type, "event")) {
-		on_event(cJSON_GetObjectItemCaseSensitive(m, "event"));
+		cJSON *id = cJSON_GetObjectItemCaseSensitive(m, "id");
+		cJSON *ev = cJSON_GetObjectItemCaseSensitive(m, "event");
+
+		on_event(ev);
+		if (sub_first && cJSON_IsNumber(id) && id->valueint == sub_id)
+			forget_missing(ev);
 	} else if (!strcmp(type, "result")) {
 		if (dbg) {
 			cJSON *id = cJSON_GetObjectItemCaseSensitive(m, "id");

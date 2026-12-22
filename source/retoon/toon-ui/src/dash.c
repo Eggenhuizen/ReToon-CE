@@ -44,6 +44,7 @@ struct card {
 	cJSON *feat;			/* its settings in the card (in cfg) */
 	char sig[256];			/* the options the buttons were built for */
 	lv_obj_t *gauge, *needle;	/* a gauge card: its ring, its needle (or NULL) */
+	bool fill_set;			/* ... its font was chosen */
 	int fill_y, fill_w, fill_h;	/* a tile with state_size "fill": the value's room */
 	bool held;			/* a long press opened a window: skip the tap */
 	struct card *next;
@@ -1538,41 +1539,73 @@ static void set_options(struct card *c, cJSON *options, const char *current)
 
 static void gauge_update(struct card *c, struct entity *e);
 
+static int text_w(const char *txt, const lv_font_t *f)
+{
+	lv_point_t sz;
+
+	lv_text_get_size(&sz, txt, f, 0, 0, LV_COORD_MAX, LV_TEXT_FLAG_NONE);
+	return sz.x;
+}
+
 /*
  * A tile with state_size "fill": the value as large as its room allows, in
- * the clock's digits (InterDisplay Light, any size: clock_font); smaller
- * than f_big, the largest of the standard fonts that fits.
+ * the clock's digits (InterDisplay Light, any size: clock_font); below
+ * f_mid's size the largest of the standard fonts that fits.
  */
 static void fill_font(struct card *c, const char *txt)
 {
-	lv_point_t sz;
-	lv_font_t *f = f_big;
-	int size;
+	lv_font_t *const std[] = { f_mid, f_head, f_body, f_small };
+	const lv_font_t *old = lv_obj_get_style_text_font(c->state, 0);
+	lv_font_t *f = NULL;
+	int w, size, lh;
 
-	lv_text_get_size(&sz, txt, f_big, 0, 0, LV_COORD_MAX, LV_TEXT_FLAG_NONE);
+	if (c->fill_set && !strcmp(lv_label_get_text(c->state), txt))
+		return;
+	c->fill_set = true;
+	/* give the old size back first: the new one may need its place */
+	lv_obj_set_style_text_font(c->state, f_big, 0);
+	clock_font_put(old);
+
 	/* f_big is the same face at S(78): widths grow with the size */
-	size = LV_MIN(c->fill_h * 10 / 12, sz.x > 0 ? (int)((int64_t)c->fill_w * S(78) / sz.x) : c->fill_h);
-	size -= size % S(8);		/* fewer sizes to keep */
-	if (size > S(78) + S(8)) {
-		if (!(f = clock_font(size)))
-			f = f_big;
-	} else if (size < S(78)) {
-		lv_font_t *const smaller[] = { f_mid, f_head, f_body, f_small };
-
-		f = f_small;
-		for (unsigned i = 0; i < sizeof(smaller) / sizeof(smaller[0]); i++) {
-			lv_text_get_size(&sz, txt, smaller[i], 0, 0, LV_COORD_MAX, LV_TEXT_FLAG_NONE);
-			if (sz.x <= c->fill_w && lv_font_get_line_height(smaller[i]) <= c->fill_h) {
-				f = smaller[i];
+	w = text_w(txt, f_big);
+	size = c->fill_h * 10 / 12;
+	if (w > 0)
+		size = LV_MIN(size, (int)((int64_t)c->fill_w * S(78) / w));
+	if (size >= S(78) && size < S(88)) {
+		f = f_big;
+	} else {
+		/* steps of S(8): fewer sizes to keep. Each glyph's width is rounded,
+		   so measure, and go a step down when it is too wide after all */
+		for (size -= size % S(8); !f && size > S(34); size -= S(8)) {
+			f = clock_font(size, size > S(78) ? S(78) : S(34));
+			if (!f) {	/* all in use */
+				if (size > S(78))
+					f = f_big;
 				break;
+			}
+			if (text_w(txt, f) > c->fill_w) {
+				clock_font_put(f);
+				f = NULL;
 			}
 		}
 	}
-	if (lv_obj_get_style_text_font(c->state, 0) != f)
-		lv_obj_set_style_text_font(c->state, f, 0);
-	/* one line; what does not fit even in the smallest font ends in "..." */
-	lv_obj_set_height(c->state, lv_font_get_line_height(f));
-	lv_obj_set_y(c->state, c->fill_y + (c->fill_h - lv_font_get_line_height(f)) / 2);
+	for (unsigned i = 0; !f && i < sizeof(std) / sizeof(std[0]); i++)
+		if (text_w(txt, std[i]) <= c->fill_w && lv_font_get_line_height(std[i]) <= c->fill_h)
+			f = std[i];
+	if (!f)
+		f = f_small;	/* ends in "..." */
+	lh = lv_font_get_line_height(f);
+	lv_obj_set_style_text_font(c->state, f, 0);
+	lv_obj_set_height(c->state, lh);	/* one line */
+	lv_obj_set_y(c->state, c->fill_y + (c->fill_h - lh) / 2);
+}
+
+/* a tile whose value fills it (an alarm panel keeps its buttons) */
+static bool is_fill(cJSON *cfg)
+{
+	const char *s = jstr(cfg, "state_size");
+
+	return s && !strcmp(s, "fill") && !is_type(cfg, "alarm-panel");
 }
 
 static void card_update(void *user)
@@ -1881,7 +1914,7 @@ static lv_obj_t *tile(lv_obj_t *parent, cJSON *cfg, const char *entity, int w)
 {
 	struct card *c = new_card(cfg, entity);
 	cJSON *f, *hide = cJSON_GetObjectItemCaseSensitive(cfg, "hide_state");
-	bool fill = jstr(cfg, "state_size") && !strcmp(jstr(cfg, "state_size"), "fill");
+	bool fill = is_fill(cfg);
 	int h = fill && fit_h ? fit_h : TILE_H, y = TILE_H - 4;
 	int dy = (TILE_H - S(66)) / 2;	/* laid out for 66: the middle of the real height */
 	lv_obj_t *o;
@@ -2791,7 +2824,7 @@ static lv_obj_t *dclock_card(lv_obj_t *parent, int w, int h)
 	lv_font_t *big = f_big;
 
 	size -= size % S(8);		/* fewer sizes to keep */
-	if (size > S(78) + S(8) && (big = clock_font(size)) == NULL)
+	if (size > S(78) + S(8) && (big = clock_font(size, S(78))) == NULL)
 		big = f_big;
 	l = text(root, big, C_TEXT, "");
 	if (big == f_big) {
@@ -3250,7 +3283,7 @@ static bool fills_rows(cJSON *cfg)
 {
 	cfg = toon_cfg(cfg);
 	return is_dial(cfg) || is_type(cfg, "custom:toon-clock") || is_type(cfg, "gauge") ||
-	       (jstr(cfg, "state_size") && !strcmp(jstr(cfg, "state_size"), "fill")) ||
+	       is_fill(cfg) ||
 	       (is_type(cfg, "thermostat") && jstr(cfg, "style") &&
 		(!strcmp(jstr(cfg, "style"), "compact") || !strcmp(jstr(cfg, "style"), "classic")));
 }

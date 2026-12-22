@@ -944,14 +944,18 @@ function editCard(cards, index, at) {
         fs.onchange = () => { if (fs.value) c.features = [{ type: fs.value }]; else delete c.features; draw(); };
         const hide = el('input', { type: 'checkbox', checked: !!c.hide_state });
         hide.onchange = () => { if (hide.checked) c.hide_state = true; else delete c.hide_state; };
-        kids.push(text('Icon (empty = automatic)', 'icon', 'mdi:lightbulb'),
-          el('label', { textContent: 'Extra control' }, fs));
-        if (OPTION_LISTS[feat.type]) kids.push(optionPicker(c, feat));
-        kids.push(el('label', { className: 'check' }, hide, 'Hide the state text'),
+        /* a value that fills the tile leaves no room for an extra control,
+           and is the state text itself: neither setting then */
+        const fill = c.state_size === 'fill';
+        kids.push(text('Icon (empty = automatic)', 'icon', 'mdi:lightbulb'));
+        if (!fill) kids.push(el('label', { textContent: 'Extra control' }, fs));
+        if (!fill && OPTION_LISTS[feat.type]) kids.push(optionPicker(c, feat));
+        if (!fill) kids.push(el('label', { className: 'check' }, hide, 'Hide the state text'));
+        kids.push(
           el('label', { textContent: 'Name: text size' }, sizePicker(c, 'name_size')),
           el('label', { textContent: 'Name: colour' }, colorPicker(c, 'name_color')),
           el('label', { textContent: 'State: text size' }, sizePicker(c, 'state_size', draw)));
-        if (c.state_size === 'fill') {
+        if (fill) {
           /* the value alone, as large as the tile: icon and name can go (as Home Assistant's show_icon / show_name) */
           for (const [key, label] of [['show_icon', 'Show the icon'], ['show_name', 'Show the name']]) {
             const cb = el('input', { type: 'checkbox', checked: c[key] !== false });

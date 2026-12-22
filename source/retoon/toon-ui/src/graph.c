@@ -240,7 +240,8 @@ static void stores_save_data(void)
 	if (system("mount -o remount,rw /mnt/data 2>/dev/null"))
 		return;
 	stores_write(DATA_DIR);
-	if (system("sync; mount -o remount,ro /mnt/data 2>/dev/null")) { /* the next writer closes it */ }
+	/* not while toon-update is writing its download there */
+	if (system("sync; [ -e /run/toon/update.lock ] || mount -o remount,ro /mnt/data 2>/dev/null")) { /* the next writer closes it */ }
 }
 
 void graph_save(void)
