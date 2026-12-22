@@ -1,0 +1,22 @@
+{
+  "views": [
+    {
+      "title": "Home",
+      "icon": "mdi:home",
+      "type": "retoon-grid",
+      "cards": [
+        {
+          "type": "custom:toon-clock",
+          "position": { "x": 0, "y": 0, "w": 7, "h": 7 }
+        },
+        {
+          "type": "thermostat",
+          "entity": "toon.thermostat",
+          "style": "classic",
+          "features": [{ "type": "climate-preset-modes" }],
+          "position": { "x": 7, "y": 0, "w": 5, "h": 7 }
+        }
+      ]
+    }
+  ]
+}
