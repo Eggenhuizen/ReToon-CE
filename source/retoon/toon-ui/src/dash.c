@@ -2642,24 +2642,27 @@ static lv_obj_t *thermostat_classic(lv_obj_t *parent, cJSON *cfg, const char *en
 		lv_obj_align(c->steps, LV_ALIGN_TOP_RIGHT, -S(19),
 			     y + ((int)lv_font_get_line_height(fb) + CL_TARGET - column_h) / 2);
 	y += lv_font_get_line_height(fb);
+	if (stacked && with_row)
+		y -= S(9);
 
 	row = box(c->root, LV_SIZE_CONTENT, CL_TARGET);
 	lv_obj_set_flex_flow(row, LV_FLEX_FLOW_ROW);
 	lv_obj_set_flex_align(row, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
 	lv_obj_set_style_pad_column(row, S(6), 0);
 	lv_obj_align(row, LV_ALIGN_TOP_MID, stacked ? -S(30) : 0, y);
+	/* Equal icon widths keep the target value centred even with the flame hidden. */
+	lv_obj_t *target_icon = NULL;
 	if (own)
-		text(row, i_small, C_TEXT, mdi("mdi:target", tr("Target")));
+		target_icon = text(row, i_small, C_TEXT, mdi("mdi:target", tr("Target")));
 	else
 		text(row, f_head, C_TEXT, tr("Target"));
 	c->target = text(row, own ? f_body : f_head, C_TEXT, "–");
-	if (own) {
-		/* Preserve the target position and keep the flame next to the value. */
-		lv_obj_t *indicator = box(row, S(44), CL_TARGET);
-		c->act_icon = text(indicator, i_small, C_MUTED, "");
-		lv_obj_align(c->act_icon, LV_ALIGN_TOP_LEFT, 0, 0);
-	} else {
-		c->act_icon = text(row, i_small, C_MUTED, "");
+	c->act_icon = text(row, i_small, C_MUTED, "");
+	if (target_icon) {
+		lv_obj_set_width(target_icon, S(26));
+		lv_obj_set_width(c->act_icon, S(26));
+		lv_obj_set_style_text_align(target_icon, LV_TEXT_ALIGN_CENTER, 0);
+		lv_obj_set_style_text_align(c->act_icon, LV_TEXT_ALIGN_CENTER, 0);
 	}
 	y += CL_TARGET;
 	if (own)

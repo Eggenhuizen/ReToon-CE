@@ -20,6 +20,8 @@ assert 'step_width = stacked ? step_height :' in classic
 assert 'lv_obj_set_size(b, step_width, step_height)' in classic
 assert 'classic_step_feedback(b, step_width, step_height)' in classic
 assert 'LV_ALIGN_TOP_RIGHT, -S(19)' in classic
+compact_target = classic.index('if (stacked && with_row)\n\t\ty -= S(9);')
+assert classic.index('lv_obj_align(c->steps, LV_ALIGN_TOP_RIGHT') < compact_target < classic.index('c->target = text')
 assert 'lv_obj_add_flag(c->steps, LV_OBJ_FLAG_HIDDEN)' in classic
 options = function(src, 'set_options')
 assert '!classic_preset(c)' in options
