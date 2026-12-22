@@ -1175,16 +1175,32 @@ function editCard(cards, index, at) {
 
 /* ---- the Toon's screen ---------------------------------------------------- */
 
+const screenView = $('#screen-view'), screenSlot = $('#screen-slot');
+function sizeScreenView(cv) {
+  screenView.style.setProperty('--screen-ratio', cv.width / cv.height);
+  screenSlot.style.aspectRatio = cv.width + ' / ' + cv.height;
+}
+$('#screen-enlarge').onclick = () => {
+  const cv = $('#screen');
+  sizeScreenView(cv);
+  screenView.append(cv);
+  screenView.showModal();
+};
+$('#screen-close').onclick = () => screenView.close();
+screenView.onclose = () => {
+  screenSlot.append($('#screen'));
+  screenSlot.style.aspectRatio = '';
+};
 let screenBusy = false;
 async function refreshScreen() {
-  if (screenBusy || $('#tab-screen').hidden || document.hidden) return;
+  if (screenBusy || !dashVisible()) return;
   screenBusy = true;
   try {
     const r = await api('screen');
     const [w, h, bpp] = (r.headers.get('X-Screen') || '1024 600 32').split(' ').map(Number);
     if (w && h && (w !== screenSize[0] || h !== screenSize[1])) { screenSize = [w, h]; }
     const raw = new Uint8Array(await r.arrayBuffer()), cv = $('#screen');
-    if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+    if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; if (screenView.open) sizeScreenView(cv); }
     const ctx = cv.getContext('2d'), img = ctx.createImageData(w, h), d = img.data;
     if (bpp === 16) {	/* RGB565, Toon 1 */
       for (let i = 0, j = 0; i < d.length && j + 1 < raw.length; i += 4, j += 2) {
@@ -1204,7 +1220,9 @@ async function refreshScreen() {
 $('#screen').onclick = ev => {
   const r = ev.target.getBoundingClientRect();
   const cv = ev.target;
-  const x = Math.round((ev.clientX - r.left) * cv.width / r.width), y = Math.round((ev.clientY - r.top) * cv.height / r.height);
+  if (!r.width || !r.height) return;
+  const x = Math.min(cv.width - 1, Math.max(0, Math.floor((ev.clientX - r.left) * cv.width / r.width)));
+  const y = Math.min(cv.height - 1, Math.max(0, Math.floor((ev.clientY - r.top) * cv.height / r.height)));
   api('ui', `tap ${x} ${y}\n`).then(() => setTimeout(refreshScreen, 600)).catch(fail);
 };
 $('#refresh').onclick = refreshScreen;
@@ -1829,7 +1847,7 @@ function scShow(page, init) {
   if (!$(`#sc-nav button[data-sub=${scPage}]`)) scPage = 'pages';
   for (const x of document.querySelectorAll('#sc-nav button')) x.classList.toggle('on', x.dataset.sub === scPage);
   for (const x of document.querySelectorAll('.sc-page')) x.hidden = x.dataset.page !== scPage;
-  if (!init) { masonry(); checkDash(); }	/* at the start the tab lays itself out when it opens */
+  if (!init) { masonry(); checkDash(); if (dashVisible()) refreshScreen(); }	/* at the start the tab lays itself out when it opens */
   try { localStorage.setItem('scPage', scPage); } catch (e) {}
 }
 for (const b of document.querySelectorAll('#sc-nav button')) b.onclick = () => scShow(b.dataset.sub);

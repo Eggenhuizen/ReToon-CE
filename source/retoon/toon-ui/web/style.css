@@ -37,7 +37,7 @@ label.check { display:flex; align-items:center; gap:8px; color:var(--text); } la
   font-size:13px; line-height:1.45; box-shadow:0 6px 24px rgba(0,0,0,.45); }
 .help-pop p { margin:0; }
 .help-pop p + p { margin-top:8px; }
-.cols { display:grid; grid-template-columns:230px minmax(380px,1.35fr) minmax(300px,1fr); gap:18px; align-items:start; }
+.cols { display:grid; grid-template-columns:230px minmax(380px,1fr) minmax(300px,1.12fr); gap:18px; align-items:start; }
 .col { background:var(--panel); border-radius:12px; padding:14px; }
 @media (max-width:1000px) { .cols { grid-template-columns:1fr; } }
 .list { list-style:none; margin:0 0 10px; padding:0; }
@@ -55,6 +55,25 @@ label.check { display:flex; align-items:center; gap:8px; color:var(--text); } la
 .cardrow .t { flex:1; min-width:0; } .cardrow .t b { font-weight:500; display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .cardrow .t small { color:var(--muted); display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .cardrow.unsupported .t b { color:var(--muted); font-style:italic; }
+#col-preview { min-width:0; }
+.screen-tools { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px; }
+.screen-tools h2 { margin:0; }
+.screen-tools button { min-height:44px; }
+#screen-view { width:min(1280px,96vw); max-width:none; max-height:98vh; padding:12px; }
+#screen-view #screen { margin:auto; max-width:calc((96vh - 78px) * var(--screen-ratio)); }
+@supports (height:1dvh) {
+  #screen-view { max-height:98dvh; }
+  #screen-view #screen { max-width:calc((96dvh - 78px) * var(--screen-ratio)); }
+}
+body:has(#screen-view[open]) { overflow:hidden; }
+@media (max-width:1000px) {
+  #screen-view { width:100vw; }
+  #screen-view #screen { min-width:100%; }
+}
+@media (max-width:530px) {
+  #screen-view { width:100vw; padding:6px; }
+  #screen-view .screen-tools { padding:0 6px; }
+}
 #screen { width:100%; height:auto; border-radius:10px; background:#000; cursor:pointer; display:block; }
 /* cards in a grid; .masonry boxes are packed into columns by app.js (no
    holes under short cards, and nothing moves when one card grows) */

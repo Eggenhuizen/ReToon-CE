@@ -12,6 +12,7 @@ try { LANG = localStorage.lang || 'nl'; } catch (e) { /* private window */ }
 document.documentElement.lang = LANG;
 
 const NL = {
+  'Enlarge': 'Vergroten',
   'Boiler connection': 'Ketelverbinding', 'Boiler fault': 'Ketelstoring',
   'Not reported': 'Niet beschikbaar', 'Unknown': 'Onbekend', 'Detecting': 'Verbinding zoeken',
   'Burner status': 'Branderstatus', 'Burner on': 'Aan', 'Burner off': 'Uit',

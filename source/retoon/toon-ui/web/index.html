@@ -10,7 +10,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="stylesheet" href="style.css?v=ce122u30">
+<link rel="stylesheet" href="style.css?v=ce122u30z1">
 </head>
 <body>
 <header>
@@ -86,8 +86,19 @@
       <button id="add-section">+ Card</button>
     </div>
     <div class="col" id="col-preview">
-      <h2>On the ReToon now</h2>
-      <canvas id="screen" width="1024" height="600" title="Click to tap on the ReToon"></canvas>
+      <div class="screen-tools">
+        <h2>On the ReToon now</h2>
+        <button type="button" id="screen-enlarge" aria-haspopup="dialog" aria-controls="screen-view">Enlarge</button>
+      </div>
+      <div id="screen-slot">
+        <canvas id="screen" width="1024" height="600" title="Click to tap on the ReToon"></canvas>
+      </div>
+      <dialog id="screen-view" aria-labelledby="screen-title">
+        <div class="screen-tools">
+          <h2 id="screen-title">On the ReToon now</h2>
+          <button type="button" id="screen-close" autofocus>Close</button>
+        </div>
+      </dialog>
       <p class="hint">The ReToon's real screen; click in it to tap. Your changes appear after <b>Send to ReToon</b>
       at the top.</p>
       <button id="refresh">Refresh</button>
@@ -830,8 +841,8 @@
     </div>
   </form>
 </dialog>
-<script src="i18n.js?v=ce122u30"></script>
+<script src="i18n.js?v=ce122u30z1"></script>
 <script src="toonbus.js?v=52"></script>
-<script src="app.js?v=ce122u30"></script>
+<script src="app.js?v=ce122u30z1"></script>
 </body>
 </html>
