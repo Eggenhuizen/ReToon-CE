@@ -6,6 +6,9 @@ from test_support import run
 
 root = Path(__file__).resolve().parents[1]
 pkg = root / 'ce-apps/retoon-settings'
+assert "apps F003B" in (root/"fonts/mdi.map").read_text()
+assert 'settings_installed() ? mdi("mdi:apps"' in (root/"src/dash.c").read_text()
+assert "mdi:apps" in (pkg/"main.js").read_text()
 if '--no-run' not in sys.argv:
     with tempfile.TemporaryDirectory() as tmp:
         base = Path(tmp)

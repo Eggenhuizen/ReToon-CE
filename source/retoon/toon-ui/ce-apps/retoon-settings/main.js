@@ -23,7 +23,7 @@ function show(target) {
   }
 }
 retoon.tile(el => {
-  el.icon('mdi:cog',{x:6,y:8,size:'mid'});
+  el.icon('mdi:apps',{x:6,y:8,size:'mid'});
   el.text('CE Settings',{x:58,y:12,font:'head'});
 });
 retoon.screen(el => {

@@ -91,8 +91,8 @@ const NL = {
   'Official updates do not include Community Edition features. Install a matching CE build to keep them.': 'Officiële updates bevatten geen Community Edition-functies. Installeer een bijbehorende CE-versie om ze te behouden.',
   'Page navigation': 'Paginanavigatie', 'Main navigation': 'Hoofdnavigatie',
   'Information icon': 'Informatie-icoon',
-  'With CE Settings, open WiFi or Web admin from the gear. Without the app, press and hold WiFi to see login details.':
-    'Met CE Settings open je wifi of Webbeheer via het tandwiel. Zonder de app houd je wifi ingedrukt voor de inloggegevens.',
+  'With CE Settings, open WiFi or Web admin from the grid icon. Without the app, press and hold WiFi to see login details.':
+    'Met CE Settings open je wifi of Webbeheer via het rastericoon. Zonder de app houd je wifi ingedrukt voor de inloggegevens.',
   'Secondary navigation': 'Secundaire navigatie', 'Only from a card': 'Alleen via een kaart',
   'Secondary navigation · icon on the right': 'Secundaire navigatie · icoon rechts',
   'After installation, allow heating access under Installed. Access starts off.': 'Geef na installatie toestemming onder Geïnstalleerd. Toegang staat standaard uit.',

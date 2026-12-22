@@ -4264,7 +4264,7 @@ static void layout_navigation(int count)
 	bool status = nav_visible("nav_status", true);
 	bool clock = nav_visible("nav_clock", status);
 	bool info = nav_visible("nav_info", true);
-	bool gear = settings_installed();
+	bool has_settings = settings_installed();
 	bool ha = nav_visible("nav_ha", status);
 	bool mqtt = nav_visible("nav_mqtt", status);
 	int offset = clock ? S(86) : 0;
@@ -4272,9 +4272,9 @@ static void layout_navigation(int count)
 
 	lv_obj_set_style_text_color(clock_lbl, lv_color_hex(C_TEXT), 0);
 	nav_show(clock_lbl, clock);
-	nav_show(nav_wifi, !gear);
+	nav_show(nav_wifi, !has_settings);
 	lv_obj_align(nav_wifi, LV_ALIGN_RIGHT_MID, -offset, 0);
-	if (!gear) offset += S(54);
+	if (!has_settings) offset += S(54);
 	nav_show(nav_info, info);
 	lv_obj_align(nav_info, LV_ALIGN_RIGHT_MID, -offset, 0);
 	lv_obj_set_style_text_color(info_icon, lv_color_hex(C_MUTED), 0);
@@ -4612,7 +4612,7 @@ void dash_init(lv_obj_t *parent)
 	b = nav_info = box(bar, S(50), BAR_H);
 	lv_obj_add_flag(b, LV_OBJ_FLAG_CLICKABLE);
 	lv_obj_add_event_cb(b, on_settings, LV_EVENT_CLICKED, NULL);
-	info_icon = text(b, i_mid, C_MUTED, settings_installed() ? mdi("mdi:cog", "*") :
+	info_icon = text(b, i_mid, C_MUTED, settings_installed() ? mdi("mdi:apps", "*") :
 			 mdi("mdi:information-outline", "mdi:information"));
 	lv_obj_center(info_icon);
 
