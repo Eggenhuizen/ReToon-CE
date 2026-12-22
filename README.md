@@ -12,7 +12,7 @@ We share the same foundation and have different priorities for the display. We w
 
 ## Screenshots
 
-Select an image to open it at full size. The two electricity charts and System status show 1.118-rc6 on Toon 2 with CE Settings 1.0.16 and the [optional SpotEnergy colours](source/optional/spotenergy/README.md). The other display captures show 1.118-rc5 unless marked otherwise. Dimmed Home shows the layout without the backlight effect. Scroll down on Home to see the current electricity rate and hourly prices. Both camera examples use privacy placeholders. The four-camera layout comes from 1.112-rc27.
+Select an image to open it at full size. Home and Dimmed Home show 1.118-rc7 with Plus Jakarta Sans. The two electricity charts and System status show 1.118-rc6 on Toon 2 with CE Settings 1.0.16 and the [optional SpotEnergy colours](source/optional/spotenergy/README.md). The other display captures show 1.118-rc5 unless marked otherwise. Dimmed Home shows the layout without the backlight effect. Scroll down on Home to see the current electricity rate and hourly prices. Both camera examples use privacy placeholders. The four-camera layout comes from 1.112-rc27.
 
 | **Home** | **Dimmed Home** |
 | --- | --- |
@@ -74,6 +74,8 @@ The web examples use 1.118-rc5 with sample settings and a capture from the same 
 For optional phone notifications, enter your Home Assistant mobile action (e.g. `mobile_app_my_phone`, without `notify.`) under Screen → Other → Notifications. Clear it to disable push. The display requests one notification per incident, immediately for a reported fault or after five continuous minutes offline. Recovery arms the next alert. This requires the display software and a connected Home Assistant. A full reboot resets the alert history. Monitoring never changes heat demand or resets the boiler.
 
 
+Under **Screen → Theme**, select **By time** to switch at fixed local times, even when Home Assistant is connected. Enter the start of day and night in 24-hour format, for example `07:00` and `22:00`. **Automatic (Home Assistant)** follows the sun and uses the same times if sun data is unavailable. You can also select the mode in **CE Settings → Display**. Existing choices stay in place.
+
 Under **Screen → Theme**, choose a dashboard font to preview a room name, preset and temperature in the browser. The preview loads the two font files from the Toon on demand. Only saving a different font restarts the display software.
 
 Under **System**, start with **Overview** for the 1, 5 and 15 minute load averages, memory and data storage in use. These readings refresh every 30 seconds while visible. **Settings** groups sound, time and the network name. Changing the name requires confirmation because it replaces the certificate and briefly interrupts web and MQTT connections. **Security** contains passwords and encryption. **Maintenance** groups updates, startup and recovery.
@@ -93,7 +95,7 @@ Both channels are tracked on the local build machine. **Changing a channel never
 | **Development** | The build machine checks official ReToon releases daily. After a successful merge, ARM build and automated tests, it publishes the CE source to `main` with a release candidate tag such as `ce-1.110-rc12`. Development follows that tag. |
 | **Stable** | A maintainer selects a specific candidate for review. It stays fixed even if Development advances. A Stable release requires a review of the hardware tests and monitoring results, followed by explicit approval. The first planned release is **ReToon CE 2.0** (tag `ce-2.0`). CE has its own version number. The current 2.0 preview uses ReToon 1.118. |
 
-**The first Stable release is pending.** We are monitoring `1.118-rc6` for one week on a physical Toon 2. We check for restarts, loss of the boiler connection, memory growth and gaps in the measurements. We also check the controls on the display. A **tested on Toon 2** label in the [release notes](#versions-and-updates) records a hardware check. It does not by itself qualify a build for Stable.
+**The first Stable release is pending.** We are monitoring `1.118-rc7` for one week on a physical Toon 2. We check for restarts, loss of the boiler connection, memory growth and gaps in the measurements. We also check the controls on the display. A **tested on Toon 2** label in the [release notes](#versions-and-updates) records a hardware check. It does not by itself qualify a build for Stable.
 
 The screenshots show Development on ReToon 1.118. The 2.0 preview is based on the frozen 1.118-rc6 candidate. Screen restarts display ReToon CE. The early boot image remains unchanged. It includes the card background control, **System → Connections**, on-demand memory and storage rankings, a 30 px date on large digital clocks and an optional expand icon for app cards. The Classic thermostat keeps the temperature in place when the flame disappears at rest. The setpoint uses regular text above the next scheduled time and temperature. Classic uses round 50 px buttons and centres the target below the room temperature. The program switch stays in place when the program is off and is read-only while dimmed.
 
@@ -105,7 +107,7 @@ GitHub source archives cannot be installed on a Toon.
 
 **Maintainer workflow.** GitHub hosts the source and version tags. The maintainer keeps the installation package on the local build machine and transfers it directly to the Toon over SSH. The Toon needs no GitHub account or internet access for this step.
 
-The rc6 package updates an existing CE installation on ReToon 1.118 with a matching previous version and an authorised Temperature Manager app. **Do not flash the package as a firmware image.** For a fresh build, see [Start contributing](#start-contributing). The local deployment tools are separate from this repository.
+The rc7 package updates an existing CE installation on ReToon 1.118 with a matching previous version and an authorised Temperature Manager app. **Do not flash the package as a firmware image.** For a fresh build, see [Start contributing](#start-contributing). The local deployment tools are separate from this repository.
 
 After a successful installation, the local installer keeps the running version and its three installed predecessors. It archives older packages off the device and verifies the copy before removal. A skipped build does not take a recovery slot. A package from an older firmware line requires its matching base for recovery.
 
@@ -140,7 +142,7 @@ Thank you to Igor and the ToonSoftwareCollective contributors for bringing the T
 - A target icon replaces the setpoint label. Whole degrees lose the trailing zero. The next transition shows its time and target temperature beside a fixed switch. Turning the schedule off changes the text to **Program off** and keeps the switch in place.
 - An orange flame indicates active heating. The idle label and flame disappear at rest. The temperature stays in place. Timer and lock indicators remain visible when relevant.
 - The active preset uses the same light background tint as the selected Home icon. The lighter round buttons sit to the right of the room temperature with plus above minus and show this tint while pressed. Compact cards keep a horizontal row. Extra space separates the schedule from the preset buttons.
-- Large digital clocks have a more legible 30 px date in the main text colour. The clock digits keep their size.
+- Large digital clocks have a more legible 30 px date in the main text colour. Digits fit the available space without resizing each minute.
 
 ### Navigation, cards and dimming
 
@@ -161,7 +163,7 @@ Thank you to Igor and the ToonSoftwareCollective contributors for bringing the T
 
 - **System** groups Overview, Settings, Connections, Security and Maintenance. Existing connection shortcuts still work. Renaming the device requires confirmation because it replaces the certificate and briefly interrupts web and MQTT connections.
 - The dashboard editor checks for changes when you return and every ten seconds while visible. It refreshes clean dashboards automatically and protects unsaved edits if another session saves first.
-- Preview ten locally stored dashboard fonts under **Screen → Theme**. Inter remains the default. Alternatives are Lato, Montserrat, Mulish, Noto Sans, Nunito, Plus Jakarta Sans, Roboto, Rubik and Source Sans 3. Only saving a different font restarts the display. Native clocks and Clock Studio retain their own fonts.
+- Preview ten locally stored dashboard fonts under **Screen → Theme**. Inter remains the default. Alternatives are Lato, Montserrat, Mulish, Noto Sans, Nunito, Plus Jakarta Sans, Roboto, Rubik and Source Sans 3. Only saving a different font restarts the display. The digital clock and date use the dashboard family. Clock Studio keeps its own fonts.
 - The screen restart logo and web administration identify ReToon CE. The early boot image stays unchanged.
 
 ### Before upgrading
@@ -171,6 +173,12 @@ The first Stable release is pending hardware review and approval. The candidate 
 Install the optional apps under **Apps → Available**. For schedule editing, grant Temperature Manager permission under **Apps → Installed**. Hiding an icon is a display preference and does not restrict access to administration.
 
 ## Versions and updates
+
+### 1.118-rc7 · tested on Toon 2
+
+Verified on a physical Toon 2. The running display software and installed files matched this build. The settings service responded and the boiler connection was healthy.
+
+CE Settings 1.0.17 adds a local day and night schedule alongside Home Assistant. The digital clock and date follow the dashboard font. Classic enlarges the target digits after a temperature adjustment and softens the room reading. Both return to normal five seconds after the last change. The target and next program temperature use a degree sign without the C.
 
 ### 1.118-rc6 · tested on Toon 2
 
