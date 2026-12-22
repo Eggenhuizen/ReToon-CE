@@ -12,7 +12,7 @@ We share the same foundation and have different priorities for the display. Offi
 
 ## Screenshots
 
-Select an image to open it at full size. Home and Dimmed Home were captured on a Toon 2 running 1.112-rc31. The other eight examples are from rc27. The dimmed view shows the layout change only. Camera feeds are hidden for privacy.
+Select an image to open it at full size. Home, Dimmed Home and CE Settings were captured on a Toon 2 running 1.112-rc36. The other seven device examples are from rc27. The dimmed view shows the layout change only. Camera feeds are hidden for privacy.
 
 | **Home** | **Dimmed Home** |
 | --- | --- |
@@ -34,6 +34,14 @@ Select an image to open it at full size. Home and Dimmed Home were captured on a
 | --- | --- |
 | [![Settings overview with six shortcuts](assets/screenshots/settings.png)](assets/screenshots/settings.png) | [![Load gauges and memory and storage usage bars](assets/screenshots/system.png)](assets/screenshots/system.png) |
 
+### Web admin in 1.112-rc36
+
+The browser examples use the rc36 web interface with sample settings and a capture from the Toon 2.
+
+| **Screen → Pages → Enlarge** | **Screen → Theme → Icons and selections** |
+| --- | --- |
+| [![Enlarged live view](assets/screenshots/enlarge.png)](assets/screenshots/enlarge.png) | [<img src="assets/screenshots/theme.png" width="220" alt="Day and night color controls and previews">](assets/screenshots/theme.png) |
+
 ## What you can try
 
 | Feature | How to use it |
@@ -46,6 +54,10 @@ Select an image to open it at full size. Home and Dimmed Home were captured on a
 | Information shortcut | The information toggle under **Screen → Other → Secondary navigation** controls the grid. Without CE Settings it controls the information icon. Hiding the icon does not restrict access. |
 
 ### Web settings
+
+**Live display** — Under **Screen → Pages**, choose **Enlarge** to operate the display in a larger window. Press Escape or choose Close to return to the page editor. See [#31](https://github.com/Eggenhuizen/ReToon-CE/issues/31).
+
+**Icons and selections** — Under **Screen → Theme**, set day and night colors for Settings icons, the selected navigation icon, active Classic preset text and their shared selection background. The sample updates while you edit. Picking a color turns off **Auto** for that field. Turn **Auto** back on and save to follow the theme again. This setting is independent of the schedule for switching between day and night. See [#32](https://github.com/Eggenhuizen/ReToon-CE/issues/32).
 
 **Boiler monitoring** — Overview → Right now shows the connection, the reported OpenTherm flame state and any active fault. On/off installations cannot report flame status. Home also shows a fault or a lost connection (after a 15-second grace period), including when dimmed.
 
@@ -71,7 +83,7 @@ Both channels are tracked on the local build machine. **Changing a channel never
 | **Development** | The build machine checks official ReToon releases daily. After a successful merge, ARM build and automated tests, it publishes the CE source to `main` with a release candidate tag such as `ce-1.110-rc12`. Development follows that tag. |
 | **Stable** | A maintainer selects a specific candidate for review. It stays fixed even if Development advances. A Stable release requires a review of the hardware tests and monitoring results, followed by explicit approval. The first planned release is **ReToon CE 2.0** (tag `ce-2.0`). CE has its own version number. The underlying ReToon firmware remains 1.112. |
 
-**The first Stable release is pending.** We selected `1.112-rc35` for a week of monitoring on a physical Toon 2. We check for restarts, loss of the boiler connection, memory growth and gaps in the measurements. We also check the controls on the display. A **tested on Toon 2** label in the [release notes](#versions-and-updates) records a hardware check. It does not by itself qualify a build for Stable.
+**The first Stable release is pending.** We selected `1.112-rc36` for a week of monitoring on a physical Toon 2. We check for restarts, loss of the boiler connection, memory growth and gaps in the measurements. We also check the controls on the display. A **tested on Toon 2** label in the [release notes](#versions-and-updates) records a hardware check. It does not by itself qualify a build for Stable.
 
 The current candidate runs on the official ReToon 1.112 base. Screen restarts display ReToon CE. The early boot image remains unchanged. It includes the card background control, **System → Connections**, on-demand memory and storage rankings, a 30 px date on large digital clocks and an optional expand icon for app cards. The Classic thermostat keeps the temperature in place when the flame disappears at rest. The setpoint uses regular text above the next scheduled time and temperature. There is extra space above the minus and plus buttons. The program switch stays in place when the program is off and is read-only while dimmed.
 
