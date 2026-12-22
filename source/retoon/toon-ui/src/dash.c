@@ -1433,7 +1433,7 @@ static lv_color_t home_ink(void)
 {
 	lv_color_t ink = lv_color_hex(C_ACCENT);
 	return dash_theme_day() && warm_accent(C_ACCENT)
-		? lv_color_mix(lv_color_hex(0xbf7100), ink, 64) : ink;
+		? lv_color_mix(lv_color_hex(0xbf7100), ink, 144) : ink;
 }
 
 static lv_color_t home_fill(bool selection)

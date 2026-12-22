@@ -149,7 +149,7 @@ static void device_status(JSContext *ctx, JSValue obj)
 static lv_color_t settings_tile_ink(void)
 {
 	lv_color_t button = lv_color_hex(C_CARD_HI);
-	return dash_theme_day() ? lv_color_mix(lv_color_hex(C_MUTED), button, 46) : button;
+	return dash_theme_day() ? lv_color_mix(lv_color_hex(C_MUTED), button, 108) : button;
 }
 
 static JSValue device_api(JSContext *ctx, JSValueConst self, int argc, JSValueConst *argv)

@@ -55,8 +55,8 @@ static bool day;
 int main(void) {
     accent_value=0xffcd60;
     day=true;
-    assert(home_ink()==lv_color_mix(0xbf7100u,C_ACCENT,64));
-    assert(settings_tile_ink()==lv_color_mix(C_MUTED,C_CARD_HI,46));
+    assert(home_ink()==lv_color_mix(0xbf7100u,C_ACCENT,144));
+    assert(settings_tile_ink()==lv_color_mix(C_MUTED,C_CARD_HI,108));
     assert(home_fill(false)==0xffee60u*1000u+200u+120u);
     assert(home_selection_fill()==lv_color_mix(0xffffffu,home_fill(false),195));
     day=false;
