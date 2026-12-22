@@ -14,6 +14,18 @@ Use [source/README.md](source/README.md) for toolchain requirements. Start from 
 - Keep each PR focused on one subject. Prefer a configurable app for a
   household-specific feature. Preserve licence notices and mark modified files
   with the change and date. Leave upstream-generated `docs/` alone.
+- Merge a PR only after the repository owner, @Eggenhuizen, explicitly approves
+  its current revision in the PR. After new commits, request fresh approval.
+  Automated checks and other reviews cannot grant this approval.
+
+## Upstream compatibility and future reunification
+
+Preserve shared Git history, licence notices and attribution. Keep CE features
+modular and separate unrelated refactors from functional changes. In each PR,
+explain effects on official ReToon updates, existing configurations and apps.
+Identify changes that could be adopted independently. Any future contribution
+upstream or reunification requires agreement between the CE owner and official
+maintainers. Keep all current work in CE.
 
 ## Local review and testing
 
@@ -23,11 +35,17 @@ Use [source/README.md](source/README.md) for toolchain requirements. Start from 
 2. Run the [quick checks](CONTRIBUTING.md#quick-checks) and tests relevant to
    the change. For web changes, check mobile and tablet widths, keyboard focus
    and Dutch and English labels.
-3. Before opening a PR for a device change, test the affected behaviour on a
-   physical Toon 2 and on a Toon 1 when possible. If hardware testing is
-   pending, report the gap and arrange an authorised test first. Record the
-   version, models tested, limitations and recovery steps. Keep host checks
-   and hardware results separate.
+3. Before opening a functional PR, verify the change on at least one physical
+   Toon 1 or Toon 2. Prefer both when applicable. Test generation-specific
+   behaviour on the affected model. For heating control, use a working boiler.
+   For web admin, test in a browser against a physical Toon. Builds and
+   simulations alone are insufficient. Documentation-only PRs are exempt
+   from hardware testing.
+4. If hardware is unavailable, arrange an authorised test through the CE issue
+   before opening the PR. Follow the [hardware checklist](CONTRIBUTING.md#hardware-checks).
+   Record the tested revision, model, CE and firmware versions, steps, expected
+   and actual results, regressions and untested cases. Separate automated results
+   from physical tests. Include sanitised screenshots for visual changes.
 
 ## Development and official releases
 
@@ -72,4 +90,4 @@ Keep raw captures, device backups, private test records, deployment scripts,
 build outputs and installation packages out of Git and public discussions.
 Report security concerns privately to a maintainer.
 
-<!-- ReToon CE, 2026-12-22. Adapted upstream guidance for CE development and releases. -->
+<!-- ReToon CE, 2026-12-22. Clarified owner review, hardware tests and upstream compatibility. -->

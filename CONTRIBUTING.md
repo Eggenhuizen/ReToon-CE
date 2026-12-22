@@ -17,6 +17,18 @@ repository. We use official ReToon repositories and other forks as read-only sou
   and build from CE sources. If you use an AI assistant, read the
   [shared instructions](AGENTS.md). Claude imports them through [CLAUDE.md](CLAUDE.md).
 
+## Upstream compatibility and future reunification
+
+We want to keep future collaboration with official ReToon possible. Preserve
+shared Git history and author credits. Isolate CE-specific behaviour in modules
+or apps where practical. Keep unrelated refactors separate so maintainers can
+review, reuse or merge a change independently.
+
+Explain how the change affects future upstream merges, existing dashboards and
+installed apps. Document any unavoidable divergence and migration steps.
+Sharing changes upstream or reuniting the projects would require agreement
+between the CE owner and official maintainers. Submit proposals here in CE.
+
 ## Quick checks
 
 From the repository root, with Git, Node.js and a POSIX shell installed, run the
@@ -50,10 +62,24 @@ Dutch labels. For documentation changes, check links, headings and examples.
 
 ## Hardware checks
 
-Before opening a PR for a device change, test the affected behaviour on a physical
-Toon 2 and on a Toon 1 when possible. If you lack access, describe the gap in the
-CE issue and arrange an authorised test with a maintainer. Record host checks and
-device results separately.
+Before opening a functional PR, confirm that you or an authorised tester ran
+the proposed change on **at least one physical Toon 1 or Toon 2**. Test both
+generations when possible. A build, simulator or automated test alone cannot
+satisfy this requirement. If you lack hardware, arrange a test through the CE
+issue first. Documentation-only PRs need no hardware test.
+
+| Change | Required verification |
+| --- | --- |
+| General functionality or display | Exercise the changed behaviour on a physical Toon 1 or Toon 2. |
+| Generation-specific behaviour | Test on the affected generation. |
+| Heating control | Use a physical Toon connected to a working boiler in a controlled test window. |
+| Web admin | Use a browser connected to a physical Toon and verify the result on the device. |
+
+Apply all relevant rows. For each device, record the tested commit, model,
+CE version, base firmware, steps, expected and actual results. List known
+regressions or state that none were observed. Identify untested cases and
+report automated checks separately. Include sanitised screenshots for visual
+changes following the [privacy guidance](#screenshots-and-privacy).
 
 Obtain the owner's explicit approval for each installation. Explain any restart
 and possible heating interruption first. Back up the configuration, confirm the
@@ -76,6 +102,12 @@ recovery steps. Tick only the checks you completed.
 
 Preserve licence notices and mark modified files with the change and date.
 Upstream regenerates `docs/`. Put CE guidance in the README or contribution guide.
+
+**Every PR requires explicit approval from the repository owner, @Eggenhuizen,
+before merge**, including documentation-only PRs. Request review once the
+evidence is complete. Approval must be recorded on the PR for the current
+revision. After new commits, repeat affected checks and request approval again.
+Passing checks, technical reviews and permission to install do not authorise a merge.
 
 ## Screenshots and privacy
 
@@ -112,4 +144,4 @@ directories, firmware images and installation packages out of commits and PRs.
    firmware. Review the evidence and obtain explicit approval before promotion
    or publication. Installing Stable requires separate owner approval.
 
-<!-- ReToon CE, 2026-12-22. Updated contribution, hardware review and release guidance. -->
+<!-- ReToon CE, 2026-12-22. Clarified mandatory hardware evidence, owner approval and upstream compatibility. -->
