@@ -64,6 +64,10 @@ We verify the source commit because an official release tag can point to an earl
 
 ## Versions and updates
 
+### 1.112-rc12
+
+Use a nine-square grid for CE Settings next to the guest WiFi shortcut.
+
 ### 1.112-rc11
 
 Show the next scheduled time and temperature beside the Classic program switch. Preserve warnings and temporary overrides. Enlarge the six icons in CE Settings.
