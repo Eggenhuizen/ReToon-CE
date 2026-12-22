@@ -1658,12 +1658,13 @@ for (const button of document.querySelectorAll('[data-ranking]')) {
     }
   };
 }
-function showCapacity(id, pair) {
+function showCapacity(id, used, total) {
   const value = $(id);
-  const fraction = pair && pair[1] > 0 ? pair[0] / pair[1] : null;
+  const valid = Number.isFinite(used) && Number.isFinite(total) && total > 0 && used >= 0 && used <= total;
+  const percent = valid ? 100 * used / total : 0;
   const mib = n => Math.round(n / 1024).toLocaleString(LANG);
-  value.textContent = fraction === null ? '—' : mib(pair[0]) + ' / ' + mib(pair[1]) + ' MiB';
-  value.nextElementSibling.firstElementChild.style.width = (fraction || 0) * 100 + '%';
+  value.textContent = valid ? mib(used) + ' / ' + mib(total) + ' MiB · ' + Math.round(percent) + '%' : '—';
+  value.nextElementSibling.firstElementChild.style.width = percent + '%';
 }
 async function refreshHealth() {
   clearTimeout(healthTimer);
@@ -1676,8 +1677,9 @@ async function refreshHealth() {
     if (!response.ok) throw new Error();
     const data = await response.json();
     showLoad(data.load);
-    showCapacity('#ce-memory', data.memory);
-    showCapacity('#ce-storage', data.storage);
+    const [available, total] = data.memory || [];
+    showCapacity('#ce-memory', Number.isFinite(available) ? total - available : null, total);
+    showCapacity('#ce-storage', data.storageUsed, data.storage?.[1]);
     $('#ce-health-status').textContent = '';
   } catch {
     showLoad(null);
@@ -2461,7 +2463,7 @@ $('#reset-dash').onclick = async () => {
 
 async function loadStatus() {
   const s = await (await api('status')).json();
-  const rows = [['ReToon CE', s.version ? s.version + '-rc19' : 'own build'], ['Name', s.hostname], ['Address', s.ip], ['WiFi signal', s.wifi_signal ? `${s.wifi_signal} dBm` : '-'],
+  const rows = [['ReToon CE', s.version ? s.version + '-rc20' : 'own build'], ['Name', s.hostname], ['Address', s.ip], ['WiFi signal', s.wifi_signal ? `${s.wifi_signal} dBm` : '-'],
     ['Home Assistant', s.ha || '-'], ['MQTT', s.mqtt || '-'], ['Installation', s.boiler_link === 'ok' ? `${s.boiler_mode} — ${s.boiler_message}` : (s.boiler_message || 'not found')],
     ['Room', `${s.temperature} °C` + (s.humidity ? `, ${s.humidity} %` : '')], ['Running for', T`${Math.floor(s.uptime / 3600)} h ${Math.floor(s.uptime % 3600 / 60)} min`],
     ['System', s.system]];

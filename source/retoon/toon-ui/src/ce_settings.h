@@ -96,6 +96,17 @@ static void device_fields(JSContext *ctx, JSValue obj, bool sound)
 	JS_SetPropertyStr(ctx, obj, "sounds", files);
 }
 
+/* Both elements are in KiB. Round only when formatting the display. */
+static void device_capacity(JSContext *ctx, JSValue obj, const char *key,
+			    uint64_t used, uint64_t total)
+{
+	if (!total || used > total) return;
+	JSValue pair = JS_NewArray(ctx);
+	JS_SetPropertyUint32(ctx, pair, 0, JS_NewFloat64(ctx, used));
+	JS_SetPropertyUint32(ctx, pair, 1, JS_NewFloat64(ctx, total));
+	JS_SetPropertyStr(ctx, obj, key, pair);
+}
+
 static void device_status(JSContext *ctx, JSValue obj)
 {
 	char version[32] = "", line[128];
@@ -117,23 +128,22 @@ static void device_status(JSContext *ctx, JSValue obj)
 	}
 	f = fopen("/proc/meminfo", "r");
 	if (f) {
-		unsigned total=0, free_kib=0;
+		unsigned total=0, available=0;
+		bool found=false;
 		while (fgets(line,sizeof(line),f)) {
 			if (sscanf(line,"MemTotal: %u",&total)==1) continue;
-			if (sscanf(line,"MemAvailable: %u",&free_kib)==1) break;
+			if (sscanf(line,"MemAvailable: %u",&available)==1) found=true;
+			if (total && found) break;
 		}
 		fclose(f);
-		if (total) {
-			snprintf(line,sizeof(line),"%u / %u MiB",free_kib/1024,total/1024);
-			JS_SetPropertyStr(ctx,obj,"memory",JS_NewString(ctx,line));
-		}
+		if (found && available <= total)
+			device_capacity(ctx,obj,"memoryUsed",total-available,total);
 	}
 	struct statvfs fs;
-	if (!statvfs("/mnt/data",&fs)) {
-		snprintf(line,sizeof(line),"%llu / %llu MiB",
-			(unsigned long long)fs.f_bavail*fs.f_frsize/1048576,
-			(unsigned long long)fs.f_blocks*fs.f_frsize/1048576);
-		JS_SetPropertyStr(ctx,obj,"storage",JS_NewString(ctx,line));
+	if (!statvfs("/mnt/data",&fs) && fs.f_bfree <= fs.f_blocks) {
+		uint64_t bytes = fs.f_frsize;
+		device_capacity(ctx,obj,"storageUsed",(fs.f_blocks-fs.f_bfree)*bytes/1024,
+				fs.f_blocks*bytes/1024);
 	}
 }
 

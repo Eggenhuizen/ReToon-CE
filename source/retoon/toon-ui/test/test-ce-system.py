@@ -23,7 +23,7 @@ with tempfile.TemporaryDirectory() as test:
     (p / 'meminfo').write_text('MemTotal: 500000 kB\nMemAvailable: 340000 kB\n')
     summary = summary.replace('/proc/', './').replace('/usr/share/toon/fonts', str(root / 'fonts'))
     harness = reply + """
-df() { echo '/dev/test 1200000 100000 1100000 8% /mnt/data'; }
+df() { echo '/dev/test 1200000 75000 1100000 8% /mnt/data'; }
 hostname() { echo current; }
 body() { cat; }
 val() { echo test; }
@@ -38,7 +38,7 @@ case "$2 $1" in
 
     headers, value = call('/system-summary').split(b'\r\n\r\n')
     assert b'no-store' in headers
-    assert json.loads(value) == dict(load=[.2, .3, 1.05], memory=[340000, 500000], storage=[1100000, 1200000])
+    assert json.loads(value) == dict(load=[.2, .3, 1.05], memory=[340000, 500000], storage=[1100000, 1200000], storageUsed=75000)
     options = html.split('<select name="dashboard_font"', 1)[1].split('</select>', 1)[0]
     for name in re.findall(r'<option value="([a-z0-9]+)">', options):
         family = 'Inter' if name == 'inter' else name

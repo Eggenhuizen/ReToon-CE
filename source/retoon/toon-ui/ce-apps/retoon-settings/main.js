@@ -82,8 +82,10 @@ retoon.screen(el => {
   text(section==='sound'?tr('Geluid','Sound'):section==='screen'?tr('Scherm','Display'):tr('Systeem','System'),8,14,w-16,'head');
   if (section==='status') {
     data = device('status');
-    text('ReToon CE '+data.version+data.suffix,8,h-50,w-254,'body','muted');
-    const ink=retoon.theme==='night'?['#65dfa3','#ffbd68','#ff8994']:['#117442','#a44900','#ba2336'];
+    el.text('ReToon CE '+data.version+data.suffix,{x:w-400,y:16,w:392,font:'body',textAlign:'right',color:'muted'});
+    el.box({x:8,y:56,w:w-16,h:258,bg:'card',radius:14});
+    text(tr('Gemiddelde belasting','Average load'),26,66,w-52,'body','muted');
+    const ink=retoon.theme==='night'?['#55d69a','#ffc45b','#ff707b']:['#117442','#a44900','#ba2336'];
     const load=(data.load||'').split('/');
     const width=Math.floor((w-48)/3);
     [1,5,15].forEach((minutes,i)=>{
@@ -91,36 +93,41 @@ retoon.screen(el => {
       const value=load[i]?.trim() ? Number(load[i]) : NaN;
       const valid=Number.isFinite(value)&&value>=0;
       const level=value>=1?2:value>=0.7?1:0;
-      el.box({x,y:72,w:width,h:176,bg:'card',radius:14});
       const center=(s,y,font,color='text')=>el.text(s,{x,y,w:width,textAlign:'center',font,color});
-      center(tr('Belasting','Load')+' · '+minutes+' min',82,'body');
+      center(minutes+' min',90,'body');
       const point=(v,r)=>{
         const angle=Math.PI*v/1.5;
-        return [cx-Math.round(Math.cos(angle)*r),184-Math.round(Math.sin(angle)*r)];
+        return [cx-Math.round(Math.cos(angle)*r),218-Math.round(Math.sin(angle)*r)];
       };
-      [[0,.7,'#55d69a'],[.7,1,'#ffc45b'],[1,1.5,'#ff707b']].forEach(([a,b,color])=>{
+      [[0,.64,'#55d69a'],[.76,.94,'#ffc45b'],[1.06,1.5,'#ff707b']].forEach(([a,b,color])=>{
         const arc=[];
-        for(let j=0;j<=12;j++)arc.push(...point(a+(b-a)*j/12,62));
-        el.line(arc,{width:12,color:valid?color:'muted'});
+        for(let j=0;j<=20;j++)arc.push(...point(a+(b-a)*j/20,86));
+        el.line(arc,{width:17,color:valid?color:'muted'});
       });
-      if(valid)el.line([cx,184,...point(Math.min(value,1.5),55)],{width:5,color:'text'});
+      if(valid){
+        const angle=Math.min(value,1.5);
+        for(let i=0;i<5;i++)
+          el.line([cx,218,...point(angle,72-14*i)],{width:2+2*i,color:'text'});
+        el.circle({x:cx,y:218,r:8,bg:'text'});
+      }
       const status=tr(['Normaal','Verhoogd','Hoog'],['Normal','Elevated','High'])[level];
-      center(valid?value.toFixed(2).replace('.',tr(',','.')):'—',190,'head');
-      center(valid?status:tr('Onbekend','Unavailable'),218,'body',valid?ink[level]:'muted');
+      center(valid?value.toFixed(2).replace('.',tr(',','.')):'—',233,'head');
+      center(valid?status:tr('Onbekend','Unavailable'),273,'body',valid?ink[level]:'muted');
     });
     const half=Math.floor((w-32)/2);
-    [data.memory,data.storage].forEach((raw,i)=>{
+    [data.memoryUsed,data.storageUsed].forEach((pair,i)=>{
       const x=8+i*(half+16);
-      const pair=/^(\d+) \/ (\d+) MiB$/.exec(raw||'');
-      const valid=pair && +pair[2]>0 && +pair[1]<=+pair[2];
-      const fraction=valid?+pair[1]/+pair[2]:0;
-      el.box({x,y:264,w:half,h:136,bg:'card',radius:14});
-      text(i?tr('Opslag','Storage'):tr('Werkgeheugen','Memory'),x+18,278,half-36,'head');
-      text(valid?raw+' · '+Math.round(100*fraction)+'% '+tr('vrij','free'):'—',x+18,318,half-36);
-      const bar={x:x+18,y:362,w:half-36,h:16,radius:8};
+      const [used,total]=pair||[];
+      const valid=Number.isFinite(used)&&Number.isFinite(total)&&total>0&&used>=0&&used<=total;
+      const fraction=valid?used/total:0;
+      const amount=valid?Math.round(used/1024)+' / '+Math.round(total/1024)+' MiB':'—';
+      el.box({x,y:330,w:half,h:126,bg:'card',radius:14});
+      text(i?tr('Opslag','Storage'):tr('Werkgeheugen','Memory'),x+18,342,half-36,'body','muted');
+      text(valid?amount+' · '+Math.round(100*fraction)+'% '+tr('in gebruik','used'):'—',x+18,377,half-36,'head');
+      const bar={x:x+18,y:422,w:half-36,h:10,radius:5};
       el.box({...bar,bg:retoon.theme==='night'?'#374458':'#dde6f0'});
       const fill=Math.round(bar.w*fraction);
-      if(fill)el.box({...bar,w:fill,bg:retoon.theme==='night'?'#79c6ff':'#3989bd'});
+      if(fill)el.box({...bar,w:fill,bg:retoon.theme==='night'?'#4da3ff':'#2477bd'});
     });
     return;
   }

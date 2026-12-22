@@ -59,14 +59,15 @@ const retoon={tile(){},screen(fn){render=fn},update(){},device(...args){
  if(args.length>1){current.result=0;return true}
  if(args[0]==='sound')return {sounds:['Custom'],revision:'||'};
  if(args[0]==='screen')return {revision:'|||||'};
- if(args[0]==='status')return {version:'test',suffix:'test',load:'0.69 / 0.70 / 1.80',memory:'100 / 200 MiB',storage:'0 / 100 MiB'};
+ if(args[0]==='status')return {version:'test',suffix:'test',load:'0.69 / 0.70 / 1.80',memoryUsed:[43*1024,489*1024],storageUsed:[0,100*1024]};
  return true;
 }};
-let lines=0,labels=[],inkByText={};
-const el={width:992,height:520,text(s,o){labels.push(s);inkByText[s]=o.color},line(points){
+let bars=[],lines=0,labels=[],inkByText={};
+const el={width:992,height:520,text(s,o){labels.push(s);inkByText[s]=o.color},circle(o){if(o.r!==8||o.y!==218)throw Error('hub')},line(points){
  if(points.some((v,i)=>!Number.isFinite(v)||v<0||v>=(i%2?this.height:this.width)))throw Error('meter bounds');
  lines++;
 },icon(s,o){if(o.color!==(retoon.theme==='night'?'#bfccd6':'#8292a0')||o.align!=='top-mid'||o.size!==(this.height>=508?96:'big'))throw Error('icon alignment')},box(o){
+ if(o.y===422)bars.push(o.w);
  if(o.x<0||o.y<0||o.x+o.w>this.width||o.y+o.h>this.height)throw Error('bounds');
  return this;
 },onClick(fn){boxes.push(fn)},button(s,o,fn){
@@ -85,7 +86,8 @@ buttons.Save();
 if(calls.pop().join()!=='sound,||,75,click')throw Error('sound');
 current.result=1;draw();if(buttons.Back||!ceBack()||ceBack())throw Error('back');draw();boxes[4]();draw();buttons.Day();buttons.Save();
 if(calls.pop().join()!=='screen,|||||,80,80,10,10,day')throw Error('screen');
-current.session++;current.nl=true;el.height=480;draw();boxes[5]();draw();if(lines!==12||!['0,69','0,70','1,80','Normaal','Verhoogd','Hoog','100 / 200 MiB · 50% vrij','0 / 100 MiB · 0% vrij'].every(s=>labels.includes(s)))throw Error('meters');
+current.session++;current.nl=true;el.height=480;draw();boxes[5]();draw();if(lines!==24||!['0,69','0,70','1,80','Normaal','Verhoogd','Hoog','43 / 489 MiB · 9% in gebruik','0 / 100 MiB · 0% in gebruik'].every(s=>labels.includes(s)))throw Error('meters');
+if(bars.join()!=='444,39,444')throw Error('used bars');
 function colors(expected){
  if(['Normaal','Verhoogd','Hoog'].some((s,i)=>inkByText[s]!==expected[i])||
     ['0,69','0,70','1,80'].some(s=>inkByText[s]!=='text'))throw Error('load colors');
@@ -94,8 +96,8 @@ colors(['#117442','#a44900','#ba2336']);
 retoon.theme='night';
 if(buttons.Vernieuwen||buttons.Refresh)throw Error('manual refresh');
 draw();
-colors(['#65dfa3','#ffbd68','#ff8994']);
-if(calls.filter(c=>c[0]==='status').length!==2||lines!==24)throw Error('refresh');
+colors(['#55d69a','#ffc45b','#ff707b']);
+if(calls.filter(c=>c[0]==='status').length!==2||lines!==48)throw Error('refresh');
 if(buttons.Terug||!ceBack()||ceBack())throw Error('terug');draw();buttons.Webbeheer();
 """
 q=Path(os.environ['QUICKJS_DIR'])

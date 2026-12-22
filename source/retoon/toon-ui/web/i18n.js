@@ -27,7 +27,7 @@ const NL = {
   'Keep this password safe. If you lose it, use Factory defaults under Maintenance.': 'Bewaar dit wachtwoord goed. Ben je het kwijt, gebruik dan Fabrieksinstellingen onder Onderhoud.',
   'System status': 'Systeemstatus', 'Load average': 'Gemiddelde belasting',
   'Memory': 'Werkgeheugen', 'Data storage': 'Gegevensopslag',
-  'Available / total': 'Beschikbaar / totaal', 'Free / total': 'Vrij / totaal',
+  'Used / total': 'In gebruik / totaal',
   'System status unavailable': 'Systeemstatus niet beschikbaar', 'Change name': 'Naam wijzigen',
   'A new name replaces the certificate and briefly interrupts web and MQTT connections.': 'Bij een nieuwe naam wordt het certificaat vervangen en worden de web- en MQTT-verbindingen kort onderbroken.',
   'Change {0} to {1}? This replaces the certificate and briefly interrupts web and MQTT connections.': 'Naam wijzigen van {0} naar {1}? Het certificaat wordt vervangen en de web- en MQTT-verbindingen worden kort onderbroken.',

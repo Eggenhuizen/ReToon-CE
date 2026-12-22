@@ -195,7 +195,7 @@ case "$REQUEST_METHOD $PATH_INFO" in
 		FILENAME=="/proc/loadavg" { a=$1; b=$2; c=$3; next }
 		/^MemTotal:/ { ram=$2; next }
 		/^MemAvailable:/ { avail=$2; next }
-		$NF=="/mnt/data" && NF>=5 { disk=$(NF-4); free=$(NF-2) }
+		$NF=="/mnt/data" && NF>=5 { disk=$(NF-4); used=$(NF-3); free=$(NF-2) }
 		END {
 			printf "{\"load\":"
 			if (a!="" && b!="" && c!="") printf "[%.2f,%.2f,%.2f]",a,b,c
@@ -205,6 +205,9 @@ case "$REQUEST_METHOD $PATH_INFO" in
 			else printf "null"
 			printf ",\"storage\":"
 			if (disk>0 && free!="") printf "[%d,%d]",free,disk
+			else printf "null"
+			printf ",\"storageUsed\":"
+			if (disk>0 && used ~ /^[0-9]+$/ && used<=disk) printf "%d",used
 			else printf "null"
 			print "}"
 		}' /proc/loadavg /proc/meminfo -
