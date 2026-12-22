@@ -75,7 +75,7 @@ static lv_font_t *font(const char *name,int size,int cache) {
 }
 #define access(path, mode) (strstr(path,"nunito") ? 0 : -1)
 """
-run(head + function(src, 'dashboard_fonts') + function(src, 'clock_date_font') + r"""
+run(head + function(src, 'dashboard_fonts') + function(src, 'airco_name_font') + function(src, 'clock_date_font') + r"""
 int main(void) {
     dashboard_fonts(true);
     assert(!strcmp(dashboard_regular,"Inter-Regular.ttf"));
@@ -88,8 +88,10 @@ int main(void) {
     assert(count==12);
     assert(!strcmp(dashboard_regular,"nunito-Regular.ttf"));
     assert(!strcmp(dashboard_medium,"nunito-Heading.ttf"));
-    assert(!strcmp(clock_date_font()->file,"nunito-Heading.ttf") && count==13);
-    assert(clock_date_font()==clock_date_font() && count==13);
+    assert(!strcmp(clock_date_font(false)->file,"nunito-Heading.ttf") && count==13);
+    assert(!strcmp(clock_date_font(true)->file,"nunito-Regular.ttf") && count==14);
+    assert(!strcmp(airco_name_font()->file,"nunito-Regular.ttf") && count==15);
+    assert(clock_date_font(false)!=clock_date_font(true) && airco_name_font()!=f_head && count==15);
 }
 """)
 apps=(root/'src/apps.c').read_text()

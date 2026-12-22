@@ -81,7 +81,8 @@ extern lv_font_t *f_small, *f_body, *f_head, *f_mid, *f_big;
 extern lv_font_t *i_tiny, *i_small, *i_mid, *i_big;
 lv_font_t *classic_flame_font(void);
 lv_font_t *icon_font(int px);	/* 96 or 144: made on first use */
-const lv_font_t *clock_date_font(void);
+const lv_font_t *clock_date_font(bool day);
+lv_font_t *airco_name_font(void);
 const lv_font_t *setpoint_font(void);
 lv_font_t *clock_font(int size, int min); /* CE 2026-12-22: clock or fill tile */
 void clock_font_put(const lv_font_t *f);	/* ... no longer used by a label */

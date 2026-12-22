@@ -119,13 +119,21 @@ static void dashboard_fonts(bool rescue)
 	f_mid = font(medium, S(34), 48);
 }
 
-const lv_font_t *clock_date_font(void)
+lv_font_t *airco_name_font(void)
 {
-	static lv_font_t *date;
+	static lv_font_t *name;
+	if (!name)
+		name = font(dashboard_regular, S(22), 48);
+	return name ? name : f_head;
+}
 
-	if (!date)
-		date = font(dashboard_medium, S(30), 48);
-	return date ? date : f_mid;
+const lv_font_t *clock_date_font(bool day)
+{
+	static lv_font_t *date[2];
+
+	if (!date[day])
+		date[day] = font(day ? dashboard_regular : dashboard_medium, S(30), 48);
+	return date[day] ? date[day] : f_mid;
 }
 
 const lv_font_t *setpoint_font(void)
@@ -396,7 +404,7 @@ static void info_line(lv_obj_t *parent, int y, const char *key, const char *valu
 	lv_obj_set_pos(l, S(300), y);
 }
 
-const char ce_suffix[] = "-rc11";
+const char ce_suffix[] = "-rc12";
 
 void info_open(void)
 {

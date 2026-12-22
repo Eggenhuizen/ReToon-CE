@@ -2186,6 +2186,9 @@ static lv_obj_t *tile(lv_obj_t *parent, cJSON *cfg, const char *entity, int w)
 
 	/* the name and the state: their own size and colour when chosen */
 	lv_font_t *fn = size_font(jstr(cfg, "name_size"), f_body);
+	const char *tile_icon = jstr(cfg, "icon");
+	if (!narrow && fn == f_head && tile_icon && !strcmp(tile_icon, "mdi:air-conditioner"))
+		fn = airco_name_font();
 	lv_font_t *fs = size_font(jstr(cfg, "state_size"), f_small);
 	uint32_t cn = dash_color(jstr(cfg, "name_color"), C_TEXT);
 	uint32_t cs = dash_color(jstr(cfg, "state_color"), C_MUTED);
@@ -3089,7 +3092,8 @@ static lv_obj_t *dclock_card(lv_obj_t *parent, int w, int h)
 {
 	/* Leave room for long dates in both languages on compact clocks. */
 	bool large_date = w >= S(470) && h >= S(230);
-	const lv_font_t *date_font = large_date ? clock_date_font() : f_body;
+	bool day = large_date && dash_theme_day();
+	const lv_font_t *date_font = large_date ? clock_date_font(day) : f_body;
 	int date_h = lv_font_get_line_height(date_font);
 	int available = h - S(26) - date_h;
 	int size = LV_MIN(available, (w - S(32)) * 10 / 25);
@@ -3118,7 +3122,11 @@ static lv_obj_t *dclock_card(lv_obj_t *parent, int w, int h)
 	l = text(root, big, C_TEXT, "");
 	lv_obj_align(l, LV_ALIGN_CENTER, 0, -(date_h + S(8)) / 2);
 	lv_obj_set_user_data(root, l);
-	l = text(root, date_font, large_date ? C_TEXT : C_MUTED, "");
+	/* Preserve theme text on darker custom cards. */
+	bool light_card = (C_CARD & 0xff) >= 232 && ((C_CARD >> 8) & 0xff) >= 232 &&
+			  ((C_CARD >> 16) & 0xff) >= 232;
+	uint32_t ink = day && light_card ? 0x718096 : C_TEXT;
+	l = text(root, date_font, large_date ? ink : C_MUTED, "");
 	lv_obj_align(l, LV_ALIGN_CENTER, 0, (lv_font_get_line_height(big) + S(8)) / 2);
 	lv_obj_add_flag(root, LV_OBJ_FLAG_USER_1);	/* found by the clock tick */
 	return root;
