@@ -1,4 +1,4 @@
-/* Modified by ReToon CE, 2026-12-20. */
+/* Modified by ReToon CE, 2026-12-22. */
 /* SPDX-License-Identifier: GPL-2.0-or-later */
 /* toon-ui: shared declarations */
 #ifndef TOON_UI_H
@@ -81,8 +81,7 @@ extern lv_font_t *f_small, *f_body, *f_head, *f_mid, *f_big;
 extern lv_font_t *i_tiny, *i_small, *i_mid, *i_big;
 lv_font_t *icon_font(int px);	/* 96 or 144: made on first use */
 const lv_font_t *clock_date_font(void);
-const lv_font_t *clock_text_font(const lv_font_t *normal);
-lv_font_t *clock_font(int size, int min, bool digits); /* CE 2026-12-22: clock or fill tile */
+lv_font_t *clock_font(int size, int min); /* CE 2026-12-22: clock or fill tile */
 void clock_font_put(const lv_font_t *f);	/* ... no longer used by a label */
 void clock_fonts_new(void);		/* the pages are built again: old sizes may go */
 /* UTF-8 text of an "mdi:name" icon; fallback when the name is unknown */

@@ -37,9 +37,8 @@ extern lv_obj_t *test_ta;
 
 static volatile sig_atomic_t stop;
 static void on_signal(int sig) { (void)sig; stop = 1; }
-static bool custom_dashboard_font;
 /* ReToon CE, 2026-12-22. Keep only the validated dashboard face names. */
-static char clock_digits[48], clock_date[48];
+static char dashboard_regular[48], dashboard_medium[48];
 
 /* ---- fonts and icons --------------------------------------------------- */
 
@@ -109,12 +108,11 @@ static void dashboard_fonts(bool rescue)
 				break;
 			regular = regular_file;
 			heading = medium = heading_file;
-			custom_dashboard_font = true;
 			break;
 		}
 	}
-	snprintf(clock_digits, sizeof(clock_digits), "%s", regular);
-	snprintf(clock_date, sizeof(clock_date), "%s", medium);
+	snprintf(dashboard_regular, sizeof(dashboard_regular), "%s", regular);
+	snprintf(dashboard_medium, sizeof(dashboard_medium), "%s", medium);
 	f_small = font(regular, S(16), 256);
 	f_body = font(regular, S(19), 256);
 	f_head = font(heading, S(22), 160);
@@ -126,35 +124,24 @@ const lv_font_t *clock_date_font(void)
 	static lv_font_t *date;
 
 	if (!date)
-		date = font(clock_date, S(30), 48);
+		date = font(dashboard_medium, S(30), 48);
 	return date ? date : f_mid;
 }
 
-const lv_font_t *clock_text_font(const lv_font_t *normal)
+/* Fit the same large face on both the interactive and dimmed thermostat.
+ * Measure once at startup, including the minus sign and the degree symbol. */
+static lv_font_t *large_digits(void)
 {
-	static lv_font_t *small, *body, *head, *mid;
-	lv_font_t **original;
-	const char *file;
-	int size, cache;
-
-	if (!custom_dashboard_font)
-		return normal;
-	if (normal == f_small) {
-		original = &small; file = "Inter-Regular.ttf"; size = 16; cache = 256;
-	} else if (normal == f_body) {
-		original = &body; file = "Inter-Regular.ttf"; size = 19; cache = 256;
-	} else if (normal == f_head) {
-		original = &head; file = "Inter-SemiBold.ttf"; size = 22; cache = 160;
-	} else if (normal == f_mid) {
-		original = &mid; file = "Inter-Medium.ttf"; size = 34; cache = 48;
-	} else {
-		return normal;
+	for (int size = S(78); size > S(34); size -= 2) {
+		lv_font_t *f = font(dashboard_regular, size, 24);
+		if (!f)
+			break;
+		if (lv_font_get_line_height(f) <= S(96) &&
+		    lv_text_get_width("-88.8°", strlen("-88.8°"), f, 0) <= S(226))
+			return f;
+		lv_tiny_ttf_destroy(f);
 	}
-	if (!*original) {
-		*original = font(file, S(size), cache);
-		(*original)->fallback = normal->fallback;
-	}
-	return *original;
+	return f_mid;
 }
 
 /* the icon font: the file once (1.3 MB), shared by every size */
@@ -187,7 +174,7 @@ lv_font_t *icon_font(int px)
  * clock_fonts_new() (its labels are gone). When that does not help either:
  * the largest kept size below the one asked for but above min, else NULL.
  */
-static struct { int size, users; bool digits; lv_font_t *f; unsigned int gen; } clocks[6];
+static struct { int size, users; lv_font_t *f; unsigned int gen; } clocks[6];
 static unsigned int clock_gen;
 
 void clock_fonts_new(void)
@@ -212,18 +199,18 @@ void clock_font_put(const lv_font_t *f)
 			clocks[i].users--;
 }
 
-lv_font_t *clock_font(int size, int min, bool digits)
+lv_font_t *clock_font(int size, int min)
 {
 	unsigned int i, n = sizeof(clocks) / sizeof(clocks[0]), near = n;
 
 	for (i = 0; i < n; i++)
-		if (clocks[i].f && clocks[i].digits == digits && clocks[i].size == size)
+		if (clocks[i].f && clocks[i].size == size)
 			return clock_take(i);
 	for (i = 0; i < n && clocks[i].f; i++)
 		;
 	if (i == n) {
 		for (i = 0; i < n && clocks[i].gen == clock_gen && clocks[i].users > 0; i++)
-			if (clocks[i].digits == digits && clocks[i].size < size && clocks[i].size > min &&
+			if (clocks[i].size < size && clocks[i].size > min &&
 			    (near == n || clocks[i].size > clocks[near].size))
 				near = i;
 		if (i == n)
@@ -231,9 +218,7 @@ lv_font_t *clock_font(int size, int min, bool digits)
 		lv_tiny_ttf_destroy(clocks[i].f);
 		clocks[i].f = NULL;
 	}
-	/* Fill tiles stay on InterDisplay Light. Both faces reuse the shared TTF bytes. */
-	clocks[i].digits = digits;
-	clocks[i].f = font(digits ? clock_digits : "InterDisplay-Light.ttf", size, 12);
+	clocks[i].f = font(dashboard_regular, size, 12);
 	if (!clocks[i].f)
 		return NULL;
 	clocks[i].size = size;
@@ -395,7 +380,7 @@ static void info_line(lv_obj_t *parent, int y, const char *key, const char *valu
 	lv_obj_set_pos(l, S(300), y);
 }
 
-const char ce_suffix[] = "-rc7";
+const char ce_suffix[] = "-rc8";
 
 void info_open(void)
 {
@@ -954,7 +939,7 @@ int main(int argc, char **argv)
 	tapsound_init(indev);	/* the test taps (retoon/ui/set) too */
 
 	dashboard_fonts(rescue);
-	f_big = rescue ? f_mid : font("InterDisplay-Light.ttf", S(78), 24);
+	f_big = rescue ? f_mid : large_digits();
 	i_tiny = icon_size(S(18), 8);	/* badges */
 	i_small = icon_size(S(26), 128);
 	i_mid = icon_size(S(32), 48);

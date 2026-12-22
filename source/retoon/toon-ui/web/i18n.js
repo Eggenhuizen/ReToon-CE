@@ -503,7 +503,7 @@ const NL = {
   'Keep a log of thermostat changes': 'Wijzigingen van de thermostaat bijhouden',
   'A line for each change of the target, preset, hold or week program, with where it came from: the screen, the web interface, Home Assistant, an app, or the week program itself. Kept on the Toon, also over a restart. Off by default.': 'Een regel voor elke wijziging van de doeltemperatuur, stand, tijdelijke of vaste keuze of het weekprogramma, met waar die vandaan kwam: het scherm, de webinterface, Home Assistant, een app of het weekprogramma zelf. Bewaard op de Toon, ook na een herstart. Standaard uit.',
   'Show the log': 'Log tonen', 'Nothing logged yet.': 'Nog niets bijgehouden.', 'The log is off.': 'Het bijhouden staat uit.',
-  'Dashboard font': 'Dashboardlettertype', 'Preview only. Saving a different font restarts the display. The digital clock and date use this font too.': 'Voorbeeld. Alleen als je een ander lettertype opslaat, herstart het scherm. De digitale klok en datum gebruiken dit lettertype ook.',
+  'Dashboard font': 'Dashboardlettertype', 'Preview only. Saving a different font restarts the display. This font applies to text and numbers on the Toon, including apps.': 'Voorbeeld. Alleen als je een ander lettertype opslaat, herstart het scherm. Dit lettertype geldt voor tekst en cijfers op de Toon, ook in apps.',
   'Loading preview…': 'Voorbeeld laden…', 'Preview unavailable': 'Voorbeeld niet beschikbaar',
   'Living room': 'Woonkamer', '20.5 °C': '20,5 °C',
 };

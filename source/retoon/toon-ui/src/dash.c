@@ -1649,7 +1649,7 @@ static int text_w(const char *txt, const lv_font_t *f)
 
 /*
  * A tile with state_size "fill": the value as large as its room allows, in
- * the clock's digits (InterDisplay Light, any size: clock_font); below
+ * the clock's digits (dashboard font, any size: clock_font); below
  * f_mid's size the largest of the standard fonts that fits.
  */
 static void fill_font(struct card *c, const char *txt)
@@ -1666,29 +1666,23 @@ static void fill_font(struct card *c, const char *txt)
 	lv_obj_set_style_text_font(c->state, f_big, 0);
 	clock_font_put(old);
 
-	/* f_big is the same face at S(78): widths grow with the size */
+	/* f_big may have been sized down for Classic. Use its measured line height. */
 	w = text_w(txt, f_big);
+	lh = lv_font_get_line_height(f_big);
 	size = c->fill_h * 10 / 12;
 	if (w > 0)
-		size = LV_MIN(size, (int)((int64_t)c->fill_w * S(78) / w));
-	if (size >= S(78) && size < S(88)) {
-		f = f_big;
-	} else {
-		/* steps of S(8): fewer sizes to keep. Each glyph's width is rounded,
-		   so measure, and go a step down when it is too wide after all */
-		for (size -= size % S(8); !f && size > S(34); size -= S(8)) {
-			f = clock_font(size, size > S(78) ? S(78) : S(34), false);
-			if (!f) {	/* all in use */
-				if (size > S(78))
-					f = f_big;
-				break;
-			}
-			if (text_w(txt, f) > c->fill_w) {
-				clock_font_put(f);
-				f = NULL;
-			}
-		}
+		size = LV_MIN(size, (int)((int64_t)c->fill_w * lh * 10 / (12 * w)));
+	for (size -= size % S(8); size > S(34); size -= S(8)) {
+		f = clock_font(size, S(34));
+		if (!f)
+			break;
+		if (text_w(txt, f) <= c->fill_w && lv_font_get_line_height(f) <= c->fill_h)
+			break;
+		clock_font_put(f);
+		f = NULL;
 	}
+	if (!f && w <= c->fill_w && lh <= c->fill_h)
+		f = f_big;
 	for (unsigned i = 0; !f && i < sizeof(std) / sizeof(std[0]); i++)
 		if (text_w(txt, std[i]) <= c->fill_w && lv_font_get_line_height(std[i]) <= c->fill_h)
 			f = std[i];
@@ -3023,7 +3017,7 @@ static lv_obj_t *dclock_card(lv_obj_t *parent, int w, int h)
 
 	/* ReToon CE 2026-12-22: measure once per card, never resize on a minute tick. */
 	for (size -= size % S(8); size > S(34); size -= S(8)) {
-		big = clock_font(size, S(34), true);
+		big = clock_font(size, S(34));
 		if (!big)
 			break;
 		int widest = 0;
