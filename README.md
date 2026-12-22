@@ -170,6 +170,10 @@ Install the optional apps under **Apps → Available**. For schedule editing, gr
 
 ## Versions and updates
 
+### 1.118-rc6
+
+CE Settings 1.0.16 draws smooth load gauges with a single needle on the Toon. The optional SpotEnergy 3.0.0 colour variant uses softer bars and a theme-aware price on the display.
+
 ### 1.118-rc5 · tested on Toon 2
 
 Verified on a physical Toon 2. The running display software and installed files matched this build. The settings service responded and the boiler connection was healthy.
