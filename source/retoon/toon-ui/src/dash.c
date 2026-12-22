@@ -2666,7 +2666,7 @@ static lv_obj_t *thermostat_classic(lv_obj_t *parent, cJSON *cfg, const char *en
 	}
 	y += CL_TARGET;
 	if (own)
-		y += LV_CLAMP(0, spare / 2 - S(9), stacked && with_row ? S(14) : S(8));
+		y += LV_CLAMP(0, spare / 2 - S(9), stacked && with_row ? S(20) : S(8));
 
 	bool show_program = own && with_row;
 	int hit = show_program ? S(38) : CL_INFO;
