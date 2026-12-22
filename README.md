@@ -12,7 +12,7 @@ We share the same foundation and have different priorities for the display. Offi
 
 ## Screenshots
 
-Select an image to open it at full size. Home, Dimmed Home and CE Settings were captured on a Toon 2 running 1.112-rc36. The other seven device examples are from rc27. The dimmed view shows the layout change only. Camera feeds are hidden for privacy.
+Select an image to open it at full size. Nine screens were captured on a Toon 2 running 1.118-rc4 with Temperature Manager 1.0.6. Dimmed Home shows the layout without the backlight effect. The masked camera example comes from 1.112-rc27.
 
 | **Home** | **Dimmed Home** |
 | --- | --- |
@@ -36,7 +36,7 @@ Select an image to open it at full size. Home, Dimmed Home and CE Settings were 
 
 ### Web admin
 
-The enlarged view uses rc36 with a Toon 2 capture. The theme editor shows rc37 with sample settings.
+The web examples use 1.118-rc4 with sample settings and a capture from the same Toon 2.
 
 | **Screen → Pages → Enlarge** | **Screen → Theme → Colours** |
 | --- | --- |
@@ -81,17 +81,17 @@ Both channels are tracked on the local build machine. **Changing a channel never
 | Channel | How it changes |
 | --- | --- |
 | **Development** | The build machine checks official ReToon releases daily. After a successful merge, ARM build and automated tests, it publishes the CE source to `main` with a release candidate tag such as `ce-1.110-rc12`. Development follows that tag. |
-| **Stable** | A maintainer selects a specific candidate for review. It stays fixed even if Development advances. A Stable release requires a review of the hardware tests and monitoring results, followed by explicit approval. The first planned release is **ReToon CE 2.0** (tag `ce-2.0`). CE has its own version number. The underlying ReToon firmware remains 1.112. |
+| **Stable** | A maintainer selects a specific candidate for review. It stays fixed even if Development advances. A Stable release requires a review of the hardware tests and monitoring results, followed by explicit approval. The first planned release is **ReToon CE 2.0** (tag `ce-2.0`). CE has its own version number. The current 2.0 preview uses ReToon 1.118. |
 
-**The first Stable release is pending.** We selected `1.112-rc37` for a week of monitoring on a physical Toon 2. We check for restarts, loss of the boiler connection, memory growth and gaps in the measurements. We also check the controls on the display. A **tested on Toon 2** label in the [release notes](#versions-and-updates) records a hardware check. It does not by itself qualify a build for Stable.
+**The first Stable release is pending.** We are monitoring `1.118-rc4` for one week on a physical Toon 2. We check for restarts, loss of the boiler connection, memory growth and gaps in the measurements. We also check the controls on the display. A **tested on Toon 2** label in the [release notes](#versions-and-updates) records a hardware check. It does not by itself qualify a build for Stable.
 
-The current candidate runs on the official ReToon 1.112 base. Screen restarts display ReToon CE. The early boot image remains unchanged. It includes the card background control, **System → Connections**, on-demand memory and storage rankings, a 30 px date on large digital clocks and an optional expand icon for app cards. The Classic thermostat keeps the temperature in place when the flame disappears at rest. The setpoint uses regular text above the next scheduled time and temperature. There is extra space above the minus and plus buttons. The program switch stays in place when the program is off and is read-only while dimmed.
+The screenshots show Development on ReToon 1.118. The separate 2.0 preview uses 1.118-rc3. Screen restarts display ReToon CE. The early boot image remains unchanged. It includes the card background control, **System → Connections**, on-demand memory and storage rankings, a 30 px date on large digital clocks and an optional expand icon for app cards. The Classic thermostat keeps the temperature in place when the flame disappears at rest. The setpoint uses regular text above the next scheduled time and temperature. Classic uses round 50 px buttons and centres the target below the room temperature. The program switch stays in place when the program is off and is read-only while dimmed.
 
 ### Local installation on Toon 2
 
 GitHub hosts the source and version tags. The maintainer keeps the installation package on the local build machine and transfers it directly to the Toon over SSH. The Toon needs no GitHub account or internet access for this step.
 
-The current package updates an existing CE installation on ReToon 1.112 with a matching previous version and an authorised Temperature Manager app. **Do not flash the package as a firmware image.** For a fresh build, see [Start contributing](#start-contributing). The local deployment tools are separate from this repository.
+The rc4 package updates an existing CE installation on ReToon 1.118 with a matching previous version and an authorised Temperature Manager app. **Do not flash the package as a firmware image.** For a fresh build, see [Start contributing](#start-contributing). The local deployment tools are separate from this repository.
 
 After a successful installation, the local installer keeps the running version and its three installed predecessors. It archives older packages off the device and verifies the copy before removal. A skipped build does not take a recovery slot. A package from an older firmware line requires its matching base for recovery.
 
@@ -108,11 +108,11 @@ We verify the source commit because an official release tag can point to an earl
 
 ## ReToon CE 2.0 release notes
 
-**Draft for the first Stable release** · Based on [official ReToon 1.112](https://github.com/ToonSoftwareCollective/ReToon-images/releases/tag/1.112) · Toon 2
+**Draft for the first Stable release** · Based on [official ReToon 1.118](https://github.com/ToonSoftwareCollective/ReToon-images/releases/tag/1.118) · Toon 2
 
-You can now change tomorrow’s heating schedule at the thermostat, check how the device is running and adjust the screen for night-time use. CE 2.0 is the Community Edition version. The underlying firmware stays at 1.112.
+You can now change tomorrow’s heating schedule at the thermostat, check how the device is running and adjust the screen for night-time use. CE 2.0 is the Community Edition version. The underlying firmware stays at 1.118.
 
-Thank you to Igor and the ToonSoftwareCollective contributors for bringing the Toon back to life and for testing changes on both generations of hardware. CE builds on that work. The changes below are relative to the official 1.112 release.
+Thank you to Igor and the ToonSoftwareCollective contributors for bringing the Toon back to life and for testing changes on both generations of hardware. CE builds on that work. The changes below are relative to the official 1.118 release.
 
 ### Heating at the wall
 
