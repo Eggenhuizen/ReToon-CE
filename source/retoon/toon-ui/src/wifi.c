@@ -176,10 +176,19 @@ static void close_win(void)
 }
 
 /* Closed while there is no connection: do not come back until it was up again. */
-static void on_close(lv_event_t *ev) { (void)ev; dismissed = !connected; close_win(); }
+static bool detail;
+static void on_close(lv_event_t *ev)
+{
+	(void)ev;
+	if (detail) {
+		show_list();
+		return;
+	}
+	dismissed = !connected;
+	close_win();
+}
 static void on_info(lv_event_t *ev) { (void)ev; info_open(); }
 static void on_rescan(lv_event_t *ev) { (void)ev; scan(); show_list(); }
-static void on_back(lv_event_t *ev) { (void)ev; show_list(); }
 
 static void on_done_timer(lv_timer_t *t)
 {
@@ -212,9 +221,7 @@ static void on_connect_done(int status, char *out, void *user)
 			  "The password must be 8 to 63 characters." :
 			  "Check the password. The previous settings are in use again."));
 		lv_obj_align(l, LV_ALIGN_CENTER, 0, -S(20));
-		l = button(body, tr("Back"), on_back, NULL);
-		lv_obj_set_size(l, S(160), S(52));
-		lv_obj_align(l, LV_ALIGN_CENTER, 0, S(50));
+		detail = true;
 	}
 }
 
@@ -270,6 +277,7 @@ static void show_password(void)
 	char buf[128];
 
 	lv_obj_clean(body);
+	detail = true;
 	if (pick_ssid[0])
 		snprintf(buf, sizeof(buf), tr("Password for %s"), pick_ssid);
 	else
@@ -280,12 +288,9 @@ static void show_password(void)
 	lv_textarea_set_one_line(ta, true);
 	lv_textarea_set_max_length(ta, 64);
 	lv_obj_set_style_text_font(ta, f_head, 0);
-	lv_obj_set_size(ta, SCREEN_W - S(48) - S(150), S(52));
+	lv_obj_set_size(ta, SCREEN_W - S(48), S(52));
 	lv_obj_set_pos(ta, S(24), S(36));
 	lv_obj_add_state(ta, LV_STATE_FOCUSED);
-	l = button(body, tr("Back"), on_back, NULL);
-	lv_obj_set_size(l, S(130), S(52));
-	lv_obj_set_pos(l, SCREEN_W - S(24) - S(130), S(36));
 	kb = lv_keyboard_create(body);
 	lv_obj_set_size(kb, SCREEN_W, S(350));
 	lv_obj_align(kb, LV_ALIGN_BOTTOM_MID, 0, 0);
@@ -317,6 +322,7 @@ static void show_list(void)
 				      "mdi:wifi-strength-3", "mdi:wifi-strength-4" };
 	lv_obj_t *list, *b, *l;
 
+	detail = false;
 	ta = test_ta = NULL;
 	lv_obj_clean(body);
 	list = lv_obj_create(body);

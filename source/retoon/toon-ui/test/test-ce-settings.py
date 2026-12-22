@@ -83,11 +83,11 @@ buttons['+']();buttons['>']();draw();buttons.Preview();preview();
 if(calls.pop().join()!=='preview,click,75')throw Error('preview');
 buttons.Save();
 if(calls.pop().join()!=='sound,||,75,click')throw Error('sound');
-current.result=1;draw();buttons.Back();draw();boxes[4]();draw();buttons.Day();buttons.Save();
+current.result=1;draw();if(buttons.Back||!ceBack()||ceBack())throw Error('back');draw();boxes[4]();draw();buttons.Day();buttons.Save();
 if(calls.pop().join()!=='screen,|||||,80,80,10,10,day')throw Error('screen');
 current.session++;current.nl=true;el.height=480;draw();boxes[5]();draw();if(lines!==12||!['0,69 · Normaal','0,70 · Verhoogd','1,80 · Hoog','100 / 200 MiB · 50% vrij','0 / 100 MiB · 0% vrij'].every(s=>labels.includes(s)))throw Error('meters');
 buttons.Vernieuwen();draw();
-buttons.Terug();draw();buttons.Webbeheer();
+if(buttons.Terug||!ceBack()||ceBack())throw Error('terug');draw();buttons.Webbeheer();
 """
 q=Path(os.environ['QUICKJS_DIR'])
 run(r"""

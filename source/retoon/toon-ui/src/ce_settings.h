@@ -4,6 +4,7 @@
 #include <sys/statvfs.h>
 
 static struct app *settings_app;
+static bool from_settings;
 static int settings_session, saving_session, save_result;
 static enum { CE_NONE, CE_WIFI, CE_ADMIN, CE_PRESETS, CE_WEEK } launch;
 
@@ -36,6 +37,7 @@ static void settings_launch(void)
 		if (target == CE_WEEK) cJSON_AddStringToObject(cfg, "start", "week");
 		screen_close(NULL);
 		screen_open(manager, cfg);
+		from_settings = screen_app == manager;
 		cJSON_Delete(cfg);
 	}
 }

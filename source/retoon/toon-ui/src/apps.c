@@ -1534,7 +1534,29 @@ static void draw_screen(void);
 
 static void screen_close(lv_event_t *ev)
 {
-	(void)ev;
+	/* Only the verified CE editors handle a header click. Programmatic
+	 * dismissal must always release the whole screen. */
+	if (ev && screen_app && !screen_app->failed &&
+	    (screen_app == settings_app || screen_app == manager)) {
+		struct app *a = screen_app;
+		JSContext *ctx = a->ctx;
+		JSValue global = JS_GetGlobalObject(ctx);
+		JSValue fn = JS_GetPropertyStr(ctx, global, "ceBack");
+		JS_FreeValue(ctx, global);
+		bool handled = false;
+		if (JS_IsFunction(ctx, fn)) {
+			a->deadline = now_ms() + CALL_LIMIT_MS;
+			JSValue r = JS_Call(ctx, fn, JS_UNDEFINED, 0, NULL);
+			a->deadline = 0;
+			if (JS_IsException(r)) report(a, "close");
+			else handled = JS_IsBool(r) && JS_ToBool(ctx, r);
+			JS_FreeValue(ctx, r);
+		}
+		JS_FreeValue(ctx, fn);
+		if (handled) return;
+	}
+	bool reopen = ev && from_settings && screen_app == manager;
+	from_settings = false;
 	int back = return_view;
 	launch = CE_NONE;
 	return_view = -1;
@@ -1545,8 +1567,8 @@ static void screen_close(lv_event_t *ev)
 	screen_app = NULL;
 	cJSON_Delete(screen_cfg);
 	screen_cfg = NULL;
-	if (back >= 0)
-		dash_show(back);
+	if (reopen) settings_open();
+	else if (back >= 0) dash_show(back);
 }
 
 void apps_close(void)

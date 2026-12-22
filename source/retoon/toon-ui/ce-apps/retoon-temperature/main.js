@@ -11,13 +11,19 @@ const nightInk = ['#ff854e','#efc637','#a39aff','#40c9e8'];
 const pad = n => String(n).padStart(2,'0');
 const time = m => pad(Math.floor(m / 60)) + ':' + pad(m % 60);
 const minutes = s => Number(s.slice(0,2)) * 60 + Number(s.slice(3));
-let session, state, page, day, offset, edit, undo, message;
+let rootPage, session, state, page, day, offset, edit, undo, message;
 
 function go(next) {
   page = next;
   message = '';
   retoon.update();
 }
+globalThis.ceBack = () => {
+  if (!state || page === rootPage) return false;
+  edit = undo = null;
+  go(page === 'edit' ? 'day' : page === 'day' ? 'week' : rootPage);
+  return true;
+};
 function warn(s) {
   message = s;
   retoon.update();
@@ -84,7 +90,7 @@ retoon.screen((el, card) => {
   if (host && session !== host.session) {
     session = host.session;
     state = host.settings();
-    page = card && card.start === 'week' ? 'week' : 'presets';
+    rootPage = page = card && card.start === 'week' ? 'week' : 'presets';
     edit = undo = null;
     day = offset = 0;
     message = '';

@@ -24,6 +24,12 @@ function show(target) {
     data.theme_mode = data.theme_mode || 'night';
   }
 }
+globalThis.ceBack = () => {
+  if (!section) return false;
+  show(null);
+  refresh();
+  return true;
+};
 retoon.tile(el => {
   el.icon('mdi:apps',{x:6,y:8,size:'mid'});
   el.text('CE Settings',{x:58,y:12,font:'head'});
@@ -73,8 +79,7 @@ retoon.screen(el => {
     btn(tr('Webbeheer','Web admin'),w-272,h-64,264,()=>device('admin'));
     return;
   }
-  btn(tr('Terug','Back'),8,0,144,()=>{ if (!pending) go(null); });
-  text(section==='sound'?tr('Geluid','Sound'):section==='screen'?tr('Scherm','Display'):tr('Systeem','System'),176,14,w-190,'head');
+  text(section==='sound'?tr('Geluid','Sound'):section==='screen'?tr('Scherm','Display'):tr('Systeem','System'),8,14,w-16,'head');
   if (section==='status') {
     text('ReToon CE '+data.version+data.suffix,8,h-50,w-254,'body','muted');
     const load=(data.load||'').split('/');

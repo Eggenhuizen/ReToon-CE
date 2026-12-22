@@ -152,6 +152,8 @@ for (const d of '0700') tap(d);
 tap('Apply'); tap('07:00'); tap('+ 5 min'); tap('Apply');
 tap('Remove'); tap('Undo'); tap('Week overview'); tap('Program off');
 retoon.theme='night'; tap('Presets'); render(el);
+tap('Weekly schedule');tap('Mon');tap('+ Transition');
+if(!ceBack()||page!=='day'||edit||!ceBack()||page!=='week'||!ceBack()||page!=='presets'||ceBack())throw Error('close path');
 """
 js=mock+(package/'main.js').read_text()+steps
 q=Path(os.environ['QUICKJS_DIR'])
