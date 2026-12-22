@@ -10,7 +10,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="stylesheet" href="style.css?v=ce122u36">
+<link rel="stylesheet" href="style.css?v=ce122u36t1">
 </head>
 <body>
 <header>
@@ -157,12 +157,16 @@
     <form id="f-theme" class="cards">
       <div class="card">
         <h2>Theme</h2>
-        <p class="hint">Night is the dark look ReToon always had, Day a light one. Colours chosen for a single card stay as they are.</p>
         <label>Theme <select name="theme_mode">
           <option value="night">Night</option>
           <option value="day">Day</option>
           <option value="auto">Automatic</option>
         </select></label>
+        <div id="theme-times">
+          <p class="hint">Automatic follows the sun in Home Assistant; without Home Assistant it uses these times.</p>
+          <label>Day from <input type="time" name="theme_day_from"></label>
+          <label>Night from <input type="time" name="theme_night_from"></label>
+        </div>
         <label>Dashboard font <select name="dashboard_font" aria-describedby="font-help">
           <option value="inter">Inter</option>
           <option value="sourcesans3">Source Sans 3</option>
@@ -180,30 +184,19 @@
           <span id="font-status" role="status"></span>
         </div>
         <p class="hint" id="font-help">Preview only. Saving a different font restarts the display. Clocks keep their own font.</p>
-        <div id="theme-times">
-          <p class="hint">Automatic follows the sun in Home Assistant; without Home Assistant it uses these times.</p>
-          <label>Day from <input type="time" name="theme_day_from"></label>
-          <label>Night from <input type="time" name="theme_night_from"></label>
-        </div>
-        <button class="primary" type="submit">Save</button>
-      </div>
-      <div class="card">
-        <h2>Colours</h2>
-        <table class="swatches">
-          <tr><th></th><th>Day</th><th>Night</th></tr>
-          <tr><td>Background</td><td><input type="color" name="theme_day_bg" value="#f1f4f8"></td><td><input type="color" name="theme_night_bg" value="#000000"></td></tr>
-          <tr><td>Card background</td><td><input type="color" name="theme_day_card" value="#ffffff"></td><td><input type="color" name="theme_night_card" value="#1c222d"></td></tr>
-          <tr><td>Text color</td><td><input type="color" name="theme_day_text" value="#172335"></td><td><input type="color" name="theme_night_text" value="#e9edf3"></td></tr>
-          <tr><td>Accent color</td><td><input type="color" name="theme_day_accent" value="#145f9e"></td><td><input type="color" name="theme_night_accent" value="#4da3ff"></td></tr>
-          <tr><td>Navigation bar</td><td><input type="color" name="theme_day_bar" value="#dce5ef"></td><td><input type="color" name="theme_night_bar" value="#151a23"></td></tr>
-        </table>
-        <div class="row-buttons"><button class="primary" type="submit">Save</button> <button type="button" id="theme-reset">Default colours</button></div>
       </div>
       <div class="card" id="theme-details">
-        <h2>Icons and selections</h2>
-        <p class="hint">Pick a colour to override the theme. Select Auto to follow the theme again.</p>
+        <h2>Colours</h2>
+        <p class="hint">The active navigation icon and thermostat preset use the accent colour. Auto follows the theme.</p>
         <table class="swatches">
           <thead><tr><th></th><th scope="col">Day</th><th scope="col">Night</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Background</th><td><input type="color" name="theme_day_bg" value="#f1f4f8"></td><td><input type="color" name="theme_night_bg" value="#000000"></td></tr>
+            <tr><th scope="row">Card background</th><td><input type="color" name="theme_day_card" value="#ffffff"></td><td><input type="color" name="theme_night_card" value="#1c222d"></td></tr>
+            <tr><th scope="row">Text color</th><td><input type="color" name="theme_day_text" value="#172335"></td><td><input type="color" name="theme_night_text" value="#e9edf3"></td></tr>
+            <tr><th scope="row">Accent color</th><td><input type="color" name="theme_day_accent" value="#145f9e"></td><td><input type="color" name="theme_night_accent" value="#4da3ff"></td></tr>
+            <tr><th scope="row">Navigation bar</th><td><input type="color" name="theme_day_bar" value="#dce5ef"></td><td><input type="color" name="theme_night_bar" value="#151a23"></td></tr>
+          </tbody>
           <tbody id="extra-colors"></tbody>
         </table>
         <div class="color-previews">
@@ -218,7 +211,7 @@
             <span>Sleep</span>
           </div></div>
         </div>
-        <div class="row-buttons"><button class="primary" type="submit">Save</button><button type="button" id="colors-auto">All automatic</button></div>
+        <div class="row-buttons"><button type="button" id="theme-reset">Default colours</button><button class="primary" type="submit">Save</button></div>
       </div>
     </form>
   </div>
@@ -862,8 +855,8 @@
     </div>
   </form>
 </dialog>
-<script src="i18n.js?v=ce122u36"></script>
+<script src="i18n.js?v=ce122u36t1"></script>
 <script src="toonbus.js?v=52"></script>
-<script src="app.js?v=ce122u36"></script>
+<script src="app.js?v=ce122u36t1"></script>
 </body>
 </html>

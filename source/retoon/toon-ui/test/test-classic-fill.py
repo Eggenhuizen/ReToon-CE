@@ -5,7 +5,7 @@ from test_support import function, run
 
 src = (Path(__file__).parent / '../src/dash.c').read_text()
 assert 'lv_obj_set_style_bg_color(b, home_selection_fill(), LV_STATE_CHECKED)' in src
-assert 'i == cur ? home_ink(C_NAV_ACTIVE) : lv_color_hex(C_TEXT)' in src
+assert 'lv_color_hex(i == cur ? C_ACCENT : C_TEXT)' in src
 classic = function(src, 'thermostat_classic')
 assert 'step_width -= step_inset;' in classic
 assert '-dir * step_inset, 0)' in classic
@@ -40,7 +40,7 @@ static bool day;
 #define dash_theme_day() day
 #define C_ACCENT accent_value
 #define UI_AUTO_COLOR (~0u)
-static unsigned C_SETTINGS_ICON=UI_AUTO_COLOR, C_PRESET_ACTIVE=UI_AUTO_COLOR, C_ACTIVE_BG=UI_AUTO_COLOR;
+static unsigned C_SETTINGS_ICON=UI_AUTO_COLOR, C_ACTIVE_BG=UI_AUTO_COLOR;
 #define C_SIDEBAR 2
 #define C_TEXT 3
 #define C_CARD_HI 4
@@ -52,22 +52,20 @@ static unsigned C_SETTINGS_ICON=UI_AUTO_COLOR, C_PRESET_ACTIVE=UI_AUTO_COLOR, C_
 #define lv_obj_set_style_color_filter_opa(o,v,state) do { assert((state)==LV_STATE_PRESSED); (o)->filter=(v); } while(0)
 #define lv_obj_set_style_border_width(o,width,state) border=(width)
 #define lv_obj_set_style_text_color(o,col,state) fg=(col)
-""" + function(src, 'warm_accent') + function(src, 'home_ink') + function((Path(__file__).parent/'../src/ce_settings.h').read_text(), 'settings_tile_ink') + function(src, 'home_fill') + function(src, 'home_selection_fill') + function(src, 'classic_step_inset') + function(src, 'classic_step_feedback') + function(src, 'classic_preset') + r"""
+""" + function(src, 'warm_accent') + function((Path(__file__).parent/'../src/ce_settings.h').read_text(), 'settings_tile_ink') + function(src, 'home_fill') + function(src, 'home_selection_fill') + function(src, 'classic_step_inset') + function(src, 'classic_step_feedback') + function(src, 'classic_preset') + r"""
 #undef lv_obj_set_style_bg_color
 #define lv_obj_set_style_bg_color(o,col,state) bg=(col)
 int main(void) {
     accent_value=0xffcd60;
     day=true;
-    assert(home_ink(UI_AUTO_COLOR)==lv_color_mix(0xbf7100u,C_ACCENT,144));
     assert(settings_tile_ink()==lv_color_mix(C_MUTED,C_CARD_HI,108));
     assert(home_fill(false)==0xffee60u*1000u+200u+120u);
     assert(home_selection_fill()==lv_color_mix(0xffffffu,home_fill(false),195));
     day=false;
-    assert(home_ink(UI_AUTO_COLOR)==C_ACCENT && settings_tile_ink()==C_CARD_HI);
+    assert(settings_tile_ink()==C_CARD_HI);
     assert(home_selection_fill()==0xffee60u*1000u+200u+60u);
     C_SETTINGS_ICON=0; C_ACTIVE_BG=0xabc123;
     assert(settings_tile_ink()==0 && home_selection_fill()==0xabc123);
-    assert(home_ink(0)==0 && home_ink(0xffffff)==0xffffff);
     C_SETTINGS_ICON=C_ACTIVE_BG=UI_AUTO_COLOR;
     day=true; accent_value=1;
     assert(home_selection_fill()==1260);
@@ -88,10 +86,12 @@ int main(void) {
     card.classic=false; assert(!classic_preset(&card));
     card.classic=true; card.ent="climate.airco"; assert(!classic_preset(&card));
     card.ent="toon.thermostat"; card.feature="climate-hvac-modes"; assert(!classic_preset(&card));
-    for (int on=0; on<=1; on++) {
+    unsigned accents[]={1,0,0xffcd60,0xda9929,0x296ddb};
+    for (unsigned i=0; i<sizeof accents/sizeof *accents; i++) for (int on=0; on<=1; on++) {
+        accent_value=accents[i];
         unsigned bg=0, border=3, fg=0;
 """ + block + r"""
-        assert(bg==1260 && border==0 && fg==(on ? C_ACCENT : C_TEXT));
+        assert(bg==home_selection_fill() && border==0 && fg==(on ? C_ACCENT : C_TEXT));
     }
 }
 """)

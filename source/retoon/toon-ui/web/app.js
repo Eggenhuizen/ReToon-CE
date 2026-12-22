@@ -1300,10 +1300,11 @@ async function showImport(board) {
 /* Automatic swatches mirror the integer color mixing on the display.
    Only explicit overrides are persisted, so the accent stays live. */
 const themeForm = $('#f-theme'), extraColors = [];
-const colorRoles = {
-  settings_icon: 'Settings icons', nav_active: 'Active navigation icon',
-  preset_active: 'Active thermostat preset', active_bg: 'Active background'
-};
+const colorRoles = {settings_icon: 'Settings icons', active_bg: 'Active background'};
+for (const color of themeForm.querySelectorAll('input[type=color]')) {
+  const label = color.closest('tr').querySelector('th').textContent;
+  color.setAttribute('aria-label', T(color.name.startsWith('theme_day_') ? 'Day' : 'Night') + ' · ' + T(label));
+}
 const periods = ['day', 'night'];
 for (const [role, label] of Object.entries(colorRoles)) {
   const row = el('tr', {}, el('th', {scope:'row',textContent:T(label)}));
@@ -1327,11 +1328,10 @@ function autoColors(day, accent, bar) {
   const r = accent>>16, g = accent>>8&255, b = accent&255;
   const amber = r>g && g>=160 && g-80>=b;
   const warm = day && amber;
-  const ink = warm ? mix(0xbf7100,accent,144) : accent;
   const tint = amber ? accent + (Math.floor((r-g)*2/3)<<8) : accent;
   const fill = mix(tint,bar,warm ? 120 : 60);
   return {settings_icon: day ? mix(0x52647b,0xdfe8f2,108) : 0x283040,
-    nav_active:ink, preset_active:ink, active_bg:warm ? mix(0xffffff,fill,195) : fill};
+    active_bg:warm ? mix(0xffffff,fill,195) : fill};
 }
 function previewColors() {
   for (const period of periods) {
@@ -1339,6 +1339,7 @@ function previewColors() {
     const defaults = autoColors(period === 'day',parseInt(field('accent').slice(1),16),parseInt(field('bar').slice(1),16));
     const sample = $('#colors-'+period);
     sample.style.backgroundColor = field('card');
+    sample.style.setProperty('--accent-ink',field('accent'));
     for (const {period:side,role,color,auto} of extraColors) {
       if (side !== period) continue;
       if (auto.checked) color.value = '#' + defaults[role].toString(16).padStart(6,'0');
@@ -1360,7 +1361,6 @@ function resetExtraColors() {
   }
   themeForm.dispatchEvent(new Event('change'));
 }
-$('#colors-auto').onclick = resetExtraColors;
 themeForm.addEventListener('input', previewColors);
 themeForm.addEventListener('change', previewColors);
 

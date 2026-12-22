@@ -43,7 +43,10 @@ if '--no-run' not in sys.argv:
                      CONTENT_TYPE='application/x-toon',CONTENT_LENGTH=str(len(body)))
             return subprocess.run(['busybox','sh','-c',api],env=env,input=body.encode(),capture_output=True).stdout
         keys = ['theme_'+period+'_'+role for period in ('day','night')
-                for role in ('settings_icon','nav_active','preset_active','active_bg')]
+                for role in ('settings_icon','active_bg')]
+        for removed in ('theme_day_nav_active', 'theme_night_preset_active'):
+            theme(removed+'=#123456\n')
+            assert removed not in ui.read_text()
         values = ''.join(key+'=#00abCD\n' for key in keys)
         assert b'200 OK' in theme(values)
         assert all(key+'=#00abCD' in ui.read_text() for key in keys)

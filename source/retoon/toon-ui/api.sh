@@ -117,7 +117,7 @@ save_conf() {	# file, allowed keys...
 		line=$(grep -m 1 "^$key=" $tmp.in)
 		# Older clients omit these overrides. Only an explicit auto clears one.
 		case "$key" in
-		theme_*_settings_icon|theme_*_nav_active|theme_*_preset_active|theme_*_active_bg)
+		theme_*_settings_icon|theme_*_active_bg)
 			[ -n "$line" ] || line=$(grep -m 1 "^$key=" "$file" 2>/dev/null || :)
 			case "${line#*=}" in
 			auto) line= ;;
@@ -473,12 +473,8 @@ case "$REQUEST_METHOD $PATH_INFO" in
 "theme_day_bar":"$(esc "$(val $DIR/ui.conf theme_day_bar)")",
 "theme_night_bar":"$(esc "$(val $DIR/ui.conf theme_night_bar)")",
 "theme_night_settings_icon":"$(esc "$(val $DIR/ui.conf theme_night_settings_icon)")",
-"theme_night_nav_active":"$(esc "$(val $DIR/ui.conf theme_night_nav_active)")",
-"theme_night_preset_active":"$(esc "$(val $DIR/ui.conf theme_night_preset_active)")",
 "theme_night_active_bg":"$(esc "$(val $DIR/ui.conf theme_night_active_bg)")",
 "theme_day_settings_icon":"$(esc "$(val $DIR/ui.conf theme_day_settings_icon)")",
-"theme_day_nav_active":"$(esc "$(val $DIR/ui.conf theme_day_nav_active)")",
-"theme_day_preset_active":"$(esc "$(val $DIR/ui.conf theme_day_preset_active)")",
 "theme_day_active_bg":"$(esc "$(val $DIR/ui.conf theme_day_active_bg)")",
 "home_auto":"$(esc "$(val $DIR/ui.conf home_auto)")","home_after":"$(esc "$(val $DIR/ui.conf home_after)")",
 "nav_icons_only":"$(esc "$(val $DIR/ui.conf nav_icons_only)")",
@@ -524,8 +520,8 @@ JSON
 	old_font=$(val "$DIR/ui.conf" dashboard_font)
 	save_conf $DIR/ui.conf brightness night_brightness dim_after dim_level night_dim_level dim_grey dim_touch home_auto home_after page_anim nav_icons_only nav_status nav_mqtt nav_ha nav_clock nav_info thermostat_buttons \
 		dashboard_font theme_mode theme_day_from theme_night_from theme_day_bg theme_day_card theme_day_text theme_day_accent theme_night_bg theme_night_card theme_night_text theme_night_accent theme_day_bar theme_night_bar \
-		theme_day_settings_icon theme_day_nav_active theme_day_preset_active theme_day_active_bg \
-		theme_night_settings_icon theme_night_nav_active theme_night_preset_active theme_night_active_bg \
+		theme_day_settings_icon theme_day_active_bg \
+		theme_night_settings_icon theme_night_active_bg \
 		sleep_off off_from off_to
 	new_font=$(val "$DIR/ui.conf" dashboard_font)
 	if [ "${old_font:-inter}" != "${new_font:-inter}" ]; then

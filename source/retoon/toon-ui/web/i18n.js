@@ -12,11 +12,9 @@ try { LANG = localStorage.lang || 'nl'; } catch (e) { /* private window */ }
 document.documentElement.lang = LANG;
 
 const NL = {
-  'Icons and selections': 'Iconen en selecties',
-  'Pick a colour to override the theme. Select Auto to follow the theme again.': 'Kies een eigen kleur. Vink Auto aan om het thema weer te volgen.',
-  'Settings icons': 'Iconen in Instellingen', 'Active navigation icon': 'Actief navigatie-icoon',
-  'Active thermostat preset': 'Actieve stand', 'Active background': 'Achtergrond van selectie',
-  'All automatic': 'Alles automatisch', 'Invalid theme color': 'Ongeldige themakleur',
+  'The active navigation icon and thermostat preset use the accent colour. Auto follows the theme.': 'Het actieve navigatie-icoon en de gekozen thermostaatstand volgen de accentkleur. Auto volgt het thema.',
+  'Settings icons': 'Iconen instellingen', 'Active background': 'Achtergrond selectie',
+  'Invalid theme color': 'Ongeldige themakleur',
   'Enlarge': 'Vergroten',
   'Boiler connection': 'Ketelverbinding', 'Boiler fault': 'Ketelstoring',
   'Not reported': 'Niet beschikbaar', 'Unknown': 'Onbekend', 'Detecting': 'Verbinding zoeken',

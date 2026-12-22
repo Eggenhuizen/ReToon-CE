@@ -53,8 +53,6 @@ enum ui_color {
 	UI_COLOR_WARN,
 	UI_COLOR_BAD,
 	UI_COLOR_SETTINGS_ICON,
-	UI_COLOR_NAV_ACTIVE,
-	UI_COLOR_PRESET_ACTIVE,
 	UI_COLOR_ACTIVE_BG,
 	UI_COLOR_COUNT
 };
@@ -76,8 +74,6 @@ extern uint32_t ui_colors[UI_COLOR_COUNT];
 /* Optional theme colors. Keep black available as an explicit choice. */
 #define UI_AUTO_COLOR UINT32_MAX
 #define C_SETTINGS_ICON (ui_colors[UI_COLOR_SETTINGS_ICON])
-#define C_NAV_ACTIVE (ui_colors[UI_COLOR_NAV_ACTIVE])
-#define C_PRESET_ACTIVE (ui_colors[UI_COLOR_PRESET_ACTIVE])
 #define C_ACTIVE_BG (ui_colors[UI_COLOR_ACTIVE_BG])
 
 /* fonts (main.c) */
