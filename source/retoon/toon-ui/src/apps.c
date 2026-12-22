@@ -1621,11 +1621,13 @@ static void screen_open(struct app *a, cJSON *cfg)
 	lv_obj_add_flag(screen_win, LV_OBJ_FLAG_CLICKABLE);
 	lv_obj_remove_flag(screen_win, LV_OBJ_FLAG_SCROLLABLE);
 
-	l = lv_label_create(screen_win);
-	lv_obj_set_style_text_font(l, f_head, 0);
-	lv_obj_set_style_text_color(l, lv_color_hex(C_TEXT), 0);
-	lv_label_set_text(l, a->name);
-	lv_obj_set_pos(l, S(24), S(20));
+	if (a != manager) {
+		l = lv_label_create(screen_win);
+		lv_obj_set_style_text_font(l, f_head, 0);
+		lv_obj_set_style_text_color(l, lv_color_hex(C_TEXT), 0);
+		lv_label_set_text(l, a->name);
+		lv_obj_set_pos(l, S(24), S(20));
+	}
 
 	b = lv_button_create(screen_win);
 	lv_obj_set_size(b, S(140), S(48));

@@ -43,6 +43,11 @@
 #include <time.h>
 #include <unistd.h>
 #include "splash-logo.h"
+#include "splash-ce.h"
+
+/* Screen restarts use the CE name. Leave U-Boot, initrd and S00 alone. */
+static int ce_restart;
+static int word_width(void) { return ce_restart ? CE_LOGO_W : LOGO_W; }
 
 #define C_TEXT		0xeef2f7	/* "Toon" */
 #define C_ACCENT	0x5aa9ff	/* "Re" */
@@ -77,7 +82,7 @@ static uint32_t mix(uint32_t a, uint32_t b, int t)	/* t: 0..255 of b */
 
 static void geometry(int *lx, int *ly, int *bx, int *by, int *bw, int *bh)
 {
-	*lx = (W - LOGO_W) / 2;
+	*lx = (W - word_width()) / 2;
 	*ly = H * 44 / 100 - LOGO_H / 2;
 	*bw = W * 24 / 100;
 	*bh = H >= 600 ? 4 : 3;
@@ -94,7 +99,9 @@ static void geometry(int *lx, int *ly, int *bx, int *by, int *bw, int *bh)
 static void make_scene(void)
 {
 	int lx, ly, bx, by, bw, bh, cx = W / 2, cy;
-	const unsigned char *p = logo_rle;
+	const unsigned char *p = ce_restart ? ce_logo_rle : logo_rle;
+	const unsigned char *end = p + (ce_restart ? sizeof(ce_logo_rle) : sizeof(logo_rle));
+	int height = ce_restart ? CE_LOGO_H : LOGO_H;
 	static uint8_t bg_t[LUT], glow_t[LUT];
 	int64_t bg_max, glow_max, s = W * 22 / 100;
 
@@ -122,14 +129,15 @@ static void make_scene(void)
 			scene[y * W + x] = qg < glow_max ? mix(c, C_GLOW, glow_t[qg * LUT / glow_max]) : c;
 		}
 	/* the name: run-length coded coverage, "Re" in the accent colour */
-	for (int x = 0, y = 0; y < LOGO_H && p < logo_rle + sizeof(logo_rle); p += 2)
+	ly += LOGO_H - height;
+	for (int x = 0, y = 0; y < height && p < end; p += 2)
 		for (int n = p[0]; n; n--) {
 			if (p[1] & 127 && lx + x >= 0 && lx + x < W && ly + y >= 0 && ly + y < H) {
 				uint32_t *d = &scene[(ly + y) * W + lx + x];
 
 				*d = mix(*d, p[1] & 128 ? C_ACCENT : C_TEXT, (p[1] & 127) * 2 + 1);
 			}
-			if (++x == LOGO_W) {
+			if (++x == word_width()) {
 				x = 0;
 				y++;
 			}
@@ -225,7 +233,7 @@ static int scene_shown(void)
 	geometry(&lx, &ly, &bx, &by, &bw, &bh);
 	for (int i = 1; i < 8; i++)
 		for (int j = 1; j < 4; j++) {
-			int x = lx + LOGO_W * i / 8, y = ly + LOGO_H * j / 4;
+			int x = lx + word_width() * i / 8, y = ly + LOGO_H * j / 4;
 			uint32_t a = get(x, y), b = scene[y * W + x];
 			int d = 0;
 
@@ -445,7 +453,8 @@ int main(int argc, char **argv)
 	int bmp = argc >= 3 && !strcmp(argv[1], "--bmp");
 	double t0, t_step, shown = 0, finish_at = 0;
 
-	if (argc >= 4 && !strcmp(argv[1], "--frame")) {
+	ce_restart = argc >= 2 && (!strcmp(argv[1], "--stop") || !strcmp(argv[1], "--frame-ce"));
+	if (argc >= 4 && (!strcmp(argv[1], "--frame") || !strcmp(argv[1], "--frame-ce"))) {
 		if (!size_arg(argv[3]))
 			return 2;
 		make_scene();
