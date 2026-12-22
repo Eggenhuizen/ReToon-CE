@@ -64,6 +64,10 @@ We verify the source commit because an official release tag can point to an earl
 
 ## Versions and updates
 
+### 1.112-rc16
+
+Reduce the date below the large digital clock from 32 to 30 px while preserving the clock digits.
+
 ### 1.112-rc15
 
 Make Close return one level in CE Settings, WiFi and Temperature Manager. Remove duplicate Back buttons and preserve the original dashboard when leaving the settings overview.
