@@ -86,8 +86,12 @@ const retoon={tile(){},screen(fn){render=fn},update(){},device(...args){
  if(args[0]==='status')return {version:'test',suffix:'test',load:'0.69 / 0.70 / 1.80',memoryUsed:[43*1024,489*1024],storageUsed:[0,100*1024]};
  return true;
 }};
-let cards=[],bars=[],lines=0,labels=[],inkByText={};
-const el={width:992,height:580,text(s,o){labels.push(s);inkByText[s]=o.color},circle(o){if(o.r!==8||o.y!==cards[0]+162)throw Error('hub')},line(points){
+let cards=[],bars=[],lines=0,arcs=0,labels=[],inkByText={};
+const el={width:992,height:580,text(s,o){labels.push(s);inkByText[s]=o.color},circle(o){if(o.r!==8||o.y!==cards[0]+162)throw Error('hub')},arc(o){
+ const [a,b]=[[180,263],[265,299],[301,360]][arcs++%3];
+ if(o.start!==a||o.end!==b||o.rounded||o.width!==17||o.r!==86)throw Error("arc");
+},line(points,opts){
+ if(points.length!==4||opts.width!==4)throw Error("needle");
  if(points.some((v,i)=>!Number.isFinite(v)||v<0||v>=(i%2?this.height:this.width)))throw Error('meter bounds');
  lines++;
 },icon(s,o){
@@ -134,7 +138,7 @@ buttons.Save();
 if(calls.pop().join()!=='sound,||,75,click')throw Error('sound');
 current.result=1;draw();if(buttons.Back||!ceBack()||ceBack())throw Error('back');draw();boxes[4]();draw();buttons.Day();buttons.Save();
 if(calls.pop().join()!=='screen,|||||,80,80,10,10,day')throw Error('screen');
-current.session++;current.tileInk="#283040";current.nl=true;el.height=540;draw();boxes[5]();draw();if(lines!==24||!['0,69','0,70','1,80','Normaal','Verhoogd','Hoog','Dataopslag','43 / 489 MiB · 9% in gebruik','0 / 100 MiB · 0% in gebruik'].every(s=>labels.includes(s)))throw Error('meters');
+current.session++;current.tileInk="#283040";current.nl=true;el.height=540;draw();boxes[5]();draw();if(lines!==3||arcs!==9||!['0,69','0,70','1,80','Normaal','Verhoogd','Hoog','Dataopslag','43 / 489 MiB · 9% in gebruik','0 / 100 MiB · 0% in gebruik'].every(s=>labels.includes(s)))throw Error('meters');
 if(bars.join()!=='444,39,444')throw Error('used bars');
 function colors(expected){
  if(['Normaal','Verhoogd','Hoog'].some((s,i)=>inkByText[s]!==expected[i])||
@@ -145,7 +149,7 @@ retoon.theme='night';el.height=580;
 if(buttons.Vernieuwen||buttons.Refresh)throw Error('manual refresh');
 draw();
 colors(['#55d69a','#ffc45b','#ff707b']);
-if(calls.filter(c=>c[0]==='status').length!==2||lines!==48)throw Error('refresh');
+if(calls.filter(c=>c[0]==='status').length!==2||lines!==6||arcs!==18)throw Error('refresh');
 if(buttons.Terug||!ceBack()||ceBack())throw Error('terug');draw();if(buttons.Webbeheer)throw Error('duplicate beheer');
 """
 q=Path(os.environ['QUICKJS_DIR'])

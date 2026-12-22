@@ -1,7 +1,7 @@
 {
   "id": "retoon-settings",
   "name": "CE Settings",
-  "version": "1.0.15",
+  "version": "1.0.16",
   "api": 18,
   "main": "main.js",
   "author": "ReToon CE",

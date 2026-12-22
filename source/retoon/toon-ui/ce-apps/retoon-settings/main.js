@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
+// ReToon CE, 2026-12-22. Use native arcs and one needle per meter.
 // CE Settings. Only the verified foreground app receives the device function.
 'use strict';
 const device = retoon.device;
@@ -103,15 +104,12 @@ retoon.screen(el => {
         const angle=Math.PI*v/1.5;
         return [cx-Math.round(Math.cos(angle)*r),hubY-Math.round(Math.sin(angle)*r)];
       };
-      [[0,.64,'#55d69a'],[.76,.94,'#ffc45b'],[1.06,1.5,'#ff707b']].forEach(([a,b,color])=>{
-        const arc=[];
-        for(let j=0;j<=20;j++)arc.push(...point(a+(b-a)*j/20,86));
-        el.line(arc,{width:17,color:valid?color:'muted'});
+      // Two-degree gaps keep the boundaries centred on 0.70 and 1.00.
+      [[180,263,'#55d69a'],[265,299,'#ffc45b'],[301,360,'#ff707b']].forEach(([start,end,color])=>{
+        el.arc({x:cx,y:hubY,r:86,width:17,start,end,rounded:false,color:valid?color:'muted'});
       });
       if(valid){
-        const angle=Math.min(value,1.5);
-        for(let i=0;i<5;i++)
-          el.line([cx,hubY,...point(angle,72-14*i)],{width:2+2*i,color:'text'});
+        el.line([cx,hubY,...point(Math.min(value,1.5),72)],{width:4,color:'text'});
         el.circle({x:cx,y:hubY,r:8,bg:'text'});
       }
       const status=tr(['Normaal','Verhoogd','Hoog'],['Normal','Elevated','High'])[level];
