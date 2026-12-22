@@ -14,7 +14,11 @@ run(r"""
 #include <string.h>
 struct card { bool classic; const char *ent, *feature; };
 typedef unsigned lv_color_t;
-typedef struct { unsigned bg, filter; } lv_obj_t;
+typedef struct { unsigned bg, filter; int radius, dx, dy; } lv_obj_t;
+#define LV_RADIUS_CIRCLE 32767
+#define lv_obj_set_style_radius(o,v,state) ((o)->radius=(v))
+#define lv_obj_set_style_transform_width(o,v,state) ((o)->dx=(v))
+#define lv_obj_set_style_transform_height(o,v,state) ((o)->dy=(v))
 #define LV_STATE_PRESSED 32
 #define LV_OPA_TRANSP 0
 static unsigned accent_value = 1;
@@ -41,9 +45,14 @@ int main(void) {
     day=false;
     assert(home_selection_fill()==0xffee60u*1000u+200u+60u);
     accent_value=1;
-    lv_obj_t step={0,35};
-    classic_step_feedback(&step);
-    assert(step.bg==1260 && step.filter==0);
+    for (int h=36; h<=48; h+=12) for (int w=32; w<=256; w++){
+        lv_obj_t step={.filter=35};
+        classic_step_feedback(&step,w,h);
+        assert(step.bg==1260 && step.filter==0 && step.radius==LV_RADIUS_CIRCLE);
+        int delta=(w+2*step.dx)-(h+2*step.dy);
+        assert(delta>=-1 && delta<=1 && step.dx<=0 && step.dy<=0);
+        assert(!step.dx || !step.dy);
+    }
     struct card card = {true,"toon.thermostat","climate-preset-modes"};
     assert(classic_preset(&card));
     card.classic=false; assert(!classic_preset(&card));

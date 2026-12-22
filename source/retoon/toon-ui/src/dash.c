@@ -1436,8 +1436,15 @@ static lv_color_t home_selection_fill(void)
 	return lv_color_mix(lv_color_hex(accent), lv_color_hex(C_SIDEBAR), opacity);
 }
 
-static void classic_step_feedback(lv_obj_t *button)
+static void classic_step_feedback(lv_obj_t *button, int width, int height)
 {
+	/* Inset only the painted background. Preserve the label center and full hit area. */
+	lv_obj_set_style_radius(button, LV_RADIUS_CIRCLE, 0);
+	if (width >= height)
+		lv_obj_set_style_transform_width(button, (height - width) / 2, 0);
+	else
+		lv_obj_set_style_transform_height(button, (width - height) / 2, 0);
+
 	/* A press is transient. Only the click handler changes the target. */
 	lv_obj_set_style_bg_color(button, home_selection_fill(), LV_STATE_PRESSED);
 	lv_obj_set_style_color_filter_opa(button, LV_OPA_TRANSP, LV_STATE_PRESSED);
@@ -2338,7 +2345,7 @@ static lv_obj_t *thermostat_row(lv_obj_t *parent, cJSON *cfg, const char *entity
  *   classic  no ring, after the original Toon's thermostat tile (the layout
  *            of tne7laa's "Toon Thermostaat" app): what it is doing on top,
  *            the room large, the target with a flame that lights up while
- *            heating, what comes next, wide - and +, and the presets (or
+ *            heating, what comes next, - and +, and the presets (or
  *            modes) two a row. Five tile rows; given fewer, smaller digits.
  */
 #define CL_TOP		S(10)
@@ -2421,15 +2428,16 @@ static lv_obj_t *thermostat_classic(lv_obj_t *parent, cJSON *cfg, const char *en
 	if (with_row && read_only)
 		bot -= 2 * CL_BTN + 2 * CL_GAP;
 	bot -= CL_STEP;
+	int step_width = (w - S(28) - CL_GAP) / 2;
 	c->steps = box(c->root, w - S(28), CL_STEP);
 	lv_obj_set_pos(c->steps, S(14), bot);
 	for (int dir = -1; dir <= 1; dir += 2) {
 		b = small_button(c->steps, dir < 0 ? "−" : "+", f_mid);
-		lv_obj_set_size(b, (w - S(28) - CL_GAP) / 2, CL_STEP);
+		lv_obj_set_size(b, step_width, CL_STEP);
 		lv_obj_align(b, dir < 0 ? LV_ALIGN_LEFT_MID : LV_ALIGN_RIGHT_MID, 0, 0);
 		lv_obj_set_user_data(b, (void *)(intptr_t)dir);
 		if (own)
-			classic_step_feedback(b);
+			classic_step_feedback(b, step_width, CL_STEP);
 		lv_obj_add_event_cb(b, on_step, LV_EVENT_CLICKED, c);
 		lv_obj_set_style_opa(b, LV_OPA_40, LV_STATE_DISABLED);	/* locked */
 	}
