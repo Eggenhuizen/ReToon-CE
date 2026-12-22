@@ -54,10 +54,11 @@ maintainers. Keep all current work in CE.
   Preserve CE-specific files, including these instructions and the Claude import.
 - All updates to `main` go through a pull request, including release notes,
   gallery updates and automated changes. Never push directly to `main`.
-- After the ARM build and automated checks pass, publish the candidate to a
-  review branch. Open a draft PR after hardware verification. Use a merge
-  commit to preserve the tested revision. The pipeline publishes the RC tag
-  on the tested commit only after it is part of `main`.
+- Keep daily builds and tests local. Obtain explicit owner approval before
+  pushing a candidate. Open a functional PR only after hardware verification.
+  Use a merge commit to preserve the tested revision. Publish a tag or release
+  only with separate owner approval after the tested commit reaches `main`.
+  Installation requires its own approval.
 - On conflict or failure, keep the last working build. Integrate independent
   commits and retest. Never force-push or move a published RC tag.
 - Describe user-visible changes in English in the release commit. Verify the
