@@ -285,14 +285,23 @@ static int hwmon_temp(long *val, char *dev, size_t len)
 			snprintf(path, sizeof(path), "/sys/class/hwmon/hwmon%d/device", i);
 			{
 				char link[400];
-				ssize_t n = readlink(path, link, sizeof(link) - 1);
+				ssize_t n = readlink(path, link, sizeof(link));
 
-				if (n > 0) {
+				/* Keep the sensor type if the target or device ID is incomplete. */
+				if (n > 0 && (size_t)n < sizeof(link)) {
+					const char *id;
+					size_t size;
+
 					link[n] = 0;
-					snprintf(dev, len, "%s", strrchr(link, '/') ? strrchr(link, '/') + 1 : link);
-				} else {
-					snprintf(dev, len, "%s", name);
+					id = strrchr(link, '/');
+					id = id ? id + 1 : link;
+					size = strlen(id);
+					if (size && size < len) {
+						memcpy(dev, id, size + 1);
+						continue;
+					}
 				}
+				snprintf(dev, len, "%s", name);
 			}
 		}
 	}
