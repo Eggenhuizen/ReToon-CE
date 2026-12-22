@@ -7,7 +7,7 @@ from test_support import run, function
 root = Path(__file__).resolve().parents[1]
 pkg = root / 'ce-apps/retoon-settings'
 assert "apps F003B" in (root/"fonts/mdi.map").read_text()
-assert '(unsigned)C_CARD_HI & 0xffffff' in (root/'src/ce_settings.h').read_text()
+assert 'lv_color_to_u32(settings_tile_ink())' in (root/'src/ce_settings.h').read_text()
 assert 'settings_installed() ? mdi("mdi:apps"' in (root/"src/dash.c").read_text()
 assert "mdi:apps" in (pkg/"main.js").read_text()
 if '--no-run' not in sys.argv:

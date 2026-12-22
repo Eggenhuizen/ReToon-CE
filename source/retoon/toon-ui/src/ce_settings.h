@@ -146,6 +146,12 @@ static void device_status(JSContext *ctx, JSValue obj)
 	}
 }
 
+static lv_color_t settings_tile_ink(void)
+{
+	lv_color_t button = lv_color_hex(C_CARD_HI);
+	return dash_theme_day() ? lv_color_mix(lv_color_hex(C_MUTED), button, 46) : button;
+}
+
 static JSValue device_api(JSContext *ctx, JSValueConst self, int argc, JSValueConst *argv)
 {
 	(void)self;
@@ -153,7 +159,7 @@ static JSValue device_api(JSContext *ctx, JSValueConst self, int argc, JSValueCo
 	if (!argc) {
 		JSValue obj = JS_NewObject(ctx);
 		char hex[8];
-		snprintf(hex, sizeof(hex), "#%06x", (unsigned)C_CARD_HI & 0xffffff);
+		snprintf(hex, sizeof(hex), "#%06x", (unsigned)lv_color_to_u32(settings_tile_ink()) & 0xffffff);
 		JS_SetPropertyStr(ctx,obj,"tileInk",JS_NewString(ctx,hex));
 		JS_SetPropertyStr(ctx,obj,"nl",JS_NewBool(ctx,lang_nl));
 		JS_SetPropertyStr(ctx,obj,"session",JS_NewInt32(ctx,settings_session));

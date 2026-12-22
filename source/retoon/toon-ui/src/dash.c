@@ -1423,12 +1423,24 @@ static void free_user_data(lv_event_t *ev)
 
 /* Warm accents look pink when lightly blended over a cool sidebar.
  * Shift amber towards yellow for selections only, keeping text contrast at night. */
+static bool warm_accent(unsigned accent)
+{
+	unsigned r = accent >> 16 & 255, g = accent >> 8 & 255, b = accent & 255;
+	return r > g && g >= 160 && g - 80 >= b;
+}
+
+static lv_color_t home_ink(void)
+{
+	lv_color_t ink = lv_color_hex(C_ACCENT);
+	return dash_theme_day() && warm_accent(C_ACCENT)
+		? lv_color_mix(lv_color_hex(0xbf7100), ink, 64) : ink;
+}
+
 static lv_color_t home_fill(bool selection)
 {
 	unsigned accent = C_ACCENT;
-	unsigned r = accent >> 16 & 255, g = accent >> 8 & 255, b = accent & 255;
-
-	bool amber = r > g && g >= 160 && g - 80 >= b;
+	unsigned r = accent >> 16 & 255, g = accent >> 8 & 255;
+	bool amber = warm_accent(accent);
 	bool warm_day = amber && dash_theme_day();
 	if (amber)
 		accent += ((r - g) * 2 / 3) << 8;
@@ -1539,7 +1551,7 @@ static void set_options(struct card *c, cJSON *options, const char *current)
 			lv_obj_set_style_bg_color(b, fill, LV_STATE_CHECKED);
 			lv_obj_set_style_border_width(b, 0, LV_STATE_CHECKED);
 			lv_obj_set_style_text_color(lv_obj_get_child(b, 0),
-						    lv_color_hex(on ? C_ACCENT : C_TEXT), 0);
+						    on ? home_ink() : lv_color_hex(C_TEXT), 0);
 		} else if (!strncmp(c->feature, "climate-", 8)) {
 			lv_obj_set_style_bg_color(b, lv_color_hex(C_SEL), LV_STATE_CHECKED);
 			lv_obj_set_style_text_color(lv_obj_get_child(b, 0),
@@ -3938,7 +3950,7 @@ void dash_show(int view)
 			lv_obj_add_flag(views[i], LV_OBJ_FLAG_HIDDEN);
 		lv_obj_set_state(navbtn[i], LV_STATE_CHECKED, i == cur);
 		lv_obj_set_style_text_color(lv_obj_get_child(navbtn[i], 0),
-					    lv_color_hex(i == cur ? C_ACCENT : C_TEXT), 0);
+					    i == cur ? home_ink() : lv_color_hex(C_TEXT), 0);
 	}
 	bar_update();
 	char buf[8];
