@@ -1436,47 +1436,6 @@ static lv_color_t home_selection_fill(void)
 	return lv_color_mix(lv_color_hex(accent), lv_color_hex(C_SIDEBAR), opacity);
 }
 
-static float linear_channel(unsigned byte)
-{
-	float c = byte / 255.f;
-	return c <= .04045f ? c / 12.92f : powf((c + .055f) / 1.055f, 2.4f);
-}
-
-static float relative_light(lv_color_t c)
-{
-	return .2126f * linear_channel(c.red) + .7152f * linear_channel(c.green)
-		+ .0722f * linear_channel(c.blue);
-}
-
-lv_color_t ui_readable_ink(uint32_t accent, lv_color_t fill)
-{
-	lv_color_t ink = lv_color_hex(accent);
-	float y = relative_light(fill) + .05f;
-	lv_color_t end = lv_color_hex(y > .22913f ? 0 : 0xffffff);
-	for (int mix = 0; mix <= 255; mix += 15) {
-		ink = lv_color_mix(end, lv_color_hex(accent), mix);
-		float v = relative_light(ink) + .05f;
-		if (v >= 4.5f*y || y >= 4.5f*v) break;
-	}
-	return ink;
-}
-
-/* Keep the theme hue. Adjust only when the selected fill masks the accent. */
-static lv_color_t selection_ink(void)
-{
-	static uint32_t last_bg, last_accent;
-	static bool valid;
-	static lv_color_t ink;
-	lv_color_t fill = home_selection_fill();
-	uint32_t bg = lv_color_to_u32(fill), accent = C_ACCENT;
-	if (valid && bg == last_bg && accent == last_accent) return ink;
-	valid = true;
-	last_bg = bg;
-	last_accent = accent;
-	ink = ui_readable_ink(accent, fill);
-	return ink;
-}
-
 /* Move the outer edges inward, leaving the central gap and narrow cards intact. */
 static int classic_step_inset(int width, int height)
 {
@@ -1573,7 +1532,7 @@ static void set_options(struct card *c, cJSON *options, const char *current)
 			lv_obj_set_style_bg_color(b, fill, LV_STATE_CHECKED);
 			lv_obj_set_style_border_width(b, 0, LV_STATE_CHECKED);
 			lv_obj_set_style_text_color(lv_obj_get_child(b, 0),
-						    on ? selection_ink() : lv_color_hex(C_TEXT), 0);
+						    lv_color_hex(on ? C_ACCENT : C_TEXT), 0);
 		} else if (!strncmp(c->feature, "climate-", 8)) {
 			lv_obj_set_style_bg_color(b, lv_color_hex(C_SEL), LV_STATE_CHECKED);
 			lv_obj_set_style_text_color(lv_obj_get_child(b, 0),
@@ -3972,7 +3931,7 @@ void dash_show(int view)
 			lv_obj_add_flag(views[i], LV_OBJ_FLAG_HIDDEN);
 		lv_obj_set_state(navbtn[i], LV_STATE_CHECKED, i == cur);
 		lv_obj_set_style_text_color(lv_obj_get_child(navbtn[i], 0),
-					    i == cur ? selection_ink() : lv_color_hex(C_TEXT), 0);
+					    lv_color_hex(i == cur ? C_ACCENT : C_TEXT), 0);
 	}
 	bar_update();
 	char buf[8];

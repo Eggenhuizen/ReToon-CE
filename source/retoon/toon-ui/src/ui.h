@@ -166,7 +166,6 @@ void dash_show(int view);
 int dash_current(void);		/* the page shown, 0 = the home page */
 bool dash_theme_day(void);	/* the day palette in use (Screen, Theme) */
 bool dash_is_dimmed(void);
-lv_color_t ui_readable_ink(uint32_t accent, lv_color_t fill);
 uint32_t ui_text_on(uint32_t bg);	/* a readable text colour on that background */
 /* the screen dims or goes off (true) or is awake again: shows or hides the home
    page's dimmed page (false if there is none), and while dimmed the next touch

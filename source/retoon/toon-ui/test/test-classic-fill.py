@@ -5,6 +5,7 @@ from test_support import function, run
 
 src = (Path(__file__).parent / '../src/dash.c').read_text()
 assert 'lv_obj_set_style_bg_color(b, home_selection_fill(), LV_STATE_CHECKED)' in src
+assert 'lv_color_hex(i == cur ? C_ACCENT : C_TEXT)' in src
 classic = function(src, 'thermostat_classic')
 assert 'step_width -= step_inset;' in classic
 assert '-dir * step_inset, 0)' in classic
@@ -41,7 +42,6 @@ static bool day;
 #define C_TEXT 3
 #define lv_color_hex(x) (x)
 #define lv_color_to_u32(x) (x)
-#define selection_ink() 4
 #define lv_color_mix(a,b,c) ((a)*1000+(b)*100+(c))
 #define lv_obj_set_style_bg_color(o,col,state) do { assert((state)==LV_STATE_PRESSED); (o)->bg=(col); } while(0)
 #define lv_obj_set_style_color_filter_opa(o,v,state) do { assert((state)==LV_STATE_PRESSED); (o)->filter=(v); } while(0)
@@ -77,7 +77,7 @@ int main(void) {
     for (int on=0; on<=1; on++) {
         unsigned bg=0, border=3, fg=0;
 """ + block + r"""
-        assert(bg==1260 && border==0 && fg==(on ? 4 : C_TEXT));
+        assert(bg==1260 && border==0 && fg==(on ? C_ACCENT : C_TEXT));
     }
 }
 """)

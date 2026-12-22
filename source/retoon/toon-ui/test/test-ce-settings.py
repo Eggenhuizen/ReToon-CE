@@ -7,6 +7,7 @@ from test_support import run, function
 root = Path(__file__).resolve().parents[1]
 pkg = root / 'ce-apps/retoon-settings'
 assert "apps F003B" in (root/"fonts/mdi.map").read_text()
+assert '(unsigned)C_CARD_HI & 0xffffff' in (root/'src/ce_settings.h').read_text()
 assert 'settings_installed() ? mdi("mdi:apps"' in (root/"src/dash.c").read_text()
 assert "mdi:apps" in (pkg/"main.js").read_text()
 if '--no-run' not in sys.argv:
@@ -49,7 +50,7 @@ if '--no-run' not in sys.argv:
         assert not (base/'apps/retoon-settings').exists()
 
 js="""
-let render, buttons={}, boxes=[], calls=[], current={session:1,tileInk:"#668899",nl:false,wifi:true,result:0};
+let render, buttons={}, boxes=[], calls=[], current={session:1,tileInk:"#dfe8f2",nl:false,wifi:true,result:0};
 let preview;
 function setTimeout(fn){preview=fn;return 1}
 function clearTimeout(){preview=null}
@@ -105,7 +106,7 @@ buttons.Save();
 if(calls.pop().join()!=='sound,||,75,click')throw Error('sound');
 current.result=1;draw();if(buttons.Back||!ceBack()||ceBack())throw Error('back');draw();boxes[4]();draw();buttons.Day();buttons.Save();
 if(calls.pop().join()!=='screen,|||||,80,80,10,10,day')throw Error('screen');
-current.session++;current.tileInk="#cceeff";current.nl=true;el.height=540;draw();boxes[5]();draw();if(lines!==24||!['0,69','0,70','1,80','Normaal','Verhoogd','Hoog','43 / 489 MiB · 9% in gebruik','0 / 100 MiB · 0% in gebruik'].every(s=>labels.includes(s)))throw Error('meters');
+current.session++;current.tileInk="#283040";current.nl=true;el.height=540;draw();boxes[5]();draw();if(lines!==24||!['0,69','0,70','1,80','Normaal','Verhoogd','Hoog','43 / 489 MiB · 9% in gebruik','0 / 100 MiB · 0% in gebruik'].every(s=>labels.includes(s)))throw Error('meters');
 if(bars.join()!=='444,39,444')throw Error('used bars');
 function colors(expected){
  if(['Normaal','Verhoogd','Hoog'].some((s,i)=>inkByText[s]!==expected[i])||
