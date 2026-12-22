@@ -1,8 +1,8 @@
 # Contributing to ReToon CE
 
 You can help by reporting a problem, comparing layouts or testing a change on a Toon.
-Use [CE issues](https://github.com/Eggenhuizen/ReToon-CE/issues) and open pull requests
-against **Eggenhuizen/ReToon-CE → main**. Keep CE discussions and changes in this
+Anyone with a GitHub account can submit feedback through [CE issues](https://github.com/Eggenhuizen/ReToon-CE/issues).
+Only repository collaborators can open pull requests. Target **main**. Keep CE discussions and changes in this
 repository. We use official ReToon repositories and other forks as read-only sources.
 
 ## Before you start
