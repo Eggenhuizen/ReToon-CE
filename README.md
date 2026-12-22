@@ -158,7 +158,9 @@ Install the optional apps under **Apps → Available**. For schedule editing, gr
 
 ## Versions and updates
 
-### 1.118-rc3
+### 1.118-rc3 · tested on Toon 2
+
+Verified on a physical Toon 2. The running display software and installed files matched this build. The settings service responded and the boiler connection was healthy.
 
 Classic uses 50 px stacked buttons and centres the target below the room temperature. The schedule and switch sit closer to the preset buttons.
 
