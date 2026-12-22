@@ -1338,9 +1338,9 @@ static void classic_scale(void *obj, int32_t room)
 	int inset = room == 256 ? 0 : lv_obj_get_style_width(obj, 0) * (256 - scale) / 512;
 	lv_obj_set_style_transform_scale(obj, scale, 0);
 	lv_obj_t *target_icon = lv_obj_get_child(row, 0);
-	lv_obj_set_style_text_opa(target_icon, room == 256 ? LV_OPA_70 : LV_OPA_COVER, 0);
-	lv_obj_set_style_translate_x(target_icon, inset, 0);
-	lv_obj_set_style_translate_x(c->act_icon, -inset, 0);
+	lv_obj_set_style_text_opa(target_icon, room == 256 ? 140 : LV_OPA_COVER, 0);
+	lv_obj_set_style_translate_x(target_icon, inset - S(3), 0);
+	lv_obj_set_style_translate_x(c->act_icon, -inset - S(3), 0);
 	lv_obj_set_style_translate_y(row, -S(8) * progress / 152, 0);
 }
 
@@ -1954,6 +1954,10 @@ static void card_update(void *user)
 				 !sides ? "" : tr(strcmp(side, "cool") ? "Mode: heating" : "Mode: cooling"));
 		if (c->act_icon && c->classic) {
 			/* by the target: a flame (snowflake) that lights up while it runs */
+			if (own_classic) {
+				lv_obj_set_style_text_font(c->act_icon, cooling ? i_small : classic_flame_font(), 0);
+				lv_obj_set_style_translate_y(c->act_icon, cooling ? 0 : -S(2), 0);
+			}
 			set_text(c->act_icon, mdi(cooling ? "mdi:snowflake" : "mdi:fire", ""));
 			lv_obj_set_style_text_opa(c->act_icon, idle ? LV_OPA_TRANSP : LV_OPA_COVER, 0);
 			lv_obj_set_style_text_color(c->act_icon, lv_color_hex(heating || cooling ? tint : 0x4a5262), 0);
@@ -2780,7 +2784,7 @@ static lv_obj_t *thermostat_classic(lv_obj_t *parent, cJSON *cfg, const char *en
 	row = box(c->root, LV_SIZE_CONTENT, CL_TARGET);
 	lv_obj_set_flex_flow(row, LV_FLEX_FLOW_ROW);
 	lv_obj_set_flex_align(row, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
-	lv_obj_set_style_pad_column(row, S(6), 0);
+	lv_obj_set_style_pad_column(row, own ? S(3) : S(6), 0);
 	/* Spend up to seven pixels of the spare space above the program on the target. */
 	int gap = stacked && with_row ? LV_CLAMP(0, spare / 2 - S(9), S(7)) : 0;
 	bool editable = stacked && with_row && !read_only;
@@ -2796,15 +2800,17 @@ static lv_obj_t *thermostat_classic(lv_obj_t *parent, cJSON *cfg, const char *en
 		text(row, f_head, C_TEXT, tr("Target"));
 	c->target = text(row, own ? f_body : f_head, C_TEXT, "–");
 	if (editable) {
-		c->focus_row = classic_digits(c, row, w - S(94) - 2 * (S(26) + S(6)));
+		c->focus_row = classic_digits(c, row, w - S(94) - 2 * (S(32) + S(3)));
 		c->now_label = text(c->root, f_small, C_MUTED, tr("Now"));
 		lv_obj_add_flag(c->now_label, LV_OBJ_FLAG_HIDDEN);
 	}
 	c->act_icon = text(row, i_small, C_MUTED, "");
 	if (target_icon) {
-		lv_obj_set_style_text_opa(target_icon, LV_OPA_70, 0);
-		lv_obj_set_width(target_icon, S(26));
-		lv_obj_set_width(c->act_icon, S(26));
+		lv_obj_set_style_text_opa(target_icon, 140, 0);
+		lv_obj_set_width(target_icon, S(32));
+		lv_obj_set_style_translate_x(target_icon, -S(3), 0);
+		lv_obj_set_style_translate_x(c->act_icon, -S(3), 0);
+		lv_obj_set_width(c->act_icon, S(32));
 		lv_obj_set_style_text_align(target_icon, LV_TEXT_ALIGN_CENTER, 0);
 		lv_obj_set_style_text_align(c->act_icon, LV_TEXT_ALIGN_CENTER, 0);
 	}

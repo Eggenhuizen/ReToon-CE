@@ -1,0 +1,8 @@
+--- a/main.js
++++ b/main.js
+@@ -148 +148 @@
+-// "Vandaag", "Morgen", else "Do 12 november"
++// "Vandaag", "Morgen", else "Do 24/12"
+@@ -152 +152 @@
+-	return u.date ? DAYS[u.date.getDay()] + " " + u.date.getDate() + " " + MONTHS[u.date.getMonth()].toLowerCase() : "Over " + u.days + " dagen";
++	return u.date ? DAYS[u.date.getDay()] + " " + two(u.date.getDate()) + "/" + two(u.date.getMonth() + 1) : "Over " + u.days + " dagen";

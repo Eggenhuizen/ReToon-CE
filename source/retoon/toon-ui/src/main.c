@@ -163,6 +163,14 @@ static lv_font_t *icon_size(int size, int cache)
 	return lv_tiny_ttf_create_data_ex(mdi_data, mdi_len, size, LV_FONT_KERNING_NONE, cache);
 }
 
+lv_font_t *classic_flame_font(void)
+{
+	static lv_font_t *flame;
+	if (!flame)
+		flame = icon_size(S(31), 8);
+	return flame ? flame : i_small;
+}
+
 /* the large icons for apps (96 and 144, on a Toon 2's scale): made when an
    app first asks for them, with room for a few glyphs only */
 lv_font_t *icon_font(int px)
@@ -388,7 +396,7 @@ static void info_line(lv_obj_t *parent, int y, const char *key, const char *valu
 	lv_obj_set_pos(l, S(300), y);
 }
 
-const char ce_suffix[] = "-rc10";
+const char ce_suffix[] = "-rc11";
 
 void info_open(void)
 {
