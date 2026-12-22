@@ -1,6 +1,6 @@
 # Keep the Classic program switch fixed beside the next temperature
 
-A target icon precedes the setpoint. Whole degrees omit the decimal. While heating, a neutral radiator appears beside the orange flame. The switch stays in place in normal and dimmed layouts. Frost protection takes priority.
+A target icon precedes the setpoint. Whole degrees omit the decimal. An orange flame indicates a heat request. The radiator icon was removed in rc27. The switch stays in place in normal and dimmed layouts. Frost protection takes priority.
 
 ## Verification
 
