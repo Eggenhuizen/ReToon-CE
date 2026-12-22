@@ -47,6 +47,11 @@ Select an image to open it at full size. Home and Dimmed Home were captured on a
 
 ### Web settings
 
+**Boiler monitoring** — Overview → Right now shows the connection, the reported OpenTherm flame state and any active fault. On/off installations cannot report flame status. Home also shows a fault or a lost connection (after a 15-second grace period), including when dimmed.
+
+For optional phone notifications, enter your Home Assistant mobile action (e.g. `mobile_app_my_phone`, without `notify.`) under Screen → Other → Notifications. Clear it to disable push. The display requests one notification per incident, immediately for a reported fault or after five continuous minutes offline. Recovery arms the next alert. This requires the display software and a connected Home Assistant. A full reboot resets the alert history. Monitoring never changes heat demand or resets the boiler.
+
+
 Under **Screen → Theme**, choose a dashboard font to preview a room name, preset and temperature in the browser. The preview loads the two font files from the Toon on demand. Only saving a different font restarts the display software.
 
 Under **System**, start with **Overview** for the 1, 5 and 15 minute load averages, memory and data storage in use. These readings refresh every 30 seconds while visible. **Settings** groups sound, time and the network name. Changing the name requires confirmation because it replaces the certificate and briefly interrupts web and MQTT connections. **Security** contains passwords and encryption. **Maintenance** groups updates, startup and recovery.
@@ -66,7 +71,7 @@ Both channels are tracked on the local build machine. **Changing a channel never
 | **Development** | The build machine checks official ReToon releases daily. After a successful merge, ARM build and automated tests, it publishes the CE source to `main` with a release candidate tag such as `ce-1.110-rc12`. Development follows that tag. |
 | **Stable** | A maintainer selects a specific candidate for review. It stays fixed even if Development advances. A Stable release requires a review of the hardware tests and monitoring results, followed by explicit approval. The first planned release is **ReToon CE 2.0** (tag `ce-2.0`). CE has its own version number. The underlying ReToon firmware remains 1.112. |
 
-**The first Stable release is pending.** We selected `1.112-rc31` for a week of monitoring on a physical Toon 2. We check for restarts, loss of the boiler connection, memory growth and gaps in the measurements. We also check the controls on the display. A **tested on Toon 2** label in the [release notes](#versions-and-updates) records a hardware check. It does not by itself qualify a build for Stable.
+**The first Stable release is pending.** We selected `1.112-rc32` for a week of monitoring on a physical Toon 2. We check for restarts, loss of the boiler connection, memory growth and gaps in the measurements. We also check the controls on the display. A **tested on Toon 2** label in the [release notes](#versions-and-updates) records a hardware check. It does not by itself qualify a build for Stable.
 
 The current candidate runs on the official ReToon 1.112 base. Screen restarts display ReToon CE. The early boot image remains unchanged. It includes the card background control, **System → Connections**, on-demand memory and storage rankings, a 30 px date on large digital clocks and an optional expand icon for app cards. The Classic thermostat keeps the temperature in place when the flame disappears at rest. The setpoint uses regular text above the next scheduled time and temperature. There is extra space above the minus and plus buttons. The program switch stays in place when the program is off and is read-only while dimmed.
 

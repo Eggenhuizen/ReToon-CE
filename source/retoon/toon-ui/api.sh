@@ -468,6 +468,7 @@ case "$REQUEST_METHOD $PATH_INFO" in
 "nav_ha":"$(esc "$(val $DIR/ui.conf nav_ha)")",
 "nav_clock":"$(esc "$(val $DIR/ui.conf nav_clock)")",
 "nav_info":"$(esc "$(val $DIR/ui.conf nav_info)")",
+"boiler_notify":"$(esc "$(val $DIR/boiler-push.conf service)")",
 "page_anim":"$(esc "$(v=$(val $DIR/ui.conf page_anim); [ -n "$v" ] || { grep -q 'Toon 1' /proc/device-tree/model 2>/dev/null && v=0 || v=1; }; echo $v)")",
 "thermostat_buttons":"$(esc "$(val $DIR/ui.conf thermostat_buttons)")",
 "sleep_off":"$(esc "$(val $DIR/ui.conf sleep_off)")","off_from":"$(esc "$(val $DIR/ui.conf off_from)")",
@@ -475,6 +476,27 @@ case "$REQUEST_METHOD $PATH_INFO" in
 "language":"$(esc "$(val $DIR/language lang || echo nl)")"}
 JSON
 	rm -f $T
+	;;
+"POST /settings/boiler-notify")
+	# Only mobile app actions. No arbitrary service, message or recipient list.
+	[ "${CONTENT_LENGTH:-0}" -le 96 ] || fail "Invalid mobile app action"
+	service=$(body)
+	case "$service" in
+	off) service= ;;
+	*[!a-z0-9_]*) fail "Invalid mobile app action" ;;
+	mobile_app_?*) ;;
+	*) fail "Invalid mobile app action" ;;
+	esac
+	exec 9>>/run/toon/ce-settings.lock
+	flock -n 9 || fail "Try again" "409 Conflict"
+	[ ! -e /run/toon/update.lock ] || fail "Update in progress" "409 Conflict"
+	tmp=$(mktemp /tmp/ce-push.XXXXXX) || fail "Cannot write the settings"
+	printf 'service=%s\n' "$service" >"$tmp" || { rm -f "$tmp"; fail "Cannot write the settings"; }
+	rw || { rm -f "$tmp"; fail "Cannot write the settings"; }
+	if ! atomic_save "$tmp" "$DIR/boiler-push.conf"; then
+		rm -f "$tmp"; ro; fail "Cannot write the settings" "500 Internal Server Error"
+	fi
+	rm -f "$tmp"; ro; ok
 	;;
 "POST /settings/ui")
 	exec 9>>/run/toon/ce-settings.lock
@@ -956,7 +978,7 @@ JSON
 	reply "200 OK" "application/json"
 	printf '{'
 	for k in hvac target room room_source preset program hold preheat frost next until eff_target \
-		heat heat_rate cool_rate measured flow link mode kloss_n from_vendor cool_per_10 cool_rate_now after_10 preheat_extra preheat_n; do
+		heat heat_rate cool_rate measured flow link mode ot external id0 id5 kloss_n from_vendor cool_per_10 cool_rate_now after_10 preheat_extra preheat_n; do
 		printf '"%s":"%s",' $k "$(esc "$(val /run/toon/boiler $k)")"
 	done
 	printf '"sensors":"%s","of":"%s","own":"%s","own_uncorrected":"%s"}\n' "$(esc "$(val /run/toon/control sensors)")" \

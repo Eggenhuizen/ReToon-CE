@@ -1436,6 +1436,40 @@ static lv_color_t home_selection_fill(void)
 	return lv_color_mix(lv_color_hex(accent), lv_color_hex(C_SIDEBAR), opacity);
 }
 
+static float linear_channel(unsigned byte)
+{
+	float c = byte / 255.f;
+	return c <= .04045f ? c / 12.92f : powf((c + .055f) / 1.055f, 2.4f);
+}
+
+static float relative_light(lv_color_t c)
+{
+	return .2126f * linear_channel(c.red) + .7152f * linear_channel(c.green)
+		+ .0722f * linear_channel(c.blue);
+}
+
+/* Keep the theme hue. Adjust only when the selected fill masks the accent. */
+static lv_color_t selection_ink(void)
+{
+	static uint32_t last_bg, last_accent;
+	static bool valid;
+	static lv_color_t ink;
+	lv_color_t fill = home_selection_fill();
+	uint32_t bg = lv_color_to_u32(fill), accent = C_ACCENT;
+	if (valid && bg == last_bg && accent == last_accent) return ink;
+	valid = true;
+	last_bg = bg;
+	last_accent = accent;
+	float y = relative_light(fill) + .05f;
+	lv_color_t end = lv_color_hex(y > .22913f ? 0 : 0xffffff);
+	for (int mix = 0; mix <= 255; mix += 15) {
+		ink = lv_color_mix(end, lv_color_hex(accent), mix);
+		float v = relative_light(ink) + .05f;
+		if (v >= 4.5f*y || y >= 4.5f*v) break;
+	}
+	return ink;
+}
+
 /* Move the outer edges inward, leaving the central gap and narrow cards intact. */
 static int classic_step_inset(int width, int height)
 {
@@ -1532,7 +1566,7 @@ static void set_options(struct card *c, cJSON *options, const char *current)
 			lv_obj_set_style_bg_color(b, fill, LV_STATE_CHECKED);
 			lv_obj_set_style_border_width(b, 0, LV_STATE_CHECKED);
 			lv_obj_set_style_text_color(lv_obj_get_child(b, 0),
-						    lv_color_hex(on ? ui_text_on(lv_color_to_u32(fill)) : C_TEXT), 0);
+						    on ? selection_ink() : lv_color_hex(C_TEXT), 0);
 		} else if (!strncmp(c->feature, "climate-", 8)) {
 			lv_obj_set_style_bg_color(b, lv_color_hex(C_SEL), LV_STATE_CHECKED);
 			lv_obj_set_style_text_color(lv_obj_get_child(b, 0),
@@ -3867,8 +3901,35 @@ static bool dim_fullscreen(cJSON *v)
 
 static bool dim_full;
 
+/* A persistent Home warning. Keep it below dialogs and the dimmed touch shield. */
+static void show_boiler_alert(void)
+{
+	static lv_obj_t *banner, *label;
+	const char *msg = boiler_alert();
+	if (!*msg || (!is_dimmed && cur != 0)) {
+		if (banner) lv_obj_add_flag(banner, LV_OBJ_FLAG_HIDDEN);
+		return;
+	}
+	if (!banner) {
+		banner = box(lv_screen_active(), S(350), S(46));
+		lv_obj_align(banner, LV_ALIGN_TOP_MID, 0, S(6));
+		lv_obj_set_style_bg_color(banner, lv_color_hex(0xa41f2d), 0);
+		lv_obj_set_style_bg_opa(banner, LV_OPA_COVER, 0);
+		lv_obj_set_style_radius(banner, S(10), 0);
+		lv_obj_t *icon = text(banner, i_small, 0xffffff, mdi("mdi:alert", "!"));
+		lv_obj_align(icon, LV_ALIGN_LEFT_MID, S(12), 0);
+		label = text(banner, f_body, 0xffffff, msg);
+		lv_obj_align(label, LV_ALIGN_CENTER, S(14), 0);
+	}
+	set_text(label, msg);
+	lv_obj_remove_flag(banner, LV_OBJ_FLAG_HIDDEN);
+	if ((uint32_t)lv_obj_get_index(banner) + 1 != lv_obj_get_child_count(lv_screen_active()))
+		lv_obj_move_foreground(banner);
+}
+
 static void bar_update(void)
 {
+	show_boiler_alert();
 	bool dimmed = is_dimmed && dimpage;
 
 	/* Leave the fixed shortcuts visible against the page background. */
@@ -3903,6 +3964,8 @@ void dash_show(int view)
 		else
 			lv_obj_add_flag(views[i], LV_OBJ_FLAG_HIDDEN);
 		lv_obj_set_state(navbtn[i], LV_STATE_CHECKED, i == cur);
+		lv_obj_set_style_text_color(lv_obj_get_child(navbtn[i], 0),
+					    i == cur ? selection_ink() : lv_color_hex(C_TEXT), 0);
 	}
 	bar_update();
 	char buf[8];
@@ -4578,6 +4641,7 @@ void dash_poll(void)
 	if (now - t_tick < 1000 && t_tick)
 		return;
 	t_tick = now;
+	show_boiler_alert();
 
 	if (mtime(DASHBOARD_FILE) != mt_dash || mtime(UI_CONF) != mt_ui ||
 	    (std_pages && !access(HW_FLAG, F_OK) != hw_seen) || energy_changed()) {

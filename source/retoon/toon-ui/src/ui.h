@@ -143,6 +143,8 @@ bool ha_http(char *base, size_t bn, char *resolve, size_t rn, bool *check);
 /* the unit's own values as toon.* entities (local.c) */
 void local_init(void);
 void local_poll(void);
+void boiler_observe(bool link, bool ot, int status, int code);
+const char *boiler_alert(void);
 void local_call(const char *domain, const char *service, const char *entity, cJSON *data);
 int backlight_get(void);		/* percent, -1 unknown */
 void backlight_set(int percent);

@@ -10,7 +10,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="stylesheet" href="style.css?v=ce122u26">
+<link rel="stylesheet" href="style.css?v=ce122u27">
 </head>
 <body>
 <header>
@@ -213,6 +213,12 @@
     </div>
     <div class="card">
       <h2>Notifications</h2>
+      <form id="boiler-alerts">
+        <label for="boiler-notify">Boiler alerts via Home Assistant</label>
+        <input id="boiler-notify" maxlength="96" pattern="mobile_app_[a-z0-9_]+" autocomplete="off" spellcheck="false" placeholder="mobile_app_…" aria-describedby="boiler-help">
+        <p id="boiler-help" class="hint">Enter the mobile app action without notify. Leave blank to disable push. A boiler fault triggers a push immediately and a lost connection after five minutes. Home warnings stay active.</p>
+        <button type="submit" class="primary">Save</button>
+      </form>
       <p class="hint">Home Assistant, apps and scripts can show a message on the Toon, with a sound. A short message shows at the top and goes by itself; one with buttons or an alert stays in the middle until it is answered. See the documentation (MQTT) for how to send one.</p>
       <div class="row"><button id="note-banner" class="ghost">Try a message</button><button id="note-popup" class="ghost">Try one with buttons</button></div>
     </div>
@@ -824,8 +830,8 @@
     </div>
   </form>
 </dialog>
-<script src="i18n.js?v=ce122u26"></script>
+<script src="i18n.js?v=ce122u27"></script>
 <script src="toonbus.js?v=52"></script>
-<script src="app.js?v=ce122u26"></script>
+<script src="app.js?v=ce122u27"></script>
 </body>
 </html>

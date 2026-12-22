@@ -12,6 +12,14 @@ try { LANG = localStorage.lang || 'nl'; } catch (e) { /* private window */ }
 document.documentElement.lang = LANG;
 
 const NL = {
+  'Boiler connection': 'Ketelverbinding', 'Boiler fault': 'Ketelstoring',
+  'Not reported': 'Niet beschikbaar', 'Unknown': 'Onbekend', 'Detecting': 'Verbinding zoeken',
+  'Burner status': 'Branderstatus', 'Burner on': 'Aan', 'Burner off': 'Uit',
+  'OpenTherm connected': 'OpenTherm verbonden', 'No OpenTherm response': 'Geen OpenTherm-antwoord',
+  'On/off connected': 'Aan/uit verbonden', 'External control': 'Externe regeling',
+  'Boiler alerts via Home Assistant': 'Ketelmeldingen via Home Assistant',
+  'Invalid mobile app action': 'Ongeldige actie voor de mobiele app',
+  'Enter the mobile app action without notify. Leave blank to disable push. A boiler fault triggers a push immediately and a lost connection after five minutes. Home warnings stay active.': 'Vul de actie in zonder het voorvoegsel notify. Laat het veld leeg om push uit te zetten. Bij een ketelstoring krijg je direct een melding, bij verbindingsverlies na vijf minuten. Waarschuwingen op Start blijven actief.',
   'Settings or information icon': 'Instellingen- of informatie-icoon',
   'Replace Info with Settings. Manage sound and display, open WiFi and Web admin, and launch Temperature Manager.': 'Vervang Info door Instellingen. Regel geluid en scherm, open wifi en Webbeheer en start Temperature Manager.',
   'Hide expand icon': 'Vergrooticoon verbergen',

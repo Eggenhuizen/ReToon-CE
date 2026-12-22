@@ -197,7 +197,9 @@ dialog::backdrop { background:rgba(0,0,0,.6); }
 .step { display:flex; gap:10px; align-items:center; padding:8px 0; border-top:1px solid #222a37; }
 .num { width:26px; height:26px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; font-size:13px; font-weight:600; flex:0 0 26px; }
 .num.done { background:#1f3a24; color:#7fd486; } .num.todo { background:var(--hi); }
-#now td { padding:4px 16px 4px 0; }
+#tab-overview .cards, .sc-page[data-page="other"] .cards { grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr)); }
+#boiler-notify { width:100%; min-height:44px; }
+#now td { padding:4px 16px 4px 0; overflow-wrap:anywhere; }
 /* settings */
 h3 { font-size:14px; margin:0 0 8px; color:#c9d1de; }
 .sub { border-top:1px solid #2c3442; margin-top:16px; padding-top:14px; }

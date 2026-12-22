@@ -557,6 +557,7 @@ static void settings(void)
 	js("nav_ha", v(ui, "nav_ha"), 0);
 	js("nav_clock", v(ui, "nav_clock"), 0);
 	js("nav_info", v(ui, "nav_info"), 0);
+	js("boiler_notify", v(DIR "/boiler-push.conf", "service"), 0);
 	js("dashboard_font", v(ui, "dashboard_font"), 0);
 	js("theme_mode", v(ui, "theme_mode"), 0);
 	js("theme_day_from", v(ui, "theme_day_from"), 0);
@@ -592,7 +593,7 @@ static void thermostat_state(void)
 	static const char *const keys[] = {
 		"hvac", "target", "room", "room_source", "preset", "program", "hold",
 		"preheat", "frost", "next", "until", "eff_target", "heat", "heat_rate",
-		"cool_rate", "measured", "flow", "link", "mode", "message", "ot", "ot_known",
+		"cool_rate", "measured", "flow", "link", "mode", "message", "ot", "ot_known", "id0", "id5",
 		"ot_dhw", "ot_cool", "cool", "cool_on", "season", "auto_ok",
 		"outside", "outside_source", "hw_wanted", "hw_setpoint", "hw_temp", "hw_active", "hw_min", "hw_max",
 		"external", "kloss_n", "from_vendor", "cool_per_10", "cool_rate_now", "flow_ignored",

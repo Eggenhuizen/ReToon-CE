@@ -9,6 +9,7 @@ run(r"""
 #include <cjson/cJSON.h>
 #include <string.h>
 #define LV_CLAMP(lo,v,hi) ((v)<(lo)?(lo):(v)>(hi)?(hi):(v))
+#define show_boiler_alert() ((void)0)
 #define MAX_ROWS 64
 #define FIT_ROWS 7
 static bool dim_full, visible, nobar[1], dimpage=true;

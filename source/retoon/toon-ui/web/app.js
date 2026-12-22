@@ -1400,6 +1400,7 @@ async function loadSettings() {
   ui.dim_after.value = s.dim_after; ui.dim_level.value = s.dim_level || '10';
   ui.night_dim_level.value = s.night_dim_level || ui.dim_level.value;
   ui.dim_grey.checked = s.dim_grey === '1'; ui.dim_touch.checked = s.dim_touch === '1';
+  if (!$('#boiler-notify').dataset.edited) $('#boiler-notify').value = s.boiler_notify || '';
   const off = $('#f-off'); off.sleep_off.checked = s.sleep_off === '1'; off.off_from.value = s.off_from || ''; off.off_to.value = s.off_to || '';
   const theme = $('#f-theme');
   for (const [key, fallback] of Object.entries(themeDefaults)) theme.elements[key].value = s[key] || fallback; themeTimes();
@@ -2449,6 +2450,17 @@ $('#touch-reset').onclick = async () => {
   if (!confirm(T('Forget the calibration made on this Toon? It goes back to the one from the factory, or to the screen\'s own.'))) return;
   try { await api('ui', 'calibrate reset\n'); say('Done', 'ok'); setTimeout(refreshScreen, 1500); } catch (e) { fail(e); }
 };
+$('#boiler-notify').oninput = ev => { ev.target.dataset.edited = '1'; };
+$('#boiler-alerts').onsubmit = async ev => {
+  ev.preventDefault();
+  const field = $('#boiler-notify');
+  try {
+    await api('settings/boiler-notify', field.value || 'off');
+    delete field.dataset.edited;
+    say('Saved', 'ok');
+  } catch (e) { fail(e); }
+};
+
 /* the same as a message from Home Assistant: see notify.c */
 const notify = async msg => {
   try { await api('notify', JSON.stringify(msg)); say('Look at the Toon', 'ok'); setTimeout(refreshScreen, 1000); } catch (e) { fail(e); }
@@ -2463,7 +2475,7 @@ $('#reset-dash').onclick = async () => {
 
 async function loadStatus() {
   const s = await (await api('status')).json();
-  const rows = [['ReToon CE', s.version ? s.version + '-rc31' : 'own build'], ['Name', s.hostname], ['Address', s.ip], ['WiFi signal', s.wifi_signal ? `${s.wifi_signal} dBm` : '-'],
+  const rows = [['ReToon CE', s.version ? s.version + '-rc32' : 'own build'], ['Name', s.hostname], ['Address', s.ip], ['WiFi signal', s.wifi_signal ? `${s.wifi_signal} dBm` : '-'],
     ['Home Assistant', s.ha || '-'], ['MQTT', s.mqtt || '-'], ['Installation', s.boiler_link === 'ok' ? `${s.boiler_mode} — ${s.boiler_message}` : (s.boiler_message || 'not found')],
     ['Room', `${s.temperature} °C` + (s.humidity ? `, ${s.humidity} %` : '')], ['Running for', T`${Math.floor(s.uptime / 3600)} h ${Math.floor(s.uptime % 3600 / 60)} min`],
     ['System', s.system]];
@@ -2902,6 +2914,23 @@ function airText(st) {
   return +st.air_learning ? T`${w} · learning` : w;
 }
 
+/* OpenTherm slave status bit 3 reports the flame, independent of heat demand. */
+function boilerRows(th) {
+  const read = raw => /^[45] [0-9a-f]{4}$/i.test(raw || '') ? parseInt(raw.slice(2),16) : null;
+  const linked = th.link === 'ok', ot = th.mode === 'opentherm';
+  const connected = linked && ot && th.ot === '1';
+  const status = connected ? read(th.id0) : null;
+  const fault = status !== null && (status & 1);
+  const code = fault ? read(th.id5) : null;
+  const link = !th.link ? 'Unknown' : !linked ? (th.external === '1' ? 'External control' : 'Disconnected') :
+    connected ? 'OpenTherm connected' : ot ? 'No OpenTherm response' :
+    th.mode === 'onoff' ? 'On/off connected' : 'Detecting';
+  const rows = [['Boiler connection', T(link)], ['Burner status',
+    T(status === null ? 'Not reported' : status & 8 ? 'Burner on' : 'Burner off')]];
+  if (fault) rows.push(['Boiler fault', code === null ? T('Active') : T('Fault code')+' '+(code & 255)]);
+  return rows;
+}
+
 async function loadOverview() {
   const get = p => api(p).then(r => r.json()).catch(() => ({}));
   const [s, st, th, up, cfg] = await Promise.all([get('settings'), get('status'), get('thermostat/state'), get('update'), get('thermostat')]);
@@ -2924,6 +2953,7 @@ async function loadOverview() {
   if (st.air) rows.push(['Air quality', airText(st)]);
   rows.push(['Installation', st.boiler_link === 'ok' ? `${T(heating ? 'Heating now' : 'Not heating')} · ${st.boiler_mode === 'opentherm' ? 'OpenTherm' : T('on/off')}` :
     st.boiler_message || 'No boiler module']);
+  rows.push(...boilerRows(th));
   if (st.uptime) rows.push(['Running for', (Math.floor(st.uptime / 86400) ? Math.floor(st.uptime / 86400) + ' d ' : '') + T`${Math.floor(st.uptime % 86400 / 3600)} h ${Math.floor(st.uptime % 3600 / 60)} min`]);
   rows.push(['Version', st.version || 'own build']);
   $('#now').replaceChildren(...rows.map(([k, v]) => el('tr', {}, el('td', { textContent: k }), el('td', { textContent: v }))));
@@ -2956,7 +2986,10 @@ const soon = (fn, gap) => {
   };
 };
 const liveTh = soon(() => { if (tabShown('thermostat')) loadThState(); }, 3000);
-const liveOverview = soon(() => { if (tabShown('overview')) loadOverview().catch(() => {}); }, 10000);
+const liveOverview = soon(() => { if (tabShown('overview') && !document.hidden) loadOverview().catch(() => {}); }, 10000);
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && tabShown('overview')) loadOverview().catch(() => {});
+});
 const liveSettings = soon(() => { if (tabShown('connections') || tabShown('overview') || tabShown('screen') || tabShown('system')) loadSettings().catch(() => {}); }, 3000);
 const liveConn = soon(() => { if (tabShown('connections')) loadConnStatus().catch(() => {}); }, 5000);
 const liveStatus = soon(() => { if (tabShown('system')) loadStatus().catch(() => {}); }, 10000);
@@ -2974,7 +3007,7 @@ bus.on('retoon/+', (topic, data) => {
   if (name === 'boiler') {
     if (changed('th', data, ['hvac', 'target', 'room', 'heat', 'preset', 'program', 'hold', 'frost', 'eff_target', 'link', 'message', 'outside', 'hw_active', 'season']))
       go.push(liveTh);
-    if (changed('ov', data, ['hvac', 'target', 'room', 'heat', 'preset', 'frost', 'link'])) go.push(liveOverview);
+    if (changed('ov', data, ['hvac', 'target', 'room', 'heat', 'preset', 'frost', 'link', 'mode', 'ot', 'external', 'id0', 'id5'])) go.push(liveOverview);
   } else if (name === 'ui') {
     if (changed('ui', data, ['ha', 'mqtt', 'ha_addr'])) go.push(liveSettings, liveConn, liveOverview, liveStatus);
     if (changed('view', data, ['view']) && tabShown('screen')) go.push(() => setTimeout(refreshScreen, 300));

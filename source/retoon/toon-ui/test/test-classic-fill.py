@@ -41,7 +41,7 @@ static bool day;
 #define C_TEXT 3
 #define lv_color_hex(x) (x)
 #define lv_color_to_u32(x) (x)
-#define ui_text_on(x) 4
+#define selection_ink() 4
 #define lv_color_mix(a,b,c) ((a)*1000+(b)*100+(c))
 #define lv_obj_set_style_bg_color(o,col,state) do { assert((state)==LV_STATE_PRESSED); (o)->bg=(col); } while(0)
 #define lv_obj_set_style_color_filter_opa(o,v,state) do { assert((state)==LV_STATE_PRESSED); (o)->filter=(v); } while(0)

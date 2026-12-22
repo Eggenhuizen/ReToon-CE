@@ -462,6 +462,11 @@ void local_poll(void)
 	link = !file_value(BOILER, "link", buf, sizeof(buf)) && !strcmp(buf, "ok");
 	file_value(BOILER, "mode", mode, sizeof(mode));
 	ot = link && !strcmp(mode, "opentherm");
+	int raw_status = -1, raw_code = -1;
+	if (ot && !ot_raw(0, &status)) raw_status = status;
+	if (raw_status >= 0 && (raw_status & 1) && !ot_raw(5, &v)) raw_code = v & 0xff;
+	if (!link || ot || !strcmp(mode, "onoff"))
+		boiler_observe(link, ot, raw_status, raw_code);
 	ot_why = !link ? "No boiler module" : !ot ? "Not with on/off" : "Not reported";
 	set_ot("toon.boiler_water", 25, ot, "%.1f");
 	set_ot("toon.return_water", 28, ot, "%.1f");
