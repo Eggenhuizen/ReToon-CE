@@ -97,7 +97,7 @@ Both channels are tracked on the local build machine. **Changing a channel never
 
 **The first Stable release is pending.** We are monitoring `1.118-rc12` for one week on a physical Toon 2. We check for restarts, loss of the boiler connection, memory growth and gaps in the measurements. We also check the controls on the display. A **tested on Toon 2** label in the [release notes](#versions-and-updates) records a hardware check. It does not by itself qualify a build for Stable.
 
-The screenshots show Development on ReToon 1.118. The 2.0 preview is based on the frozen 1.118-rc6 candidate. Screen restarts display ReToon CE. The early boot image remains unchanged. It includes the card background control, **System → Connections**, on-demand memory and storage rankings, a 30 px date on large digital clocks and an optional expand icon for app cards. The Classic thermostat keeps the temperature in place when the flame disappears at rest. The setpoint uses regular text above the next scheduled time and temperature. Classic uses round 50 px buttons and centres the target below the room temperature. The program switch stays in place when the program is off and is read-only while dimmed.
+The screenshots show Development on ReToon 1.118. The 2.0 preview is based on 1.118-rc12. The 2.0 build has only been tested on the build host. Screen restarts display ReToon CE. The early boot image remains unchanged. It includes the card background control, **System → Connections**, on-demand memory and storage rankings, a 30 px date on large digital clocks and an optional expand icon for app cards. The Classic thermostat keeps the temperature in place when the flame disappears at rest. The setpoint uses regular text above the next scheduled time and temperature. Classic uses round 50 px buttons and centres the target below the room temperature. The program switch stays in place when the program is off and is read-only while dimmed.
 
 ### Local installation on Toon 2
 
@@ -139,7 +139,7 @@ Thank you to Igor and the ToonSoftwareCollective contributors for bringing the T
 
 ### Classic thermostat and Home
 
-- A target icon replaces the setpoint label. Whole degrees lose the trailing zero. The next transition shows its time and target temperature beside a fixed switch. Turning the schedule off changes the text to **Program off** and keeps the switch in place.
+- A target icon replaces the setpoint label. During adjustment the target shows one decimal. Three seconds later whole degrees lose the trailing zero. The next transition shows its time and target temperature beside a fixed switch. Turning the schedule off changes the text to **Program off** and keeps the switch in place.
 - An orange flame indicates active heating. The idle label and flame disappear at rest. The temperature stays in place. Timer and lock indicators remain visible when relevant.
 - The active preset uses the same light background tint as the selected Home icon. The lighter round buttons sit to the right of the room temperature with plus above minus and show this tint while pressed. Compact cards keep a horizontal row. Extra space separates the schedule from the preset buttons.
 - Large clocks show a 30 px regular-weight date in the day theme, with blue-grey text on light cards. The night theme keeps its original date style. Large air-conditioning tile titles also use regular weight. Digits fit the available space without resizing each minute.
@@ -171,6 +171,8 @@ Thank you to Igor and the ToonSoftwareCollective contributors for bringing the T
 The first Stable release is pending hardware review and approval. The candidate runs on Toon 2. Toon 1 has not been verified for CE 2.0. Back up your configuration and check the matching base firmware before following the [installation and recovery guide](INSTALL.md). The CE display package is not a full firmware image.
 
 Install the optional apps under **Apps → Available**. For schedule editing, grant Temperature Manager permission under **Apps → Installed**. Hiding an icon is a display preference and does not restrict access to administration.
+
+[English release notes](source/ReToon-CE-2.0.md) · [Nederlandse release notes](source/ReToon-CE-2.0-NL.md)
 
 ## Versions and updates
 
