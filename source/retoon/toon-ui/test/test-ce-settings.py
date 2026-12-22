@@ -21,13 +21,22 @@ if '--no-run' not in sys.argv:
             return subprocess.run(['busybox','sh','-c',helper,'save',*args]).returncode
         ui = config/'ui.conf'
         ui.write_text('dashboard_font=inter\nbrightness=90\ntheme_mode=auto\nnav_info=1\n')
-        assert save('screen','90||||auto|','80','50','30','10','night')==0
+        def screen(revision, mode='time', delay='60', day='07:00', night='22:00'):
+            return save('screen',revision,'80','50','30','10',mode,delay,day,night)
+        assert screen('90||||auto||||','night')==0
         assert 'nav_info=1' in ui.read_text() and 'dashboard_font=inter' in ui.read_text()
         assert 'night_dim_level=10' in ui.read_text()
-        assert save('screen','90||||auto|','80','50','30','10','day')==2
-        assert save('screen','80|50|30|10|night|','80','50','30','10','time')==0
-        assert 'theme_mode=time' in ui.read_text()
-        assert save('screen','80|50|30|10|time|','80','50','30','10','unknown')!=0
+        assert screen('90||||auto||||','day')==2
+        assert screen('80|50|30|10|night|60|07:00|22:00|',delay='0',day='23:55',night='00:00')==0
+        before=ui.read_text()
+        assert all(k in before for k in ['dim_after=0','theme_day_from=23:55','theme_night_from=00:00','theme_mode=time'])
+        rev='80|50|30|10|time|0|23:55|00:00|'
+        for bad in [dict(mode='unknown'),dict(day='24:00'),dict(night='09:60'),dict(day='7:00'),dict(night='07:00'),dict(delay='-1'),dict(delay='99999'),dict(delay='1\nfoo=3')]:
+            assert screen(rev,**bad)==1
+        assert ui.read_text()==before
+        for key in ('dim_after','theme_day_from','theme_night_from'):
+            ui.write_text(before.replace(key+'=',key+'=1'))
+            assert screen(rev)==2
         sound=config/'sound.conf'
         assert save('sound','||','50','beep')==0
         for bad in ['../bad','missing','other\nvolume=0','']:
@@ -91,7 +100,7 @@ const retoon={tile(){},screen(fn){render=fn},update(){},device(...args){
  calls.push(args);
  if(args.length>1){current.result=0;return true}
  if(args[0]==='sound')return {sounds:['Custom'],revision:'||'};
- if(args[0]==='screen')return {revision:'|||||'};
+ if(args[0]==='screen')return {revision:'||||||||'};
  if(args[0]==='status')return {version:'test',suffix:'test',load:'0.69 / 0.70 / 1.80',memoryUsed:[43*1024,489*1024],storageUsed:[0,100*1024]};
  return true;
 }};
@@ -146,9 +155,17 @@ if(calls.pop().join()!=='preview,click,75')throw Error('preview');
 buttons.Save();
 if(calls.pop().join()!=='sound,||,75,click')throw Error('sound');
 current.result=1;draw();if(buttons.Back||!ceBack()||ceBack())throw Error('back');draw();boxes[4]();draw();buttons.Day();buttons.Save();
-if(calls.pop().join()!=='screen,|||||,80,80,10,10,day')throw Error('screen');
+if(calls.pop().join()!=='screen,||||||||,80,80,10,10,day,0,07:00,20:00')throw Error('screen');
 current.result=1;draw();buttons['By time']();buttons.Save();
-if(calls.pop().join()!=='screen,|||||,80,80,10,10,time')throw Error('time');
+if(calls.pop().join()!=='screen,||||||||,80,80,10,10,time,0,07:00,20:00')throw Error('time');
+current.result=1;draw();buttons['By time']();draw();
+if(!labels.includes('07:00')||!labels.includes('20:00'))throw Error('schedule');
+data.theme_night_from='23:55';buttons['+5 m']();draw();
+if(!labels.includes('00:00'))throw Error('midnight');
+buttons['−1 h']();draw();if(!labels.includes('23:00'))throw Error('hour');
+data.theme_night_from='07:00';buttons.Save();if(pending||!message)throw Error('equal');
+buttons['+']();draw();if(!labels.includes('5 s'))throw Error('dim');
+buttons['−']();draw();if(!labels.includes('Never'))throw Error('never');
 current.session++;current.tileInk="#283040";current.nl=true;el.height=540;draw();boxes[5]();draw();if(lines!==3||arcs!==9||!['0,69','0,70','1,80','Normaal','Verhoogd','Hoog','Dataopslag','43 / 489 MiB · 9% in gebruik','0 / 100 MiB · 0% in gebruik'].every(s=>labels.includes(s)))throw Error('meters');
 if(bars.join()!=='444,39,444')throw Error('used bars');
 function colors(expected){

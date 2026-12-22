@@ -233,13 +233,14 @@ void appbus_unsubscribe(const char *pattern);
 bool appbus_online(void);
 void appbus_poll(appbus_cb cb);
 
-extern const char ce_suffix[];
+extern const char ce_version[];
 bool settings_installed(void);
 void settings_open(void);
 void apps_init(void);
 lv_obj_t *apps_camera_picture(lv_obj_t *parent, const char *camera, int w, int h);
 void apps_poll(void);
 lv_obj_t *apps_card(lv_obj_t *parent, cJSON *cfg, int w);
+void apps_card_full(lv_obj_t *root);	/* it has a whole screen to itself */
 void apps_close(void);		/* the open app screen */
 
 /* touch calibration (touchcal.c) */

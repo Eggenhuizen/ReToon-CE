@@ -178,6 +178,15 @@ Install the optional apps under **Apps → Available**. For schedule editing, gr
 
 ## Versions and updates
 
+### 2.1-rc1 · Development · ReToon 1.119
+
+This local candidate combines the CE 2.0 feature set with official [ReToon 1.119](https://github.com/ToonSoftwareCollective/ReToon-images/releases/tag/1.119). Stable remains on CE 2.0 with ReToon 1.118. Hardware verification is pending.
+
+- CE Settings 1.0.18 adds a shared dim delay and separate day and night start times to **Display**. Choose **By time**, adjust in one-hour or five-minute steps, then save. The web admin uses the same settings. Equal start times are rejected.
+- The upstream changes cover MQTT reconnects, Home Assistant entity errors, meter history, tile actions, edge-to-edge app pages and repeatable settings at app API level 19.
+- Upgrading from 2.0 also requires the matching 1.119 firmware. The CE display package alone cannot upgrade the base system.
+
+
 ### 2.0 · Stable · 22 December 2026
 
 Built from 1.118-rc12. All 33 automated checks passed. Verified the running display binary, settings, app permissions, Home, Dimmed Home and boiler connection on Toon 2. The heating service continued running throughout the display update.

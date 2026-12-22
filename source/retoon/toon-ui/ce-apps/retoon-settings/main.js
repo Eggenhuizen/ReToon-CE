@@ -24,6 +24,9 @@ function show(target) {
     data.dim_level = +(data.dim_level || 10);
     data.night_dim_level = +(data.night_dim_level || data.dim_level);
     data.theme_mode = data.theme_mode || 'night';
+    data.dim_after = Number(data.dim_after || 0);
+    data.theme_day_from = data.theme_day_from || '07:00';
+    data.theme_night_from = data.theme_night_from || '20:00';
   }
 }
 globalThis.ceBack = () => {
@@ -174,24 +177,74 @@ retoon.screen(el => {
       },600);
     });
   } else {
-    const width = Math.floor(w/2)-52;
-    step('brightness',tr('Dag','Day'),24,80,width,5);
-    step('night_brightness',tr('Nacht','Night'),w/2+26,80,width,5);
-    step('dim_level',tr('Dag gedimd','Day dimmed'),24,186,width,0);
-    step('night_dim_level',tr('Nacht gedimd','Night dimmed'),w/2+26,186,width,0);
-    text(tr('Thema','Theme'),24,300,w-48,'body','muted');
+    const col = Math.floor((w-80)/2), left=24, right=w-24-col;
+    const change=(key,value)=>{
+      if (pending) return;
+      data[key]=value;message='';refresh();
+    };
+    const control=(x,y,width,label,value,adjust)=>{
+      text(label,x,y+15,width-236,'body','muted');
+      const start=x+width-224;
+      btn('−',start,y,60,()=>adjust(-1));
+      el.text(value,{x:start+60,y:y+14,w:104,font:'head',textAlign:'center'});
+      btn('+',start+164,y,60,()=>adjust(1));
+    };
+    const level=(key,label,x,y,min)=>control(x,y,col,label,data[key]+'%',
+      n=>change(key,clamp(data[key]+5*n,min)));
+    const gap=Math.floor((h-540)/5);
+    level('brightness',tr('Dag','Day'),left,66,5);
+    level('night_brightness',tr('Nacht','Night'),right,66,5);
+    level('dim_level',tr('Dag gedimd','Day dimmed'),left,134+gap,0);
+    level('night_dim_level',tr('Nacht gedimd','Night dimmed'),right,134+gap,0);
+    const delays=[0,5,10,15,20,30,45,60,90,120,180,300,600,900,1800,3600];
+    const delay=data.dim_after;
+    const duration=!delay?tr('Nooit','Never'):delay%60===0&&delay>=120?
+      delay/60+' min':delay+' s';
+    control(left,202+2*gap,col,tr('Tijd tot dimmen','Dim after'),duration,n=>{
+      const choices=n>0?delays:delays.slice().reverse();
+      const next=choices.find(t=>n>0?t>delay:t<delay);
+      if(next!==undefined)change('dim_after',next);
+    });
+    text(tr('Geldt voor dag en nacht','Applies to day and night'),right,217+2*gap,col,'body','muted');
+    const y=276+3*gap;
+    text(tr('Thema','Theme'),left,y,112,'body','muted');
+    if(data.theme_mode==='auto')
+      text(tr('Volgt de zon via Home Assistant','Follows the sun via Home Assistant'),left+116,y,w-168,'body','muted');
     const size=Math.floor((w-84)/4);
     [['day',tr('Dag','Day')],['night',tr('Nacht','Night')],['auto',tr('Automatisch','Automatic')],['time',tr('Op tijd','By time')]].forEach(([key,label],i)=>
-      btn(label,24+i*(size+12),336,size,()=>{if(!pending){data.theme_mode=key;message='';refresh();}},key===data.theme_mode?'accent':'card'));
-    if (data.theme_mode==='time' || data.theme_mode==='auto')
-      text(data.theme_mode==='time' ? tr('Stel de tijden in via de webadmin bij Scherm > Thema.','Set times in the web admin under Screen > Theme.') :
-        tr('Volgt de zon via Home Assistant.','Follows the sun via Home Assistant.'),140,302,w-164,'small','muted');
+      btn(label,left+i*(size+12),y+32,size,()=>change('theme_mode',key),key===data.theme_mode?'accent':'card'));
+    if(data.theme_mode==='time'){
+      const time=(key,label,x)=>{
+        const top=382+4*gap;
+        text(label,x,top,col,'body','muted');
+        const adjust=delta=>{
+          const [hour,minute]=data[key].split(':').map(Number);
+          const t=(hour*60+minute+delta+1440)%1440;
+          change(key,[Math.floor(t/60),t%60].map(n=>String(n).padStart(2,'0')).join(':'));
+        };
+        const bw=Math.min(70,Math.floor((col-138)/4));
+        const side=2*bw+8;
+        [-60,-5,5,60].forEach((delta,i)=>{
+          const label=(delta<0?'−':'+')+(Math.abs(delta)===60?tr('1 u','1 h'):'5 m');
+          const start=i<2?x:x+col-side;
+          btn(label,start+(i%2)*(bw+8),top+30,bw,()=>adjust(delta));
+        });
+        el.text(data[key],{x:x+side,y:top+36,w:col-2*side,font:'mid',textAlign:'center'});
+      };
+      time('theme_day_from',tr('Dag vanaf','Day starts'),left);
+      time('theme_night_from',tr('Nacht vanaf','Night starts'),right);
+    }
   }
   text(message,20,h-50,w-270);
   btn(pending?tr('Bezig…','Saving…'):tr('Opslaan','Save'),w-228,h-64,220,()=>{
     if (pending) return;
     const values=section==='sound'?[data.volume,data.tap]:
-      [data.brightness,data.night_brightness,data.dim_level,data.night_dim_level,data.theme_mode];
+      [data.brightness,data.night_brightness,data.dim_level,data.night_dim_level,data.theme_mode,
+       data.dim_after,data.theme_day_from,data.theme_night_from];
+    if(section==='screen' && data.theme_mode==='time' && data.theme_day_from===data.theme_night_from){
+      message=tr('Kies verschillende tijden voor dag en nacht','Choose different start times');
+      refresh();return;
+    }
     pending=device(section,data.revision,...values.map(String));
     message=pending?'':tr('Probeer het opnieuw','Try again');
     refresh();
