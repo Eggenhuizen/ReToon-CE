@@ -52,20 +52,22 @@ retoon.screen(el => {
       tr('Elders gewijzigd. Controleer de nieuwe waarden.','Changed elsewhere. Review the new values.') :
       tr('Opslaan mislukt','Could not save');
   }
+  const icons = {presets:'thermometer',week:'calendar-week',sound:'volume-high',wifi:'wifi',screen:'brightness-6',status:'information-outline'};
+  el.icon('mdi:'+(section ? icons[section] : 'apps'),{x:8,y:8,size:'mid',color:'accent'});
   if (!section) {
-    text('CE Settings',8,10,w-172,'head');
+    text('CE Settings',50,10,w-214,'head');
     const tiles = [
-      ['presets','thermometer',tr('Temperatuurstanden','Presets'),tr('Comfort, Thuis, Slapen, Weg','Comfort, Home, Sleep, Away')],
-      ['week','calendar-week',tr('Weekprogramma','Weekly schedule'),tr('Schakelmomenten','Time and preset')],
-      ['sound','volume-high',tr('Geluid','Sound'),tr('Volume en tikgeluid','Volume and tap sound')],
-      ['wifi','wifi','Wifi',state.wifi ? tr('Verbonden','Connected') : tr('Niet verbonden','Disconnected')],
-      ['screen','brightness-6',tr('Scherm','Display'),tr('Helderheid en thema','Brightness and theme')],
-      ['status','information-outline',tr('Systeem','System'),tr('Status en versie','Status and version')]
+      ['presets',tr('Temperatuurstanden','Presets'),tr('Comfort, Thuis, Slapen, Weg','Comfort, Home, Sleep, Away')],
+      ['week',tr('Weekprogramma','Weekly schedule'),tr('Schakelmomenten','Time and preset')],
+      ['sound',tr('Geluid','Sound'),tr('Volume en tikgeluid','Volume and tap sound')],
+      ['wifi','Wifi',state.wifi ? tr('Verbonden','Connected') : tr('Niet verbonden','Disconnected')],
+      ['screen',tr('Scherm','Display'),tr('Helderheid en thema','Brightness and theme')],
+      ['status',tr('Systeem','System'),tr('Status en versie','Status and version')]
     ];
     const width = Math.floor((w-48)/3), height = Math.floor((h-168)/2);
-    tiles.forEach(([target,icon,title,sub],i) => {
+    tiles.forEach(([target,title,sub],i) => {
       const tile = el.box({x:8+i%3*(width+16),y:68+Math.floor(i/3)*(height+16),w:width,h:height,bg:'card',radius:16});
-      tile.icon('mdi:'+icon,{align:'top-mid',y:8,size:height>=200?96:'big',color:retoon.theme==='night'?'#bfccd6':'#8292a0'});
+      tile.icon('mdi:'+icons[target],{align:'top-mid',y:8,size:height>=200?96:'big',color:retoon.theme==='night'?'#bfccd6':'#8292a0'});
       tile.text(title,{x:12,y:height-85,w:width-24,textAlign:'center',font:'head'});
       tile.text(sub,{x:12,y:height-48,w:width-24,textAlign:'center',font:'body',color:'muted'});
       tile.onClick(()=>{
@@ -80,7 +82,7 @@ retoon.screen(el => {
     btn(tr('Webbeheer','Web admin'),w-272,h-64,264,()=>device('admin'));
     return;
   }
-  text(section==='sound'?tr('Geluid','Sound'):section==='screen'?tr('Scherm','Display'):tr('Systeem','System'),8,10,w-172,'head');
+  text(section==='sound'?tr('Geluid','Sound'):section==='screen'?tr('Scherm','Display'):tr('Systeem','System'),50,10,w-214,'head');
   if (section==='status') {
     data = device('status');
     el.text('ReToon CE '+data.version+data.suffix,{x:w-560,y:12,w:392,font:'body',textAlign:'right',color:'muted'});

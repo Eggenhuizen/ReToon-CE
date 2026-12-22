@@ -374,7 +374,7 @@ static void info_line(lv_obj_t *parent, int y, const char *key, const char *valu
 	lv_obj_set_pos(l, S(300), y);
 }
 
-const char ce_suffix[] = "-rc24";
+const char ce_suffix[] = "-rc25";
 
 void info_open(void)
 {
@@ -419,8 +419,13 @@ void info_open(void)
 	lv_obj_set_style_text_font(l, f_head, 0);
 	lv_obj_set_style_text_color(l, lv_color_hex(C_TEXT), 0);
 	lv_label_set_text(l, "ReToon CE");
-	lv_obj_set_pos(l, S(40), S(28));
+	lv_obj_set_pos(l, S(66), S(20));
 	b = l;
+	l = lv_label_create(info_win);
+	lv_obj_set_style_text_font(l, i_mid, 0);
+	lv_obj_set_style_text_color(l, lv_color_hex(C_ACCENT), 0);
+	lv_label_set_text(l, mdi("mdi:monitor", "i"));
+	lv_obj_set_pos(l, S(24), S(18));
 	l = lv_label_create(info_win);
 	lv_obj_set_style_text_font(l, f_body, 0);
 	lv_obj_set_style_text_color(l, lv_color_hex(C_MUTED), 0);

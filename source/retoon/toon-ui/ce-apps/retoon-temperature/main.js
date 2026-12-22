@@ -107,15 +107,20 @@ retoon.screen((el, card) => {
   if (page === 'presets' || page === 'week') {
     [presets,program].forEach((title,i)=>{
       const target=i?'week':'presets', x=i*288;
-      if (page===target) label(title,x+12,10,253,'head');
+      if (page===target) {
+        el.icon(i?'mdi:calendar-week':'mdi:thermometer',{x:x+8,y:8,size:'mid',color:'accent'});
+        label(title,x+50,10,238,'head');
+      }
       else btn(title,x,0,265,()=>go(target),'card',48);
     });
   }
   if (page === 'presets') {
+    const tileHeight=160, pitch=tileHeight+17, gridHeight=pitch+tileHeight;
+    const top=Math.floor((h-gridHeight)/2);
     [3,1,2,0].forEach((i,j) => {
-      const width = Math.floor((w-44)/2), x = 12+(width+20)*(j%2), y = 76+Math.floor(j/2)*177;
+      const width = Math.floor((w-44)/2), x = 12+(width+20)*(j%2), y = top+Math.floor(j/2)*pitch;
       const ink = night ? nightInk[i] : '#ffffff';
-      el.box({x,y,w:width,h:160,bg:night?'#000000':colors[i],radius:10});
+      el.box({x,y,w:width,h:tileHeight,bg:night?'#000000':colors[i],radius:10});
       label(names[i],x+20,y+15,width-125,'head',ink);
       const num = state.presets[keys[i]].toFixed(1);
       label((host.nl ? num.replace('.',',') : num)+'°',x+20,y+56,width-122,'big',ink);
@@ -125,7 +130,7 @@ retoon.screen((el, card) => {
         if (next !== val) save(keys[i],next);
       },night?'card':'#ffffff',64));
     });
-    if (!message) label(tr('Wijzigingen gelden direct voor het weekprogramma.', 'Changes also apply to the weekly schedule.'),12,432,w-24,'body','muted');
+    if (!message) label(tr('Wijzigingen gelden direct voor het weekprogramma.', 'Changes also apply to the weekly schedule.'),12,top+gridHeight+19,w-24,'body','muted');
   } else if (page === 'week') {
     const footer=h-60, toggleWidth=270;
     const slot=Math.floor((w-toggleWidth-28)/4);
@@ -181,7 +186,8 @@ retoon.screen((el, card) => {
     if (offset) btn('‹',w-226,355,100,()=>{offset-=3;go('day');});
     if (offset+3<rows.length) btn('›',w-110,355,100,()=>{offset+=3;go('day');});
   } else {
-    label(days[day]+'  ·  '+tr('Schakelmoment','Transition'),8,10,w-172,'head');
+    el.icon('mdi:calendar-week',{x:8,y:8,size:'mid',color:'accent'});
+    label(days[day]+'  ·  '+tr('Schakelmoment','Transition'),50,10,w-214,'head');
     const shift = delta => {
       edit.clock=time((minutes(edit.clock)+delta+1440)%1440);
       go('edit');

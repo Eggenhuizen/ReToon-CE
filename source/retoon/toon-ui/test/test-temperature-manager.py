@@ -133,9 +133,16 @@ int main(void) {
 }
 """
 mock="""
-let render, buttons=[];
+let render, buttons=[], tiles=[];
 const retoon={heating:cap, theme:'day',tile(){},screen(fn){render=fn;},update(){}};
-const el={width:992,height:580,text(){},box(){return this;},onClick(){},button(s,o,fn){
+let heading;
+const el={width:992,height:580,icon(s,o){
+ if(s!==(page==='presets'?'mdi:thermometer':'mdi:calendar-week')||o.x!==(page==='week'?296:8)||o.size!=='mid')throw Error('heading icon');
+ heading=o;
+},text(s,o){
+ if(o.y===10 && (!heading||o.x<heading.x+32||o.x+o.w>this.width-156))throw Error('heading bounds');
+ if(s.startsWith('Changes also apply') && (o.y<tiles[3]+160||o.y+32>this.height))throw Error('hint');
+},box(o){if(o.h===160)tiles.push(o.y);return this;},onClick(){},button(s,o,fn){
  if(o.x<0||o.y<0||o.x+o.w>this.width||o.y+o.h>this.height) throw Error('bounds '+s);
  if(o.y===0 && (o.h!==48||o.x+o.w>this.width-156))throw Error('close overlap '+s);
  if(s==='Weekly schedule' && (o.x!==288||o.y!==0))throw Error('schedule tab');
@@ -153,6 +160,11 @@ function tap(s,n=0){
 }
 """
 steps="""
+for(const h of [540,580]){
+ el.height=h;tiles=[];render(el);
+ if(tiles.length!==4||tiles[0]!==tiles[1]||tiles[2]!==tiles[3]||
+    tiles[2]-tiles[0]!==177||Math.abs(tiles[0]+tiles[3]+160-h)>1)throw Error('preset centering');
+}
 tap('+',1); tap('Weekly schedule');
 el.width=768;el.height=540;render(el);el.width=992;el.height=580;
 tap('Mon'); tap('+ Transition');
