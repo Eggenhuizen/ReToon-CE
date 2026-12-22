@@ -1297,6 +1297,73 @@ async function showImport(board) {
 
 // Until the Toon has sent its settings, the fields say so and cannot be
 // used: the grey example values looked like the real ones.
+/* Automatic swatches mirror the integer color mixing on the display.
+   Only explicit overrides are persisted, so the accent stays live. */
+const themeForm = $('#f-theme'), extraColors = [];
+const colorRoles = {
+  settings_icon: 'Settings icons', nav_active: 'Active navigation icon',
+  preset_active: 'Active thermostat preset', active_bg: 'Active background'
+};
+const periods = ['day', 'night'];
+for (const [role, label] of Object.entries(colorRoles)) {
+  const row = el('tr', {}, el('th', {scope:'row',textContent:T(label)}));
+  for (const period of periods) {
+    const key = 'theme_' + period + '_' + role;
+    const title = T(period === 'day' ? 'Day' : 'Night') + ' · ' + T(label);
+    const color = el('input', {type:'color', name:key});
+    const auto = el('input', {type:'checkbox', checked:true});
+    color.setAttribute('aria-label', title);
+    auto.setAttribute('aria-label', title + ' · ' + T('Automatic'));
+    color.oninput = color.onchange = () => { auto.checked = false; auto.dataset.edited = '1'; };
+    row.append(el('td', {}, color, el('label', {className:'check'}, auto, 'Auto')));
+    extraColors.push({period, role, key, color, auto});
+  }
+  $('#extra-colors').append(row);
+}
+function autoColors(day, accent, bar) {
+  function mix(a,b,weight) {
+    return [16,8,0].reduce((n,k) => n*256 + Math.floor(((a>>k&255)*weight + (b>>k&255)*(255-weight))/255),0);
+  }
+  const r = accent>>16, g = accent>>8&255, b = accent&255;
+  const amber = r>g && g>=160 && g-80>=b;
+  const warm = day && amber;
+  const ink = warm ? mix(0xbf7100,accent,144) : accent;
+  const tint = amber ? accent + (Math.floor((r-g)*2/3)<<8) : accent;
+  const fill = mix(tint,bar,warm ? 120 : 60);
+  return {settings_icon: day ? mix(0x52647b,0xdfe8f2,108) : 0x283040,
+    nav_active:ink, preset_active:ink, active_bg:warm ? mix(0xffffff,fill,195) : fill};
+}
+function previewColors() {
+  for (const period of periods) {
+    const field = name => themeForm.elements['theme_'+period+'_'+name].value;
+    const defaults = autoColors(period === 'day',parseInt(field('accent').slice(1),16),parseInt(field('bar').slice(1),16));
+    const sample = $('#colors-'+period);
+    sample.style.backgroundColor = field('card');
+    for (const {period:side,role,color,auto} of extraColors) {
+      if (side !== period) continue;
+      if (auto.checked) color.value = '#' + defaults[role].toString(16).padStart(6,'0');
+      sample.style.setProperty('--'+role,color.value);
+    }
+  }
+}
+function loadExtraColors(s) {
+  for (const {key,color,auto} of extraColors) {
+    if (auto.dataset.edited || color.dataset.edited) continue;
+    auto.checked = !/^#[0-9a-f]{6}$/i.test(s[key] || '');
+    if (!auto.checked) color.value = s[key];
+  }
+}
+function resetExtraColors() {
+  for (const {auto} of extraColors) {
+    auto.checked = true;
+    auto.dataset.edited = '1';
+  }
+  themeForm.dispatchEvent(new Event('change'));
+}
+$('#colors-auto').onclick = resetExtraColors;
+themeForm.addEventListener('input', previewColors);
+themeForm.addEventListener('change', previewColors);
+
 const loading = [...document.querySelectorAll(['#f-ha', '#f-mqtt', '#f-broker', '#f-ui', '#f-off', '#f-theme', '#f-home', '#f-name', '#f-ntp', '#f-boot', '#f-web', '#f-zwave', '#f-esphome', '#f-radio', '#f-sound']
   .map(f => `${f} input, ${f} select, ${f} textarea, ${f} button`).join())].filter(f => !f.disabled);
 for (const f of loading) {
@@ -1420,6 +1487,7 @@ async function loadSettings() {
   ui.dim_grey.checked = s.dim_grey === '1'; ui.dim_touch.checked = s.dim_touch === '1';
   if (!$('#boiler-notify').dataset.edited) $('#boiler-notify').value = s.boiler_notify || '';
   const off = $('#f-off'); off.sleep_off.checked = s.sleep_off === '1'; off.off_from.value = s.off_from || ''; off.off_to.value = s.off_to || '';
+  loadExtraColors(s);
   const theme = $('#f-theme');
   for (const [key, fallback] of Object.entries(themeDefaults)) theme.elements[key].value = s[key] || fallback; themeTimes();
   const hp = $('#f-home'); hp.home_auto.checked = s.home_auto !== '0'; hp.home_after.value = s.home_after || 10; hp.page_anim.checked = s.page_anim !== '0'; hp.nav_icons_only.checked = s.nav_icons_only === '1';
@@ -1435,6 +1503,7 @@ async function loadSettings() {
       if (e.checked !== v) { e.checked = v; if (e.type === 'radio') e.dispatchEvent(new Event('change', { bubbles: true })); }
     } else e.value = v;
   }
+  previewColors();
   previewFont();
   armForms();
 }
@@ -2410,6 +2479,9 @@ const saveUi = async ev => {
   const f = $('#f-ui'), h = $('#f-home'), o = $('#f-off');
   const theme = Object.fromEntries(Object.entries(themeDefaults).map(([key, fallback]) => [key,
     (ev.currentTarget.id === 'f-theme' ? $('#f-theme').elements[key].value : lastSettings[key]) || fallback]));
+  if (ev.currentTarget === themeForm) {
+    for (const {key,color,auto} of extraColors) theme[key] = auto.checked ? 'auto' : color.value;
+  }
   try {
     await api('settings/ui', lines({ brightness: Math.min(100, Math.max(5, parseInt(f.brightness.value) || 80)),
       night_brightness: Math.min(100, Math.max(5, parseInt(f.night_brightness.value) || parseInt(f.brightness.value) || 80)),
@@ -2435,8 +2507,11 @@ const themeTimes = () => { $('#theme-times').hidden = $('#f-theme').theme_mode.v
 $('#f-theme').theme_mode.addEventListener('change', themeTimes);
 $('#theme-reset').onclick = () => {
   const f = $('#f-theme');
-  for (const [key, value] of Object.entries(themeDefaults)) if (f.elements[key].type === 'color') f.elements[key].value = value;
-  f.dispatchEvent(new Event('change'));
+  for (const [key, value] of Object.entries(themeDefaults)) if (f.elements[key].type === 'color') {
+    f.elements[key].value = value;
+    f.elements[key].dataset.edited = '1';
+  }
+  resetExtraColors();
 };
 $('#f-pw').onsubmit = async ev => {
   ev.preventDefault();
@@ -2493,7 +2568,7 @@ $('#reset-dash').onclick = async () => {
 
 async function loadStatus() {
   const s = await (await api('status')).json();
-  const rows = [['ReToon CE', s.version ? s.version + '-rc35' : 'own build'], ['Name', s.hostname], ['Address', s.ip], ['WiFi signal', s.wifi_signal ? `${s.wifi_signal} dBm` : '-'],
+  const rows = [['ReToon CE', s.version ? s.version + '-rc36' : 'own build'], ['Name', s.hostname], ['Address', s.ip], ['WiFi signal', s.wifi_signal ? `${s.wifi_signal} dBm` : '-'],
     ['Home Assistant', s.ha || '-'], ['MQTT', s.mqtt || '-'], ['Installation', s.boiler_link === 'ok' ? `${s.boiler_mode} — ${s.boiler_message}` : (s.boiler_message || 'not found')],
     ['Room', `${s.temperature} °C` + (s.humidity ? `, ${s.humidity} %` : '')], ['Running for', T`${Math.floor(s.uptime / 3600)} h ${Math.floor(s.uptime % 3600 / 60)} min`],
     ['System', s.system]];

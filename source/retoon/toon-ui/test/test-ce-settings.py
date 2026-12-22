@@ -38,6 +38,23 @@ if '--no-run' not in sys.argv:
         api=(root/'api.sh').read_text().replace('/mnt/data/toon-os',tmp).replace('/usr/share/toon/ce-apps',str(pkg.parent))
         api=api.replace('/run/toon/',tmp+'/').replace('/etc/init.d/S50toon-ui restart','true')
         api=api.replace('case "$REQUEST_METHOD $PATH_INFO" in','rw(){ :; }\nro(){ :; }\ncase "$REQUEST_METHOD $PATH_INFO" in')
+        def theme(body):
+            env=dict(os.environ,REQUEST_METHOD='POST',PATH_INFO='/settings/ui',
+                     CONTENT_TYPE='application/x-toon',CONTENT_LENGTH=str(len(body)))
+            return subprocess.run(['busybox','sh','-c',api],env=env,input=body.encode(),capture_output=True).stdout
+        keys = ['theme_'+period+'_'+role for period in ('day','night')
+                for role in ('settings_icon','nav_active','preset_active','active_bg')]
+        values = ''.join(key+'=#00abCD\n' for key in keys)
+        assert b'200 OK' in theme(values)
+        assert all(key+'=#00abCD' in ui.read_text() for key in keys)
+        assert b'200 OK' in theme('brightness=80\n')
+        before=ui.read_text()
+        assert all(key+'=#00abCD' in before for key in keys)
+        for invalid in ('#12345','#1234567','red','#FFFFFF;bad',''):
+            assert b'200 OK' not in theme(keys[0]+'='+invalid+'\n')
+            assert ui.read_text()==before
+        assert b'200 OK' in theme(keys[0]+'=auto\n'+keys[1]+'=#000000\n')
+        assert keys[0] not in ui.read_text() and keys[1]+'=#000000' in ui.read_text()
         def request(action,kind='application/x-toon'):
             env=dict(os.environ,REQUEST_METHOD='POST',PATH_INFO='/apps/retoon-settings/'+action,CONTENT_TYPE=kind,CONTENT_LENGTH='0')
             return subprocess.run(['busybox','sh','-c',api],env=env,capture_output=True,check=True).stdout

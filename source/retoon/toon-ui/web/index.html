@@ -10,7 +10,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="stylesheet" href="style.css?v=ce122u30z1">
+<link rel="stylesheet" href="style.css?v=ce122u36">
 </head>
 <body>
 <header>
@@ -198,6 +198,27 @@
           <tr><td>Navigation bar</td><td><input type="color" name="theme_day_bar" value="#dce5ef"></td><td><input type="color" name="theme_night_bar" value="#151a23"></td></tr>
         </table>
         <div class="row-buttons"><button class="primary" type="submit">Save</button> <button type="button" id="theme-reset">Default colours</button></div>
+      </div>
+      <div class="card" id="theme-details">
+        <h2>Icons and selections</h2>
+        <p class="hint">Pick a colour to override the theme. Select Auto to follow the theme again.</p>
+        <table class="swatches">
+          <thead><tr><th></th><th scope="col">Day</th><th scope="col">Night</th></tr></thead>
+          <tbody id="extra-colors"></tbody>
+        </table>
+        <div class="color-previews">
+          <div><b>Day</b><div class="color-sample" id="colors-day" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2M3 9h18M8 1v5M16 1v5" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+            <svg viewBox="0 0 24 24"><path fill="currentColor" d="M2 11 12 2l10 9h-3v10h-5v-7h-4v7H5V11Z"/></svg>
+            <span>Sleep</span>
+          </div></div>
+          <div><b>Night</b><div class="color-sample" id="colors-night" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2M3 9h18M8 1v5M16 1v5" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+            <svg viewBox="0 0 24 24"><path fill="currentColor" d="M2 11 12 2l10 9h-3v10h-5v-7h-4v7H5V11Z"/></svg>
+            <span>Sleep</span>
+          </div></div>
+        </div>
+        <div class="row-buttons"><button class="primary" type="submit">Save</button><button type="button" id="colors-auto">All automatic</button></div>
       </div>
     </form>
   </div>
@@ -841,8 +862,8 @@
     </div>
   </form>
 </dialog>
-<script src="i18n.js?v=ce122u30z1"></script>
+<script src="i18n.js?v=ce122u36"></script>
 <script src="toonbus.js?v=52"></script>
-<script src="app.js?v=ce122u30z1"></script>
+<script src="app.js?v=ce122u36"></script>
 </body>
 </html>

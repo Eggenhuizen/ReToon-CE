@@ -5,7 +5,7 @@ from test_support import function, run
 
 src = (Path(__file__).parent / '../src/dash.c').read_text()
 assert 'lv_obj_set_style_bg_color(b, home_selection_fill(), LV_STATE_CHECKED)' in src
-assert 'i == cur ? home_ink() : lv_color_hex(C_TEXT)' in src
+assert 'i == cur ? home_ink(C_NAV_ACTIVE) : lv_color_hex(C_TEXT)' in src
 classic = function(src, 'thermostat_classic')
 assert 'step_width -= step_inset;' in classic
 assert '-dir * step_inset, 0)' in classic
@@ -22,6 +22,7 @@ assert '!classic_preset(c)' in options
 block = options.split('if (classic_preset(c)) {')[1].split('} else if')[0]
 run(r"""
 #include <assert.h>
+#include <stdint.h>
 #include <stdbool.h>
 #include <string.h>
 struct card { bool classic; const char *ent, *feature; };
@@ -38,6 +39,8 @@ static unsigned accent_value = 1;
 static bool day;
 #define dash_theme_day() day
 #define C_ACCENT accent_value
+#define UI_AUTO_COLOR (~0u)
+static unsigned C_SETTINGS_ICON=UI_AUTO_COLOR, C_PRESET_ACTIVE=UI_AUTO_COLOR, C_ACTIVE_BG=UI_AUTO_COLOR;
 #define C_SIDEBAR 2
 #define C_TEXT 3
 #define C_CARD_HI 4
@@ -55,13 +58,17 @@ static bool day;
 int main(void) {
     accent_value=0xffcd60;
     day=true;
-    assert(home_ink()==lv_color_mix(0xbf7100u,C_ACCENT,144));
+    assert(home_ink(UI_AUTO_COLOR)==lv_color_mix(0xbf7100u,C_ACCENT,144));
     assert(settings_tile_ink()==lv_color_mix(C_MUTED,C_CARD_HI,108));
     assert(home_fill(false)==0xffee60u*1000u+200u+120u);
     assert(home_selection_fill()==lv_color_mix(0xffffffu,home_fill(false),195));
     day=false;
-    assert(home_ink()==C_ACCENT && settings_tile_ink()==C_CARD_HI);
+    assert(home_ink(UI_AUTO_COLOR)==C_ACCENT && settings_tile_ink()==C_CARD_HI);
     assert(home_selection_fill()==0xffee60u*1000u+200u+60u);
+    C_SETTINGS_ICON=0; C_ACTIVE_BG=0xabc123;
+    assert(settings_tile_ink()==0 && home_selection_fill()==0xabc123);
+    assert(home_ink(0)==0 && home_ink(0xffffff)==0xffffff);
+    C_SETTINGS_ICON=C_ACTIVE_BG=UI_AUTO_COLOR;
     day=true; accent_value=1;
     assert(home_selection_fill()==1260);
     for (int h=36; h<=48; h+=12) for (int w=32; w<=256; w++){

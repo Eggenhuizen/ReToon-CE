@@ -148,6 +148,7 @@ static void device_status(JSContext *ctx, JSValue obj)
 
 static lv_color_t settings_tile_ink(void)
 {
+	if (C_SETTINGS_ICON != UI_AUTO_COLOR) return lv_color_hex(C_SETTINGS_ICON);
 	lv_color_t button = lv_color_hex(C_CARD_HI);
 	return dash_theme_day() ? lv_color_mix(lv_color_hex(C_MUTED), button, 108) : button;
 }

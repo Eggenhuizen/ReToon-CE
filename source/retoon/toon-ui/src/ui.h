@@ -52,6 +52,10 @@ enum ui_color {
 	UI_COLOR_OK,
 	UI_COLOR_WARN,
 	UI_COLOR_BAD,
+	UI_COLOR_SETTINGS_ICON,
+	UI_COLOR_NAV_ACTIVE,
+	UI_COLOR_PRESET_ACTIVE,
+	UI_COLOR_ACTIVE_BG,
 	UI_COLOR_COUNT
 };
 extern uint32_t ui_colors[UI_COLOR_COUNT];
@@ -68,6 +72,13 @@ extern uint32_t ui_colors[UI_COLOR_COUNT];
 #define C_OK (ui_colors[UI_COLOR_OK])
 #define C_WARN (ui_colors[UI_COLOR_WARN])
 #define C_BAD (ui_colors[UI_COLOR_BAD])
+
+/* Optional theme colors. Keep black available as an explicit choice. */
+#define UI_AUTO_COLOR UINT32_MAX
+#define C_SETTINGS_ICON (ui_colors[UI_COLOR_SETTINGS_ICON])
+#define C_NAV_ACTIVE (ui_colors[UI_COLOR_NAV_ACTIVE])
+#define C_PRESET_ACTIVE (ui_colors[UI_COLOR_PRESET_ACTIVE])
+#define C_ACTIVE_BG (ui_colors[UI_COLOR_ACTIVE_BG])
 
 /* fonts (main.c) */
 extern lv_font_t *f_small, *f_body, *f_head, *f_mid, *f_big;

@@ -1429,8 +1429,9 @@ static bool warm_accent(unsigned accent)
 	return r > g && g >= 160 && g - 80 >= b;
 }
 
-static lv_color_t home_ink(void)
+static lv_color_t home_ink(uint32_t custom)
 {
+	if (custom != UI_AUTO_COLOR) return lv_color_hex(custom);
 	lv_color_t ink = lv_color_hex(C_ACCENT);
 	return dash_theme_day() && warm_accent(C_ACCENT)
 		? lv_color_mix(lv_color_hex(0xbf7100), ink, 144) : ink;
@@ -1452,7 +1453,7 @@ static lv_color_t home_fill(bool selection)
 
 static lv_color_t home_selection_fill(void)
 {
-	return home_fill(true);
+	return C_ACTIVE_BG == UI_AUTO_COLOR ? home_fill(true) : lv_color_hex(C_ACTIVE_BG);
 }
 
 /* Move the outer edges inward, leaving the central gap and narrow cards intact. */
@@ -1551,7 +1552,7 @@ static void set_options(struct card *c, cJSON *options, const char *current)
 			lv_obj_set_style_bg_color(b, fill, LV_STATE_CHECKED);
 			lv_obj_set_style_border_width(b, 0, LV_STATE_CHECKED);
 			lv_obj_set_style_text_color(lv_obj_get_child(b, 0),
-						    on ? home_ink() : lv_color_hex(C_TEXT), 0);
+						    on ? home_ink(C_PRESET_ACTIVE) : lv_color_hex(C_TEXT), 0);
 		} else if (!strncmp(c->feature, "climate-", 8)) {
 			lv_obj_set_style_bg_color(b, lv_color_hex(C_SEL), LV_STATE_CHECKED);
 			lv_obj_set_style_text_color(lv_obj_get_child(b, 0),
@@ -3950,7 +3951,7 @@ void dash_show(int view)
 			lv_obj_add_flag(views[i], LV_OBJ_FLAG_HIDDEN);
 		lv_obj_set_state(navbtn[i], LV_STATE_CHECKED, i == cur);
 		lv_obj_set_style_text_color(lv_obj_get_child(navbtn[i], 0),
-					    i == cur ? home_ink() : lv_color_hex(C_TEXT), 0);
+					    i == cur ? home_ink(C_NAV_ACTIVE) : lv_color_hex(C_TEXT), 0);
 	}
 	bar_update();
 	char buf[8];
@@ -4234,7 +4235,7 @@ static void drop_hot_water(cJSON *list)
 }
 
 
-uint32_t ui_colors[UI_COLOR_COUNT] = { 0x000000, 0x151a23, 0x1c222d, 0x283040, 0xe9edf3, 0x8c96a8, 0x4da3ff, 0x193550, 0xa6d7ff, 0x4caf50, 0xffb300, 0xef5350 };
+uint32_t ui_colors[UI_COLOR_COUNT] = { 0x000000, 0x151a23, 0x1c222d, 0x283040, 0xe9edf3, 0x8c96a8, 0x4da3ff, 0x193550, 0xa6d7ff, 0x4caf50, 0xffb300, 0xef5350, UI_AUTO_COLOR, UI_AUTO_COLOR, UI_AUTO_COLOR, UI_AUTO_COLOR };
 
 static uint32_t theme_palettes[2][UI_COLOR_COUNT];
 static enum { THEME_NIGHT, THEME_DAY, THEME_AUTO } theme_mode;
@@ -4269,8 +4270,8 @@ static int theme_minutes(const char *value, int fallback)
 static void theme_read(void)
 {
 	static const uint32_t defaults[2][UI_COLOR_COUNT] = {
-		{ 0x000000, 0x151a23, 0x1c222d, 0x283040, 0xe9edf3, 0x8c96a8, 0x4da3ff, 0x193550, 0xa6d7ff, 0x4caf50, 0xffb300, 0xef5350 },
-		{ 0xf1f4f8, 0xdce5ef, 0xffffff, 0xdfe8f2, 0x172335, 0x52647b, 0x145f9e, 0xd1e5f8, 0x0e4779, 0x25703a, 0x825700, 0xa82c2c }
+		{ 0x000000, 0x151a23, 0x1c222d, 0x283040, 0xe9edf3, 0x8c96a8, 0x4da3ff, 0x193550, 0xa6d7ff, 0x4caf50, 0xffb300, 0xef5350, UI_AUTO_COLOR, UI_AUTO_COLOR, UI_AUTO_COLOR, UI_AUTO_COLOR },
+		{ 0xf1f4f8, 0xdce5ef, 0xffffff, 0xdfe8f2, 0x172335, 0x52647b, 0x145f9e, 0xd1e5f8, 0x0e4779, 0x25703a, 0x825700, 0xa82c2c, UI_AUTO_COLOR, UI_AUTO_COLOR, UI_AUTO_COLOR, UI_AUTO_COLOR }
 	};
 	static const struct { const char *key; int day, role; } overrides[] = {
 		{ "theme_day_bg", 1, UI_COLOR_BG },
@@ -4283,6 +4284,14 @@ static void theme_read(void)
 		{ "theme_night_text", 0, UI_COLOR_TEXT },
 		{ "theme_night_accent", 0, UI_COLOR_ACCENT },
 		{ "theme_night_bar", 0, UI_COLOR_SIDEBAR },
+		{ "theme_night_settings_icon", 0, UI_COLOR_SETTINGS_ICON },
+		{ "theme_night_nav_active", 0, UI_COLOR_NAV_ACTIVE },
+		{ "theme_night_preset_active", 0, UI_COLOR_PRESET_ACTIVE },
+		{ "theme_night_active_bg", 0, UI_COLOR_ACTIVE_BG },
+		{ "theme_day_settings_icon", 1, UI_COLOR_SETTINGS_ICON },
+		{ "theme_day_nav_active", 1, UI_COLOR_NAV_ACTIVE },
+		{ "theme_day_preset_active", 1, UI_COLOR_PRESET_ACTIVE },
+		{ "theme_day_active_bg", 1, UI_COLOR_ACTIVE_BG },
 	};
 	char value[32];
 
