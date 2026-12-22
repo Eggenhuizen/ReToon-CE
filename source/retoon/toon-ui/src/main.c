@@ -374,7 +374,7 @@ static void info_line(lv_obj_t *parent, int y, const char *key, const char *valu
 	lv_obj_set_pos(l, S(300), y);
 }
 
-const char ce_suffix[] = "-rc13";
+const char ce_suffix[] = "-rc14";
 
 void info_open(void)
 {
@@ -492,8 +492,8 @@ void info_open(void)
 	}
 
 	b = lv_button_create(info_win);
-	lv_obj_set_size(b, S(160), S(52));
-	lv_obj_align(b, LV_ALIGN_BOTTOM_RIGHT, -S(24), -S(20));
+	lv_obj_set_size(b, S(140), S(48));
+	lv_obj_align(b, LV_ALIGN_TOP_RIGHT, -S(16), S(8));
 	lv_obj_set_style_bg_color(b, lv_color_hex(C_CARD_HI), 0);
 	lv_obj_set_style_shadow_width(b, 0, 0);
 	lv_obj_add_event_cb(b, info_close, LV_EVENT_CLICKED, NULL);

@@ -4,6 +4,11 @@ from pathlib import Path
 from test_support import function, run
 
 source = (Path(__file__).resolve().parents[1] / 'src/wifi.c').read_text()
+for file, button in [('wifi.c','close_btn'),('main.c','b'),('apps.c','b')]:
+    code = (Path(__file__).resolve().parents[1] / 'src' / file).read_text()
+    assert f'lv_obj_set_size({button}, S(140), S(48));' in code
+    assert f'lv_obj_align({button}, LV_ALIGN_TOP_RIGHT, -S(16), S(8));' in code
+assert 'button(win, tr("Close"), on_close, NULL)' in source
 listing = function(source, 'show_list')
 footer = listing[listing.index('b = button(body, tr(scanning'):]
 run('''
@@ -41,7 +46,7 @@ int main(void) {
         for(int i=0;i<2;i++) {
             edge=count=opened=0;
             draw(i);
-            assert(count==3 && opened==1);
+            assert(count==2 && opened==1);
         }
     }
 }

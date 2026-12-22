@@ -2,10 +2,12 @@
 // CE Settings. Only the verified foreground app receives the device function.
 'use strict';
 const device = retoon.device;
-let session, section, data, message, pending;
+let previewTimer, session, section, data, message, pending;
 const refresh = () => retoon.update();
 const clamp = (n, low) => Math.min(100, Math.max(low, n));
 function show(target) {
+  if (previewTimer) clearTimeout(previewTimer);
+  previewTimer = null;
   section = target;
   message = '';
   pending = false;
@@ -74,14 +76,43 @@ retoon.screen(el => {
   btn(tr('Terug','Back'),8,0,144,()=>{ if (!pending) go(null); });
   text(section==='sound'?tr('Geluid','Sound'):section==='screen'?tr('Scherm','Display'):tr('Systeem','System'),176,14,w-190,'head');
   if (section==='status') {
-    [[tr('Versie','Version'),'ReToon CE '+data.version+data.suffix],
-     [tr('Belasting (1 / 5 / 15 min)','Load (1 / 5 / 15 min)'),data.load],
-     [tr('Werkgeheugen beschikbaar / totaal','Memory available / total'),data.memory],
-     [tr('Opslag vrij / totaal','Storage free / total'),data.storage]].forEach(([name,value],i)=>{
-      const y=86+i*79;
-      el.box({x:8,y,w:w-16,h:68,bg:'card',radius:10});
-      text(name,28,y+20,w/2-36);
-      text(value||'—',w/2,y+18,w/2-24,'head');
+    text('ReToon CE '+data.version+data.suffix,8,h-50,w-254,'body','muted');
+    const load=(data.load||'').split('/');
+    const width=Math.floor((w-48)/3);
+    [1,5,15].forEach((minutes,i)=>{
+      const x=8+i*(width+16), cx=x+Math.floor(width/2);
+      const value=load[i]?.trim() ? Number(load[i]) : NaN;
+      const valid=Number.isFinite(value)&&value>=0;
+      const level=value>=1?2:value>=0.7?1:0;
+      el.box({x,y:72,w:width,h:176,bg:'card',radius:14});
+      const center=(s,y,font)=>el.text(s,{x,y,w:width,textAlign:'center',font});
+      center(tr('Belasting','Load')+' · '+minutes+' min',82,'body');
+      const point=(v,r)=>{
+        const angle=Math.PI*v/1.5;
+        return [cx-Math.round(Math.cos(angle)*r),184-Math.round(Math.sin(angle)*r)];
+      };
+      [[0,.7,'#55d69a'],[.7,1,'#ffc45b'],[1,1.5,'#ff707b']].forEach(([a,b,color])=>{
+        const arc=[];
+        for(let j=0;j<=12;j++)arc.push(...point(a+(b-a)*j/12,62));
+        el.line(arc,{width:12,color:valid?color:'muted'});
+      });
+      if(valid)el.line([cx,184,...point(Math.min(value,1.5),55)],{width:5,color:'text'});
+      const status=tr(['Normaal','Verhoogd','Hoog'],['Normal','Elevated','High'])[level];
+      center(valid?value.toFixed(2).replace('.',tr(',','.'))+' · '+status:tr('Onbekend','Unavailable'),202,'head');
+    });
+    const half=Math.floor((w-32)/2);
+    [data.memory,data.storage].forEach((raw,i)=>{
+      const x=8+i*(half+16);
+      const pair=/^(\d+) \/ (\d+) MiB$/.exec(raw||'');
+      const valid=pair && +pair[2]>0 && +pair[1]<=+pair[2];
+      const fraction=valid?+pair[1]/+pair[2]:0;
+      el.box({x,y:264,w:half,h:136,bg:'card',radius:14});
+      text(i?tr('Opslag','Storage'):tr('Werkgeheugen','Memory'),x+18,278,half-36,'head');
+      text(valid?raw+' · '+Math.round(100*fraction)+'% '+tr('vrij','free'):'—',x+18,318,half-36);
+      const bar={x:x+18,y:362,w:half-36,h:16,radius:8};
+      el.box({...bar,bg:retoon.theme==='night'?'#374458':'#dde6f0'});
+      const fill=Math.round(bar.w*fraction);
+      if(fill)el.box({...bar,w:fill,bg:retoon.theme==='night'?'#79c6ff':'#3989bd'});
     });
     btn(tr('Vernieuwen','Refresh'),w-228,h-64,220,()=>go('status'));
     return;
@@ -105,6 +136,23 @@ retoon.screen(el => {
       data.tap=options[(options.indexOf(data.tap)+options.length+n)%options.length];message='';refresh();
     }));
     el.text(Object.prototype.hasOwnProperty.call(names,data.tap)?names[data.tap]:data.tap,{x:112,y:294,w:w-224,font:'head',textAlign:'center'});
+    btn(tr('Voorbeeld','Preview'),Math.floor((w-220)/2),350,220,()=>{
+      if (pending || previewTimer) return;
+      const {tap,volume}=data, id=session;
+      if (tap==='off'||!volume) {
+        message=tr('Tikgeluid of volume staat uit','Tap sound or volume is off');
+        refresh();
+        return;
+      }
+      // Let the ordinary tap finish before playing the selected sample.
+      previewTimer=setTimeout(()=>{
+        previewTimer=null;
+        if (section!=='sound'||device()?.session!==id||pending||
+            data.tap!==tap||data.volume!==volume) return;
+        message=device('preview',tap,String(volume))?'':tr('Geen voorbeeld beschikbaar','Preview unavailable');
+        refresh();
+      },600);
+    });
   } else {
     const width = Math.floor(w/2)-52;
     step('brightness',tr('Dag','Day'),24,80,width,5);

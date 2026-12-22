@@ -167,6 +167,24 @@ out:
 	fclose(f);
 }
 
+static void make_sample(const char *tap, float vol)
+{
+	/* the beep at the buzzer's resonance; both the same on the Toon 1 */
+	if (!strcmp(tap, "click")) {
+		add_click(vol);
+	} else if (!strcmp(tap, "beep")) {
+		add_tone(2400, 60, vol);
+	} else {
+		char path[128];
+
+		for (const char *p = tap; *p; p++)
+			if (!isalnum((unsigned char)*p) && *p != '-' && *p != '_')
+				return;
+		snprintf(path, sizeof(path), SOUND_DIR "/%s.wav", tap);
+		add_wav(path, vol);
+	}
+}
+
 /* the setting, again when sound.conf changed (looked at once a second) */
 static void load(void)
 {
@@ -202,20 +220,7 @@ static void load(void)
 	vol = (conf_value("volume", buf, sizeof(buf)) ? LV_CLAMP(0, atoi(buf), 100) : toon1 ? 30 : 70) / 100.0f;
 	if (!conf_value("tap", tap, sizeof(tap)) || !strcmp(tap, "off") || vol <= 0)
 		return;
-	/* the beep at the buzzer's resonance; both the same on the Toon 1 */
-	if (!strcmp(tap, "click")) {
-		add_click(vol);
-	} else if (!strcmp(tap, "beep")) {
-		add_tone(2400, 60, vol);
-	} else {
-		char path[128];
-
-		for (const char *p = tap; *p; p++)
-			if (!isalnum((unsigned char)*p) && *p != '-' && *p != '_')
-				return;
-		snprintf(path, sizeof(path), SOUND_DIR "/%s.wav", tap);
-		add_wav(path, vol);
-	}
+	make_sample(tap, vol);
 }
 
 /* toon-sound's lock, without waiting: false while another sound plays */
@@ -370,6 +375,27 @@ static void play(void *(*fn)(void *))
 	pthread_attr_destroy(&a);
 }
 
+/* The UI thread owns the buffer except while the audio thread is playing.
+ * Invalidate the cached file timestamp so the next tap uses saved settings. */
+bool tapsound_preview(const char *name, int volume)
+{
+	if (!*name || strlen(name) >= 64 || volume <= 0 || volume > 100 ||
+	    atomic_load(&playing) || !strcmp(name, "off"))
+		return false;
+	load();
+	if (!(toon1 ? alsa_load() : m4_open()))
+		return false;
+	free(snd);
+	snd = NULL;
+	nsnd = 0;
+	mt_conf.tv_sec = -1;
+	t_look = 0;
+	make_sample(name, volume / 100.0f);
+	if (!nsnd) return false;
+	play(toon1 ? alsa_thread : m4_thread);
+	return true;
+}
+
 /* ---- the tap ---------------------------------------------------------------- */
 
 static bool does_something(lv_obj_t *o)
@@ -394,6 +420,7 @@ static bool does_something(lv_obj_t *o)
 
 static void on_clicked(lv_event_t *ev)
 {
+	if (atomic_load(&playing)) return;
 	load();
 	if (!nsnd || !does_something(lv_event_get_param(ev)))
 		return;

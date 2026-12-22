@@ -20,7 +20,7 @@ struct net {
 	bool secure;
 };
 
-static lv_obj_t *win, *body, *status_lbl, *ta;
+static lv_obj_t *win, *body, *close_btn, *status_lbl, *ta;
 static struct net nets[24];
 static int nnets, sig;
 static bool connected, automatic, scanning, busy, dismissed;
@@ -171,7 +171,7 @@ static void close_win(void)
 {
 	if (win)
 		lv_obj_delete(win);
-	win = body = status_lbl = ta = test_ta = NULL;
+	win = body = close_btn = status_lbl = ta = test_ta = NULL;
 	automatic = false;
 }
 
@@ -205,6 +205,7 @@ static void on_connect_done(int status, char *out, void *user)
 		lv_obj_align(l, LV_ALIGN_CENTER, 0, -S(20));
 		lv_timer_set_repeat_count(lv_timer_create(on_done_timer, 2500, NULL), 1);
 	} else {
+		lv_obj_remove_flag(close_btn, LV_OBJ_FLAG_HIDDEN);
 		l = label(body, f_head, C_BAD, tr("Could not connect"));
 		lv_obj_align(l, LV_ALIGN_CENTER, 0, -S(60));
 		l = label(body, f_body, C_MUTED, tr(status == 2 ?
@@ -231,6 +232,7 @@ static void connect_to(const char *ssid, const char *psk)
 	if (job_run(cmd, on_connect_done, NULL))
 		return;
 	busy = true;
+	lv_obj_add_flag(close_btn, LV_OBJ_FLAG_HIDDEN);
 	l = lv_spinner_create(body);
 	lv_obj_set_size(l, S(64), S(64));
 	lv_obj_align(l, LV_ALIGN_CENTER, 0, -S(50));
@@ -366,9 +368,6 @@ static void show_list(void)
 	b = button(body, "Info", on_info, NULL);
 	lv_obj_set_size(b, S(160), S(52));
 	lv_obj_align(b, LV_ALIGN_BOTTOM_LEFT, S(240), -S(10));
-	b = button(body, tr("Close"), on_close, NULL);
-	lv_obj_set_size(b, S(160), S(52));
-	lv_obj_align(b, LV_ALIGN_BOTTOM_RIGHT, -S(24), -S(10));
 }
 
 void wifi_open(bool is_automatic)
@@ -392,6 +391,13 @@ void wifi_open(bool is_automatic)
 	lv_obj_set_pos(l, S(66), S(20));
 	status_lbl = label(win, f_small, C_MUTED, "");
 	lv_obj_set_pos(status_lbl, S(150), S(26));
+
+	lv_obj_set_width(status_lbl, SCREEN_W - S(326));
+	lv_label_set_long_mode(status_lbl, LV_LABEL_LONG_CLIP);
+	lv_obj_set_height(status_lbl, S(30));
+	close_btn = button(win, tr("Close"), on_close, NULL);
+	lv_obj_set_size(close_btn, S(140), S(48));
+	lv_obj_align(close_btn, LV_ALIGN_TOP_RIGHT, -S(16), S(8));
 
 	body = lv_obj_create(win);
 	lv_obj_remove_style_all(body);

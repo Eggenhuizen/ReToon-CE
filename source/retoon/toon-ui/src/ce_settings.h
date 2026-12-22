@@ -147,6 +147,9 @@ static JSValue device_api(JSContext *ctx, JSValueConst self, int argc, JSValueCo
 		result = JS_NewObject(ctx);
 		if (sound || screen) device_fields(ctx,result,sound);
 		else device_status(ctx,result);
+	} else if (argc==3 && !strcmp(op,"preview") && strlen(args[2]) <= 3 &&
+	           *args[2] && strspn(args[2],"0123456789") == strlen(args[2])) {
+		result = JS_NewBool(ctx,tapsound_preview(args[1],atoi(args[2])));
 	} else if (argc==1) {
 		if (!strcmp(op,"wifi")) launch = CE_WIFI;
 		else if (!strcmp(op,"admin")) launch = CE_ADMIN;

@@ -50,16 +50,23 @@ if '--no-run' not in sys.argv:
 
 js="""
 let render, buttons={}, boxes=[], calls=[], current={session:1,nl:false,wifi:true,result:0};
+let preview;
+function setTimeout(fn){preview=fn;return 1}
+function clearTimeout(){preview=null}
 const retoon={tile(){},screen(fn){render=fn},update(){},device(...args){
  if(!args.length) return current;
  calls.push(args);
  if(args.length>1){current.result=0;return true}
  if(args[0]==='sound')return {sounds:['Custom'],revision:'||'};
  if(args[0]==='screen')return {revision:'|||||'};
- if(args[0]==='status')return {version:'test',suffix:'test'};
+ if(args[0]==='status')return {version:'test',suffix:'test',load:'0.69 / 0.70 / 1.80',memory:'100 / 200 MiB',storage:'0 / 100 MiB'};
  return true;
 }};
-const el={width:992,height:520,text(){},icon(s,o){if(o.align!=='top-mid'||o.size!==(this.height>=508?96:'big'))throw Error('icon alignment')},box(o){
+let lines=0,labels=[];
+const el={width:992,height:520,text(s){labels.push(s)},line(points){
+ if(points.some((v,i)=>!Number.isFinite(v)||v<0||v>=(i%2?this.height:this.width)))throw Error('meter bounds');
+ lines++;
+},icon(s,o){if(o.align!=='top-mid'||o.size!==(this.height>=508?96:'big'))throw Error('icon alignment')},box(o){
  if(o.x<0||o.y<0||o.x+o.w>this.width||o.y+o.h>this.height)throw Error('bounds');
  return this;
 },onClick(fn){boxes.push(fn)},button(s,o,fn){
@@ -71,11 +78,15 @@ function draw(){buttons={};boxes=[];render(el)}
 draw();if(boxes.length!==6)throw Error('tiles');
 boxes[0]();boxes[1]();boxes[3]();buttons['Web admin']();
 if(calls.map(c=>c[0]).join()!=='presets,week,wifi,admin')throw Error('launch');
-boxes[2](); draw(); buttons['+']();buttons['>']();draw();buttons.Save();
+boxes[2](); draw();buttons.Preview();if(preview)throw Error('off preview');
+buttons['+']();buttons['>']();draw();buttons.Preview();preview();
+if(calls.pop().join()!=='preview,click,75')throw Error('preview');
+buttons.Save();
 if(calls.pop().join()!=='sound,||,75,click')throw Error('sound');
 current.result=1;draw();buttons.Back();draw();boxes[4]();draw();buttons.Day();buttons.Save();
 if(calls.pop().join()!=='screen,|||||,80,80,10,10,day')throw Error('screen');
-current.session++;current.nl=true;el.height=480;draw();boxes[5]();draw();buttons.Vernieuwen();draw();
+current.session++;current.nl=true;el.height=480;draw();boxes[5]();draw();if(lines!==12||!['0,69 · Normaal','0,70 · Verhoogd','1,80 · Hoog','100 / 200 MiB · 50% vrij','0 / 100 MiB · 0% vrij'].every(s=>labels.includes(s)))throw Error('meters');
+buttons.Vernieuwen();draw();
 buttons.Terug();draw();buttons.Webbeheer();
 """
 q=Path(os.environ['QUICKJS_DIR'])
