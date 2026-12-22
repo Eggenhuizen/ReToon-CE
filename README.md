@@ -2,7 +2,7 @@
 
 ReToon CE is an independent edition of [ReToon](https://github.com/ToonSoftwareCollective/ReToon-images) for Toon thermostats. It lets you edit heating presets and the weekly schedule on the wall display and keep your most-used pages within one tap.
 
-[Screenshots](#screenshots) · [Read the draft release notes for ReToon CE 2.0](#retoon-ce-20-release-notes)
+[Install or recover a Toon 2](INSTALL.md) · [Screenshots](#screenshots) · [Read the draft release notes for ReToon CE 2.0](#retoon-ce-20-release-notes)
 
 ## Thank you, Igor
 
@@ -97,7 +97,11 @@ The screenshots show Development on ReToon 1.118. The 2.0 preview is based on th
 
 ### Local installation on Toon 2
 
-GitHub hosts the source and version tags. The maintainer keeps the installation package on the local build machine and transfers it directly to the Toon over SSH. The Toon needs no GitHub account or internet access for this step.
+**Installing on your own Toon 2?** Follow the [installation and recovery guide](INSTALL.md)
+for a settings backup, a verified full image and the [steps to return to a previous build](INSTALL.md#recovery).
+GitHub source archives cannot be installed on a Toon.
+
+**Maintainer workflow.** GitHub hosts the source and version tags. The maintainer keeps the installation package on the local build machine and transfers it directly to the Toon over SSH. The Toon needs no GitHub account or internet access for this step.
 
 The rc5 package updates an existing CE installation on ReToon 1.118 with a matching previous version and an authorised Temperature Manager app. **Do not flash the package as a firmware image.** For a fresh build, see [Start contributing](#start-contributing). The local deployment tools are separate from this repository.
 
@@ -160,7 +164,7 @@ Thank you to Igor and the ToonSoftwareCollective contributors for bringing the T
 
 ### Before upgrading
 
-The first Stable release is pending hardware review and approval. The candidate runs on Toon 2. Toon 1 has not been verified for CE 2.0. Back up your configuration and check the matching base firmware before using the [local installation procedure](#local-installation-on-toon-2). The CE display package is not a full firmware image.
+The first Stable release is pending hardware review and approval. The candidate runs on Toon 2. Toon 1 has not been verified for CE 2.0. Back up your configuration and check the matching base firmware before following the [installation and recovery guide](INSTALL.md). The CE display package is not a full firmware image.
 
 Install the optional apps under **Apps → Available**. For schedule editing, grant Temperature Manager permission under **Apps → Installed**. Hiding an icon is a display preference and does not restrict access to administration.
 
