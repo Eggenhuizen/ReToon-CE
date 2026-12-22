@@ -11,7 +11,7 @@ assert 'step_width -= step_inset;' in classic
 assert '-dir * step_inset, 0)' in classic
 assert 'lv_obj_align(lv_obj_get_child(b, 0), LV_ALIGN_CENTER, 0, -S(4))' in classic
 assert 'bool stacked = own && large' in classic
-assert "spare / 2 - S(9), stacked && with_row ? S(20) : S(8)" in classic
+assert "spare / 2 - S(9), stacked && with_row ? S(24) : S(8)" in classic
 assert 'dir > 0 ? LV_ALIGN_TOP_MID : LV_ALIGN_BOTTOM_MID' in classic
 assert 'lv_obj_align(c->steps, LV_ALIGN_TOP_RIGHT' in classic
 assert 'step_height = stacked ? S(50) : CL_STEP;' in classic
