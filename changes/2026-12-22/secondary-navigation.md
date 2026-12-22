@@ -1,6 +1,6 @@
 # Keep secondary shortcuts fixed and simplify dimmed navigation
 
-Up to five secondary shortcuts stay visible without scrolling. Overflow returns to primary navigation. Dimmed Home hides the primary icons and uses a transparent bar. The moon appears when the top-right cell is available.
+Up to five secondary shortcuts stay visible without scrolling. Overflow returns to primary navigation. On grids with up to seven rows, dimmed Home hides the primary icons and uses a transparent bar. The moon appears when the top-right cell is available.
 
 ## Verification
 
