@@ -13,9 +13,12 @@ assert 'lv_obj_align(lv_obj_get_child(b, 0), LV_ALIGN_CENTER, 0, -S(4))' in clas
 assert 'bool stacked = own && large' in classic
 assert 'dir > 0 ? LV_ALIGN_TOP_MID : LV_ALIGN_BOTTOM_MID' in classic
 assert 'lv_obj_align(c->steps, LV_ALIGN_TOP_RIGHT' in classic
-assert 'stacked ? CL_STEP :' in classic
-assert 'lv_obj_set_style_transform_height(b, -S(3), 0)' in classic
-assert 'lv_obj_set_style_transform_width(b, -S(3), 0)' in classic
+assert 'step_height = stacked ? S(50) : CL_STEP;' in classic
+assert 'column_h = step_height + S(56);' in classic
+assert 'step_width = stacked ? step_height :' in classic
+assert 'lv_obj_set_size(b, step_width, step_height)' in classic
+assert 'classic_step_feedback(b, step_width, step_height)' in classic
+assert 'LV_ALIGN_TOP_RIGHT, -S(19)' in classic
 assert 'lv_obj_add_flag(c->steps, LV_OBJ_FLAG_HIDDEN)' in classic
 options = function(src, 'set_options')
 assert '!classic_preset(c)' in options
@@ -69,7 +72,7 @@ int main(void) {
     C_SETTINGS_ICON=C_ACTIVE_BG=UI_AUTO_COLOR;
     day=true; accent_value=1;
     assert(home_selection_fill()==1260);
-    for (int h=36; h<=48; h+=12) for (int w=32; w<=256; w++){
+    for (int h=36; h<=50; h+=(h==36 ? 12 : 2)) for (int w=32; w<=256; w++){
         int inset=classic_step_inset(w,h);
         assert(inset>=0 && inset<=h);
         assert(w<=2*h ? inset==0 : w-inset>=2*h);
