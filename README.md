@@ -65,7 +65,9 @@ We verify the source commit because an official release tag can point to an earl
 
 ## Versions and updates
 
-### 1.112-rc25
+### 1.112-rc25 · tested on Toon 2
+
+Verified on a physical Toon 2. The running display software and installed files matched this build. The settings service responded and the boiler connection was healthy.
 
 Center the four temperature presets vertically and keep the explanatory line below them. Add matching icons to Settings and Temperature Manager headings.
 
