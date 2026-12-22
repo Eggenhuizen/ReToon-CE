@@ -65,7 +65,9 @@ We verify the source commit because an official release tag can point to an earl
 
 ## Versions and updates
 
-### 1.112-rc17
+### 1.112-rc17 · tested on Toon 2
+
+Verified on a physical Toon 2. The running display software and installed files matched this build. The settings service responded and the boiler connection was healthy.
 
 Refresh the CE Settings system gauges and capacity bars every 30 seconds while visible. Pause when dimmed and refresh on wake. Remove the manual refresh button. Keep the Classic switch anchored beside the program off label.
 
