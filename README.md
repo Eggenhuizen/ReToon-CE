@@ -117,6 +117,10 @@ Install the optional apps under **Apps → Available**. For schedule editing, gr
 
 ## Versions and updates
 
+### 1.112-rc30
+
+Place smaller light round controls to the right of the Classic room temperature with plus above minus. Keep full touch targets and a horizontal fallback on compact cards.
+
 ### 1.112-rc29 · tested on Toon 2
 
 Verified on a physical Toon 2. The running display software and installed files matched this build. The settings service responded and the boiler connection was healthy.
