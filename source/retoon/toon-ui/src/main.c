@@ -128,6 +128,14 @@ const lv_font_t *clock_date_font(void)
 	return date ? date : f_mid;
 }
 
+const lv_font_t *setpoint_font(void)
+{
+	static lv_font_t *digits;
+	if (!digits)
+		digits = font(dashboard_regular, S(50), 16);
+	return digits ? digits : f_mid;
+}
+
 /* Fit the same large face on both the interactive and dimmed thermostat.
  * Measure once at startup, including the minus sign and the degree symbol. */
 static lv_font_t *large_digits(void)
@@ -380,7 +388,7 @@ static void info_line(lv_obj_t *parent, int y, const char *key, const char *valu
 	lv_obj_set_pos(l, S(300), y);
 }
 
-const char ce_suffix[] = "-rc8";
+const char ce_suffix[] = "-rc9";
 
 void info_open(void)
 {

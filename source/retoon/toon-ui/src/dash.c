@@ -39,7 +39,7 @@ struct card {
 	lv_obj_t *prog;			/* ReToon's thermostat: week program on/off */
 	lv_obj_t *info_icon;		/* ... and who chose: hourglass, lock */
 	int arc_from;			/* the dial's value when its knob was taken, -1: not */
-	lv_obj_t *focus_row;		/* target and icons on the stacked Classic card */
+	lv_obj_t *focus_row;		/* fixed digit slots during a local adjustment */
 	bool classic;			/* the thermostat's "classic" style: no ring */
 	lv_obj_t *steps;		/* ... its - and + (the others: c->target's parent) */
 	lv_point_precise_t tick[2];	/* dot: a bar where the room is now */
@@ -1245,58 +1245,110 @@ static void target_text(struct card *c, char *out, size_t len, double value)
 		snprintf(out, len, "%.1f°", value);
 }
 
-/* Scale the rendered labels around their centres, leaving flex layout and hit areas alone.
- * LVGL removes the animations with their objects, including on dashboard reload. */
-static void classic_scale(void *obj, int32_t scale)
+/* Give every digit its own slot. Proportional digits must not move the
+ * decimal point, degree sign, target icon or flame while stepping. */
+static lv_obj_t *classic_digits(struct card *c, lv_obj_t *row, int available)
 {
-	if (lv_obj_check_type(obj, &lv_label_class)) {
-		lv_obj_set_style_transform_scale(obj, scale, 0);
-		/* Keep the room reading legible even at the smallest size. */
-		lv_obj_set_style_text_opa(obj, LV_CLAMP(175, scale - 1, LV_OPA_COVER), 0);
-		return;
+	const lv_font_t *font = setpoint_font();
+	int digit, dot, degree, width;
+
+	for (;;) {
+		digit = 0;
+		for (char d = '0'; d <= '9'; d++) {
+			char glyph[] = {d, 0};
+			int advance = lv_text_get_width(glyph, 1, font, 0);
+			digit = LV_MAX(digit, advance);
+		}
+		dot = lv_text_get_width(".", 1, font, 0);
+		degree = lv_text_get_width("°", strlen("°"), font, 0);
+		width = digit * 3 + dot + degree + S(4);
+		if (width <= available || font == f_body)
+			break;
+		font = font == f_mid ? f_body : f_mid;
 	}
-	/* Keep both icons at their native size. Move them out as the value grows. */
-	lv_obj_t *value = lv_obj_get_child(obj, 1);
-	int extra = scale - 256;
-	int shift = (lv_obj_get_width(value) * extra + 511) / 512;
-	lv_obj_set_style_transform_scale(value, scale, 0);
-	lv_obj_set_style_translate_x(lv_obj_get_child(obj, 0), -shift, 0);
-	lv_obj_set_style_translate_x(lv_obj_get_child(obj, 2), shift, 0);
-	lv_obj_set_style_translate_y(obj, -S(8) * extra / 416, 0);
+	lv_obj_t *digits = box(row, width, lv_font_get_line_height(font) + S(4));
+	lv_obj_remove_flag(digits, LV_OBJ_FLAG_CLICKABLE);
+	lv_obj_add_flag(digits, LV_OBJ_FLAG_HIDDEN);
+	lv_obj_set_user_data(digits, c);
+	lv_obj_set_style_transform_pivot_x(digits, lv_pct(50), 0);
+	lv_obj_set_style_transform_pivot_y(digits, lv_pct(50), 0);
+	lv_obj_set_style_transform_pivot_x(c->big, lv_pct(50), 0);
+	lv_obj_set_style_transform_pivot_y(c->big, lv_pct(50), 0);
+	int x = S(2);
+	for (int i = 0; i < 5; i++) {
+		int slot = i == 2 ? dot : i == 4 ? degree : digit;
+		lv_obj_t *l = text(digits, font, C_TEXT, i == 2 ? "." : i == 4 ? "°" : "");
+		lv_obj_align(l, LV_ALIGN_LEFT_MID, x, 0);
+		lv_obj_set_width(l, slot);
+		lv_obj_set_style_text_align(l, LV_TEXT_ALIGN_CENTER, 0);
+		x += slot;
+	}
+	return digits;
 }
 
-static void classic_focus(lv_obj_t *obj, int32_t scale)
+static bool classic_value(lv_obj_t *digits, double value)
+{
+	char buf[16];
+
+	if (!isfinite(value) || value < 0 || snprintf(buf, sizeof(buf), "%4.1f", value) != 4)
+		return false;
+	for (int i = 0; i < 4; i++) {
+		if (i == 2)
+			continue;
+		char glyph[] = { buf[i], 0 };
+		set_text(lv_obj_get_child(digits, i), glyph);
+	}
+	return true;
+}
+
+/* The animation belongs to the digit group. LVGL cancels it on reload.
+ * The resting and editing labels share a baseline and never overlap. */
+static void classic_scale(void *obj, int32_t room)
+{
+	struct card *c = lv_obj_get_user_data(obj);
+	lv_obj_t *row = lv_obj_get_parent(obj);
+
+	lv_obj_set_style_transform_scale(c->big, room, 0);
+	lv_obj_set_style_text_opa(c->big, LV_CLAMP(175, room - 1, LV_OPA_COVER), 0);
+	if (room == 256) {
+		lv_obj_add_flag(obj, LV_OBJ_FLAG_HIDDEN);
+		lv_obj_remove_flag(c->target, LV_OBJ_FLAG_HIDDEN);
+	} else {
+		lv_obj_add_flag(c->target, LV_OBJ_FLAG_HIDDEN);
+		lv_obj_remove_flag(obj, LV_OBJ_FLAG_HIDDEN);
+	}
+	int progress = 256 - room;
+	int scale = 100 + 156 * progress / 152;
+	int inset = room == 256 ? 0 : lv_obj_get_style_width(obj, 0) * (256 - scale) / 512;
+	lv_obj_set_style_transform_scale(obj, scale, 0);
+	lv_obj_set_style_translate_x(lv_obj_get_child(row, 0), inset, 0);
+	lv_obj_set_style_translate_x(c->act_icon, -inset, 0);
+	lv_obj_set_style_translate_y(row, -S(8) * progress / 152, 0);
+}
+
+static void classic_focus(struct card *c, bool active)
 {
 	lv_anim_t a;
-	lv_obj_t *label = lv_obj_check_type(obj, &lv_label_class) ? obj : lv_obj_get_child(obj, 1);
-	int32_t current = lv_obj_get_style_transform_scale_x(label, 0);
+	int32_t current = lv_obj_get_style_transform_scale_x(c->big, 0);
 
-	lv_anim_delete(obj, classic_scale);
-	if (scale == 256) {
+	lv_anim_delete(c->focus_row, classic_scale);
+	if (!active) {
 		if (current != 256)
-			classic_scale(obj, 256);
+			classic_scale(c->focus_row, 256);
 		return;
 	}
-	lv_obj_set_style_transform_pivot_x(label, lv_pct(50), 0);
-	lv_obj_set_style_transform_pivot_y(label, lv_pct(50), 0);
 	lv_anim_init(&a);
-	lv_anim_set_var(&a, obj);
+	lv_anim_set_var(&a, c->focus_row);
 	lv_anim_set_exec_cb(&a, classic_scale);
 	lv_anim_set_duration(&a, 200);
 	lv_anim_set_path_cb(&a, lv_anim_path_ease_out);
-	/* A second tap can also change the number of digits. */
-	if (label != obj && current > scale)
-		current = scale;
-	if (current == scale)
-		classic_scale(obj, scale);
-	else {
-		lv_anim_set_values(&a, current, scale);
+	if (current != 104) {
+		lv_anim_set_values(&a, current, 104);
 		lv_anim_start(&a);
 	}
-	/* Every tap replaces the return, even halfway through the previous transition. */
 	lv_anim_set_early_apply(&a, false);
-	lv_anim_set_delay(&a, 5000);
-	lv_anim_set_values(&a, scale, 256);
+	lv_anim_set_delay(&a, 3000);
+	lv_anim_set_values(&a, 104, 256);
 	lv_anim_start(&a);
 }
 
@@ -1317,16 +1369,8 @@ static void on_step(lv_event_t *ev)
 	/* show it at once; the real value follows from the entity */
 	target_text(c, buf, sizeof(buf), t);
 	set_text(c->target, buf);
-	if (c->focus_row && t != previous) {
-		/* Fit the new value and both icons between the card edge and the buttons.
-		 * The row centre is 30 px left of centre, the button starts 69 px from the right. */
-		lv_obj_update_layout(c->focus_row);
-		int width = lv_obj_get_width(c->target);
-		int available = lv_obj_get_width(c->root) - S(94) - 2 * (S(26) + S(6));
-		int zoom = LV_CLAMP(256, available * 256 / LV_MAX(1, width), 672);
-		classic_focus(c->big, 104);
-		classic_focus(c->focus_row, zoom);
-	}
+	if (c->focus_row && t != previous)
+		classic_focus(c, classic_value(c->focus_row, t));
 	cJSON_DeleteItemFromObjectCaseSensitive(e->attr, "temperature");
 	cJSON_AddNumberToObject(e->attr, "temperature", t);
 }
@@ -1840,6 +1884,9 @@ static void card_update(void *user)
 		else
 			snprintf(buf, sizeof(buf), "–");
 		set_text(c->target, buf);
+		if (c->focus_row && !lv_obj_has_flag(c->focus_row, LV_OBJ_FLAG_HIDDEN) &&
+		    !classic_value(c->focus_row, ent_num(e, "temperature", -1)))
+			classic_focus(c, false);
 	}
 	if (c->action) {
 		const char *a = ent_str(e, "hvac_action"), *s = e->state ? e->state : "";
@@ -2714,11 +2761,11 @@ static lv_obj_t *thermostat_classic(lv_obj_t *parent, cJSON *cfg, const char *en
 	lv_obj_set_style_pad_column(row, S(6), 0);
 	/* Spend up to seven pixels of the spare space above the program on the target. */
 	int gap = stacked && with_row ? LV_CLAMP(0, spare / 2 - S(9), S(7)) : 0;
-	lv_obj_align(row, LV_ALIGN_TOP_MID, stacked ? -S(30) : 0, y + gap);
-	if (stacked && with_row && !read_only) {
-		c->focus_row = row;
-		lv_obj_add_flag(row, LV_OBJ_FLAG_OVERFLOW_VISIBLE);
-	}
+	bool editable = stacked && with_row && !read_only;
+	int margin = editable ? S(24) : 0;
+	lv_obj_set_height(row, CL_TARGET + 2 * margin);
+	lv_obj_remove_flag(row, LV_OBJ_FLAG_CLICKABLE);
+	lv_obj_align(row, LV_ALIGN_TOP_MID, stacked ? -S(30) : 0, y + gap - margin);
 	/* Equal icon widths keep the target value centred even with the flame hidden. */
 	lv_obj_t *target_icon = NULL;
 	if (own)
@@ -2726,6 +2773,8 @@ static lv_obj_t *thermostat_classic(lv_obj_t *parent, cJSON *cfg, const char *en
 	else
 		text(row, f_head, C_TEXT, tr("Target"));
 	c->target = text(row, own ? f_body : f_head, C_TEXT, "–");
+	if (editable)
+		c->focus_row = classic_digits(c, row, w - S(94) - 2 * (S(26) + S(6)));
 	c->act_icon = text(row, i_small, C_MUTED, "");
 	if (target_icon) {
 		lv_obj_set_width(target_icon, S(26));
@@ -4276,10 +4325,8 @@ bool dash_dim(bool on)
 	}
 	if (on) {
 		for (struct card *c = cards; c; c = c->next) {
-			if (c->focus_row) {
-				classic_focus(c->big, 256);
-				classic_focus(c->focus_row, 256);
-			}
+			if (c->focus_row)
+				classic_focus(c, false);
 		}
 	}
 	temperature_dim(on && dimpage);
