@@ -96,7 +96,7 @@ Both channels are tracked on the local build machine. **Changing a channel never
 
 | Channel | How it changes |
 | --- | --- |
-| **Development** | After the ARM build and automated tests pass, the daily job pushes a candidate to a review branch. Physical verification precedes the draft PR. Every change to `main` requires a pull request and owner review. After the merge, the pipeline publishes the RC tag on the tested commit. |
+| **Development** | Each day at 04:30 Amsterdam time, the build machine checks for an official ReToon release. When it finds new source, it merges the changes locally, builds for ARM and runs the automated tests. The public `development` branch can lag behind the local build. |
 | **Stable** | A maintainer selects a specific candidate for review. It stays fixed even if Development advances. A Stable release requires a review of the hardware tests and monitoring results, followed by explicit approval. The first Stable release is [ReToon CE 2.0](https://github.com/Eggenhuizen/ReToon-CE/releases/tag/ce-2.0) on ReToon 1.118. |
 
 **ReToon CE 2.0** was installed and checked on a physical Toon 2. The rc12 monitoring period ended early. Long-term stability and Toon 1 remain unverified.
@@ -124,7 +124,11 @@ The upstream setup app and built-in firmware updater install official ReToon ima
 
 ### How we track upstream changes
 
-We verify the source commit because an official release tag can point to an earlier revision. For example, the source for 1.110 is [d321e76](https://github.com/ToonSoftwareCollective/ReToon-images/commit/d321e76bcb4ca54e9d86b9471910824f892c20ae). Merge conflicts or failed checks leave the previous CE version in place. If `main` has independent contributions, publication pauses for review. The next daily check retries a failed push.
+We verify the source commit because an official release tag can point to an earlier revision. For example, the source for 1.110 is [d321e76](https://github.com/ToonSoftwareCollective/ReToon-images/commit/d321e76bcb4ca54e9d86b9471910824f892c20ae). Merge conflicts or failed checks leave the previous CE version in place.
+
+**Publication requires explicit owner approval.** The daily job keeps builds and test results local. It never pushes to GitHub, opens a PR, publishes a tag or installs software on a Toon.
+
+After approval, a maintainer can push a candidate to GitHub. Functional changes require a hardware test before opening a PR. Every change to `main` goes through a PR with owner approval for the exact revision. Publishing a tag or release and installing on a Toon each require separate approval. See [the maintainer workflow](CONTRIBUTING.md#how-maintainers-release-a-change).
 
 ## ReToon CE 2.0 release notes
 
