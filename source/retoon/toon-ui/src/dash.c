@@ -2265,6 +2265,8 @@ static lv_obj_t *thermostat(lv_obj_t *parent, cJSON *cfg, const char *entity, in
 		b = lv_obj_get_child(o, k);
 		lv_obj_set_size(b, bh, bh);
 		lv_obj_set_style_radius(b, LV_RADIUS_CIRCLE, 0);
+		/* Match the optical centre of the f_mid signs on Classic. */
+		lv_obj_align(lv_obj_get_child(b, 0), LV_ALIGN_CENTER, 0, -S(4));
 		lv_obj_set_style_opa(b, LV_OPA_40, LV_STATE_DISABLED);	/* locked */
 	}
 	lv_obj_set_style_opa(c->arc, LV_OPA_50, LV_STATE_DISABLED);
@@ -4502,6 +4504,8 @@ static void nav_show(lv_obj_t *obj, bool show)
 		lv_obj_add_flag(obj, LV_OBJ_FLAG_HIDDEN);
 }
 
+#define NAV_INSET S(16)
+
 static void layout_navigation(int count)
 {
 	bool status = nav_visible("nav_status", true);
@@ -4510,7 +4514,7 @@ static void layout_navigation(int count)
 	bool has_settings = settings_installed();
 	bool ha = nav_visible("nav_ha", status);
 	bool mqtt = nav_visible("nav_mqtt", status);
-	int offset = clock ? S(86) : 0;
+	int offset = NAV_INSET + (clock ? S(86) : 0);
 	int width = LV_MIN(count, 5) * S(54);
 
 	lv_obj_set_style_text_color(clock_lbl, lv_color_hex(C_TEXT), 0);
@@ -4834,7 +4838,7 @@ void dash_init(lv_obj_t *parent)
 	lv_obj_set_scrollbar_mode(nav, LV_SCROLLBAR_MODE_OFF);
 	lv_obj_set_flex_flow(nav, LV_FLEX_FLOW_ROW);
 	lv_obj_set_flex_align(nav, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
-	lv_obj_set_style_pad_left(nav, S(8), 0);
+	lv_obj_set_style_pad_left(nav, NAV_INSET, 0);
 	lv_obj_set_style_pad_column(nav, S(4), 0);
 
 	/* Keep at most five shortcuts fixed. Overflow stays in the main bar. */
@@ -4845,7 +4849,7 @@ void dash_init(lv_obj_t *parent)
 	lv_obj_set_flex_align(secondary, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
 
 	b = nav_wifi = box(bar, S(50), BAR_H);
-	lv_obj_align(b, LV_ALIGN_RIGHT_MID, 0, 0);
+	lv_obj_align(b, LV_ALIGN_RIGHT_MID, -NAV_INSET, 0);
 	lv_obj_add_flag(b, LV_OBJ_FLAG_CLICKABLE);
 	/* CLICKED also fires on release after a long press. */
 	lv_obj_add_event_cb(b, on_wifi, LV_EVENT_SHORT_CLICKED, NULL);
@@ -4861,7 +4865,7 @@ void dash_init(lv_obj_t *parent)
 	lv_obj_center(info_icon);
 
 	clock_lbl = text(bar, clock_text_font(f_head), C_TEXT, "--:--");
-	lv_obj_align(clock_lbl, LV_ALIGN_RIGHT_MID, -S(16), 0);
+	lv_obj_align(clock_lbl, LV_ALIGN_RIGHT_MID, -NAV_INSET, 0);
 
 	b = nav_ha = box(bar, S(50), BAR_H);
 	lv_obj_add_flag(b, LV_OBJ_FLAG_CLICKABLE);

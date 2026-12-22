@@ -135,21 +135,41 @@ int main(void) {
 mock="""
 let render, buttons=[], tiles=[];
 const retoon={heating:cap, theme:'day',tile(){},screen(fn){render=fn;},update(){}};
-let heading;
+let heading, rim, programLabel, track, knob;
 const el={width:992,height:580,icon(s,o){
  if(s!==(page==='presets'?'mdi:thermometer':'mdi:calendar-week')||o.x!==(page==='week'?296:8)||o.size!=='mid')throw Error('heading icon');
  heading=o;
 },text(s,o){
+ if(s==='Program on'||s==='Program off')programLabel=s;
  if(o.y===10 && (!heading||o.x<heading.x+32||o.x+o.w>this.width-156))throw Error('heading bounds');
  if(s.startsWith('Changes also apply') && (o.y<tiles[3]+160||o.y+32>this.height))throw Error('hint');
-},box(o){if(o.h===160)tiles.push(o.y);return this;},onClick(){},button(s,o,fn){
+},box(o){
+ if(o.w===72&&o.h===64)return {onClick:fn=>{rim={...o,fn};}};
+ if(o.h===160)tiles.push(o.y);
+ if(o.w===46&&o.h===24)track=o;
+ if(o.w===18&&o.h===18&&o.bg==='#ffffff')knob=o;
+ if(o.w===270&&o.h===54)return {onClick:fn=>{
+   const on=programLabel==='Program on';
+   if(!programLabel||o.x+o.w!==this.width||o.y!==this.height-60||o.y<418)throw Error('switch position');
+   if(track.bg!==(on?'#188448':'#687586')||track.x!==this.width-60||track.y!==o.y+15||
+      knob.x!==track.x+(on?25:3)||knob.y!==track.y+3)throw Error('Classic switch');
+   buttons.push([programLabel,fn]);
+   programLabel=track=knob=null;
+ }};
+ return this;
+},onClick(){},button(s,o,fn){
+ if(s===''){
+   if(!rim||rim.fn!==fn||o.w!==50||o.h!==50||o.radius!==25||
+      o.x!==rim.x+11||o.y!==rim.y+7||rim.x+72>this.width||rim.y+64>this.height)
+     throw Error('round step bounds');
+   s=(rim.y-tiles[tiles.length-1]===11)?'+':'−';
+   buttons.push(['rim '+s,rim.fn]);
+   rim=null;
+ }
  if(o.x<0||o.y<0||o.x+o.w>this.width||o.y+o.h>this.height) throw Error('bounds '+s);
  if(o.y===0 && (o.h!==48||o.x+o.w>this.width-156))throw Error('close overlap '+s);
  if(s==='Weekly schedule' && (o.x!==288||o.y!==0))throw Error('schedule tab');
  if(s==='Presets' && o.y===0 && o.x!==0)throw Error('presets tab');
- if(s==='Program on'||s==='Program off'){
-   if(o.x+o.w!==this.width||o.y!==this.height-60||o.y<418)throw Error('switch position');
- }
  buttons.push([s,fn]);
 }};
 function tap(s,n=0){
@@ -165,12 +185,12 @@ for(const h of [540,580]){
  if(tiles.length!==4||tiles[0]!==tiles[1]||tiles[2]!==tiles[3]||
     tiles[2]-tiles[0]!==177||Math.abs(tiles[0]+tiles[3]+160-h)>1)throw Error('preset centering');
 }
-tap('+',1); tap('Weekly schedule');
+tap('+',1); tap('rim −',1); tap('rim +',1); tap('Weekly schedule');
 el.width=768;el.height=540;render(el);el.width=992;el.height=580;
 tap('Mon'); tap('+ Transition');
 for (const d of '0700') tap(d);
 tap('Apply'); tap('07:00'); tap('+ 5 min'); tap('Apply');
-tap('Remove'); tap('Undo'); tap('Week overview'); tap('Program off');
+tap('Remove'); tap('Undo'); tap('Week overview'); tap('Program off'); tap('Program on'); tap('Program off');
 retoon.theme='night'; render(el); tap('Presets'); render(el);
 tap('Weekly schedule');tap('Mon');tap('+ Transition');
 if(!ceBack()||page!=='day'||edit||!ceBack()||page!=='week'||!ceBack()||page!=='presets'||ceBack())throw Error('close path');

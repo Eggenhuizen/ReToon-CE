@@ -1,7 +1,7 @@
 {
   "id": "retoon-temperature",
   "name": "Temperature Manager",
-  "version": "1.0.5",
+  "version": "1.0.6",
   "api": 18,
   "main": "main.js",
   "author": "ReToon CE",

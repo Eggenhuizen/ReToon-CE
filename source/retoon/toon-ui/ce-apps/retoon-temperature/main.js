@@ -124,21 +124,36 @@ retoon.screen((el, card) => {
       label(names[i],x+20,y+15,width-125,'head',ink);
       const num = state.presets[keys[i]].toFixed(1);
       label((host.nl ? num.replace('.',',') : num)+'°',x+20,y+56,width-122,'big',ink);
-      [1,-1].forEach((sign,n) => btn(n?'−':'+',x+width-85,y+11+72*n,72,()=>{
-        const val = state.presets[keys[i]];
-        const next = Math.max(6,Math.min(30,Math.round((val+sign*0.5)*10)/10));
-        if (next !== val) save(keys[i],next);
-      },night?'card':'#ffffff',64));
+      [1,-1].forEach((sign,n) => {
+        const cx=x+width-49, cy=y+43+72*n;
+        const step=()=>{
+          const val = state.presets[keys[i]];
+          const next = Math.max(6,Math.min(30,Math.round((val+sign*0.5)*10)/10));
+          if (next !== val) save(keys[i],next);
+        };
+        // The larger sibling behind the circle catches taps around its rim.
+        el.box({x:cx-36,y:cy-32,w:72,h:64}).onClick(step);
+        el.button('',{x:cx-25,y:cy-25,w:50,h:50,radius:25,bg:night?'#373f4d':'#e7edf5'},step);
+        const stroke=night?'#e9edf4':'#182437';
+        el.box({x:cx-9,y:cy-2,w:18,h:4,bg:stroke});
+        if (sign>0) el.box({x:cx-2,y:cy-9,w:4,h:18,bg:stroke});
+      });
     });
     if (!message) label(tr('Wijzigingen gelden direct voor het weekprogramma.', 'Changes also apply to the weekly schedule.'),12,top+gridHeight+19,w-24,'body','muted');
   } else if (page === 'week') {
     const footer=h-60, toggleWidth=270;
     const slot=Math.floor((w-toggleWidth-28)/4);
-    btn(state.program_enabled ? tr('Programma aan','Program on') : tr('Programma uit','Program off'),w-toggleWidth,footer,toggleWidth,()=>{
+    // Match Classic. One hit area covers both the label and the switch.
+    const on=state.program_enabled, x=w-60;
+    label(on ? tr('Programma aan','Program on') : tr('Programma uit','Program off'),
+      w-240,footer+15,174);
+    el.box({x,y:footer+15,w:46,h:24,bg:on?'#188448':'#687586',radius:12});
+    el.box({x:x+(on?25:3),y:footer+18,w:18,h:18,bg:'#ffffff',radius:9});
+    el.box({x:w-toggleWidth,y:footer,w:toggleWidth,h:54}).onClick(()=>{
       if (!state.program_enabled && !week.some(d=>d.length))
         return warn(tr('Voeg eerst een schakelmoment toe.','Add a transition first.'));
       save('program_enabled', !state.program_enabled);
-    },state.program_enabled?'accent':'card');
+    });
     const left=100, width=w-left-10;
     for (let i=0;i<5;i++) label(pad(6*i)+':00',left+Math.round((width-60)*i/4),63,75,'small','muted');
     let active = -1;
