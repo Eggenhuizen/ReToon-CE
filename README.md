@@ -12,7 +12,7 @@ We share the same foundation and have different priorities for the display. We w
 
 ## Screenshots
 
-Select an image to open it at full size. Ten screens were captured on a Toon 2 running 1.118-rc5 with CE Settings 1.0.15 and Temperature Manager 1.0.7. Dimmed Home shows the layout without the backlight effect. The masked camera example comes from 1.112-rc27.
+Select an image to open it at full size. Eleven screens were captured on a Toon 2 running 1.118-rc5 with CE Settings 1.0.15 and Temperature Manager 1.0.7. Dimmed Home shows the layout without the backlight effect. Scroll down on Home to see the current electricity rate and hourly prices. Both camera examples use privacy placeholders. The four-camera layout comes from 1.112-rc27.
 
 | **Home** | **Dimmed Home** |
 | --- | --- |
@@ -26,9 +26,13 @@ Select an image to open it at full size. Ten screens were captured on a Toon 2 r
 | --- | --- |
 | [![Six lights with individual dimmers](assets/screenshots/lights.png)](assets/screenshots/lights.png) | [![Two room temperatures with cooling and heating controls](assets/screenshots/airco.png)](assets/screenshots/airco.png) |
 
-| **Four cameras** | **Energy** |
+| **Four cameras** | **Full-screen camera** |
 | --- | --- |
-| [![Four privacy placeholders in the camera grid](assets/screenshots/cameras.png)](assets/screenshots/cameras.png) | [![Energy flow and current usage readings](assets/screenshots/energy.png)](assets/screenshots/energy.png) |
+| [![Four privacy placeholders in the camera grid](assets/screenshots/cameras.png)](assets/screenshots/cameras.png) | [![One masked camera filling the screen without navigation](assets/screenshots/camera-full.png)](assets/screenshots/camera-full.png) |
+
+| **Home · Electricity rates** | **Energy** |
+| --- | --- |
+| [![Current electricity rate and hourly price chart below the clock on Home](assets/screenshots/rates.png)](assets/screenshots/rates.png) | [![Energy flow and current usage readings](assets/screenshots/energy.png)](assets/screenshots/energy.png) |
 
 | **CE Settings** | **System status** |
 | --- | --- |
