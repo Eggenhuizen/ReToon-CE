@@ -64,6 +64,10 @@ We verify the source commit because an official release tag can point to an earl
 
 ## Versions and updates
 
+### 1.112-rc15
+
+Make Close return one level in CE Settings, WiFi and Temperature Manager. Remove duplicate Back buttons and preserve the original dashboard when leaving the settings overview.
+
 ### 1.112-rc14
 
 Align Close at the top right in WiFi and Web admin to match CE Settings and Temperature Manager. Show three load gauges and available memory and storage bars under System. Preview tap sounds at the selected volume before saving.
