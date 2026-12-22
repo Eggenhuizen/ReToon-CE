@@ -104,9 +104,14 @@ retoon.screen((el, card) => {
   const presets = tr('Temperatuurstanden','Presets'), program = tr('Weekprogramma','Weekly schedule');
   const overview = tr('Weekoverzicht','Week overview');
   const night = retoon.theme === 'night';
+  if (page === 'presets' || page === 'week') {
+    [presets,program].forEach((title,i)=>{
+      const target=i?'week':'presets', x=i*288;
+      if (page===target) label(title,x+12,12,253,'head');
+      else btn(title,x,0,265,()=>go(target));
+    });
+  }
   if (page === 'presets') {
-    label(presets,12,10,w-326,'head');
-    btn(program,w-288,0,280,()=>go('week'));
     [3,1,2,0].forEach((i,j) => {
       const width = Math.floor((w-44)/2), x = 12+(width+20)*(j%2), y = 76+Math.floor(j/2)*177;
       const ink = night ? nightInk[i] : '#ffffff';
@@ -122,9 +127,9 @@ retoon.screen((el, card) => {
     });
     if (!message) label(tr('Wijzigingen gelden direct voor het weekprogramma.', 'Changes also apply to the weekly schedule.'),12,432,w-24,'body','muted');
   } else if (page === 'week') {
-    btn(presets,0,0,265,()=>go('presets'));
-    label(program,300,12,w-600,'head');
-    btn(state.program_enabled ? tr('Programma aan','Program on') : tr('Programma uit','Program off'),w-270,0,270,()=>{
+    const footer=h-60, toggleWidth=270;
+    const slot=Math.floor((w-toggleWidth-28)/4);
+    btn(state.program_enabled ? tr('Programma aan','Program on') : tr('Programma uit','Program off'),w-toggleWidth,footer,toggleWidth,()=>{
       if (!state.program_enabled && !week.some(d=>d.length))
         return warn(tr('Voeg eerst een schakelmoment toe.','Add a transition first.'));
       save('program_enabled', !state.program_enabled);
@@ -134,7 +139,7 @@ retoon.screen((el, card) => {
     let active = -1;
     for (const d of week) if (d.length) active=keys.indexOf(d[d.length-1][1]);
     week.forEach((list,d)=>{
-      const y=92+d*47;
+      const y=92+d*(h<490?45:47);
       btn(days[d],0,y,90,()=>changeDay(d),'card',44);
       let at=0;
       for (const [clock,key] of list.concat([['24:00',null]])) {
@@ -149,10 +154,10 @@ retoon.screen((el, card) => {
       }
       el.box({x:left,y,w:width,h:44}).onClick(()=>changeDay(d));
     });
-    keys.forEach((_,i)=>{
-      const x=12+Math.floor(w/4)*i;
-      el.box({x,y:438,w:18,h:18,bg:colors[i]});
-      label(names[i],x+28,431,165);
+    if (!message) keys.forEach((_,i)=>{
+      const x=12+slot*i;
+      el.box({x,y:footer+18,w:18,h:18,bg:colors[i]});
+      label(names[i],x+28,footer+15,slot-28);
     });
   } else if (page === 'day') {
     btn(presets,0,0,270,()=>go('presets'));
@@ -214,5 +219,5 @@ retoon.screen((el, card) => {
       }
     },'accent');
   }
-  if (message) label(message,8,h-48,page==='edit'?w-430:w-16,'small','bad');
+  if (message) label(message,8,h-48,page==='edit'?w-430:page==='week'?w-300:w-16,'small','bad');
 });

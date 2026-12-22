@@ -137,6 +137,11 @@ let render, buttons=[];
 const retoon={heating:cap, theme:'day',tile(){},screen(fn){render=fn;},update(){}};
 const el={width:992,height:520,text(){},box(){return this;},onClick(){},button(s,o,fn){
  if(o.x<0||o.y<0||o.x+o.w>this.width||o.y+o.h>this.height) throw Error('bounds '+s);
+ if(s==='Weekly schedule' && (o.x!==288||o.y!==0))throw Error('schedule tab');
+ if(s==='Presets' && o.y===0 && o.x!==0)throw Error('presets tab');
+ if(s==='Program on'||s==='Program off'){
+   if(o.x+o.w!==this.width||o.y!==this.height-60||o.y<418)throw Error('switch position');
+ }
  buttons.push([s,fn]);
 }};
 function tap(s,n=0){
@@ -147,11 +152,13 @@ function tap(s,n=0){
 }
 """
 steps="""
-tap('+',1); tap('Weekly schedule'); tap('Mon'); tap('+ Transition');
+tap('+',1); tap('Weekly schedule');
+el.height=480;render(el);el.height=520;
+tap('Mon'); tap('+ Transition');
 for (const d of '0700') tap(d);
 tap('Apply'); tap('07:00'); tap('+ 5 min'); tap('Apply');
 tap('Remove'); tap('Undo'); tap('Week overview'); tap('Program off');
-retoon.theme='night'; tap('Presets'); render(el);
+retoon.theme='night'; render(el); tap('Presets'); render(el);
 tap('Weekly schedule');tap('Mon');tap('+ Transition');
 if(!ceBack()||page!=='day'||edit||!ceBack()||page!=='week'||!ceBack()||page!=='presets'||ceBack())throw Error('close path');
 """
