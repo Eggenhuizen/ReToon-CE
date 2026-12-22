@@ -153,6 +153,10 @@ static JSValue device_api(JSContext *ctx, JSValueConst self, int argc, JSValueCo
 	if (!settings_active() || app_of(ctx) != settings_app || argc > 7) return JS_NULL;
 	if (!argc) {
 		JSValue obj = JS_NewObject(ctx);
+		lv_color_t ink = ui_readable_ink(C_SIDEBAR, lv_color_hex(C_CARD));
+		char hex[8];
+		snprintf(hex, sizeof(hex), "#%06x", (unsigned)lv_color_to_u32(ink) & 0xffffff);
+		JS_SetPropertyStr(ctx,obj,"tileInk",JS_NewString(ctx,hex));
 		JS_SetPropertyStr(ctx,obj,"nl",JS_NewBool(ctx,lang_nl));
 		JS_SetPropertyStr(ctx,obj,"session",JS_NewInt32(ctx,settings_session));
 		JS_SetPropertyStr(ctx,obj,"result",JS_NewInt32(ctx,save_result));

@@ -49,7 +49,7 @@ if '--no-run' not in sys.argv:
         assert not (base/'apps/retoon-settings').exists()
 
 js="""
-let render, buttons={}, boxes=[], calls=[], current={session:1,nl:false,wifi:true,result:0};
+let render, buttons={}, boxes=[], calls=[], current={session:1,tileInk:"#668899",nl:false,wifi:true,result:0};
 let preview;
 function setTimeout(fn){preview=fn;return 1}
 function clearTimeout(){preview=null}
@@ -72,7 +72,7 @@ const el={width:992,height:580,text(s,o){labels.push(s);inkByText[s]=o.color},ci
   if(s!=='mdi:'+name||o.x!==8||o.y!==8||o.color!=='accent')throw Error('heading icon');
   headings++;return;
  }
- if(o.color!==(retoon.theme==='night'?'#bfccd6':'#8292a0')||o.align!=='top-mid'||o.size!==(this.height>=568?96:'big'))throw Error('icon alignment')},box(o){
+ if(o.color!==(current.tileInk)||o.align!=='top-mid'||o.size!==(this.height>=568?96:'big'))throw Error('icon alignment')},box(o){
  if(o.h===258||o.h===126)cards.push(o.y);
  if(o.h===10){
   if(o.y!==cards[0]+366)throw Error('bar offset');
@@ -105,7 +105,7 @@ buttons.Save();
 if(calls.pop().join()!=='sound,||,75,click')throw Error('sound');
 current.result=1;draw();if(buttons.Back||!ceBack()||ceBack())throw Error('back');draw();boxes[4]();draw();buttons.Day();buttons.Save();
 if(calls.pop().join()!=='screen,|||||,80,80,10,10,day')throw Error('screen');
-current.session++;current.nl=true;el.height=540;draw();boxes[5]();draw();if(lines!==24||!['0,69','0,70','1,80','Normaal','Verhoogd','Hoog','43 / 489 MiB · 9% in gebruik','0 / 100 MiB · 0% in gebruik'].every(s=>labels.includes(s)))throw Error('meters');
+current.session++;current.tileInk="#cceeff";current.nl=true;el.height=540;draw();boxes[5]();draw();if(lines!==24||!['0,69','0,70','1,80','Normaal','Verhoogd','Hoog','43 / 489 MiB · 9% in gebruik','0 / 100 MiB · 0% in gebruik'].every(s=>labels.includes(s)))throw Error('meters');
 if(bars.join()!=='444,39,444')throw Error('used bars');
 function colors(expected){
  if(['Normaal','Verhoogd','Hoog'].some((s,i)=>inkByText[s]!==expected[i])||

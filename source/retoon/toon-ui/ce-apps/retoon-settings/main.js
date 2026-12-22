@@ -67,7 +67,7 @@ retoon.screen(el => {
     const width = Math.floor((w-48)/3), height = Math.floor((h-168)/2);
     tiles.forEach(([target,title,sub],i) => {
       const tile = el.box({x:8+i%3*(width+16),y:68+Math.floor(i/3)*(height+16),w:width,h:height,bg:'card',radius:16});
-      tile.icon('mdi:'+icons[target],{align:'top-mid',y:8,size:height>=200?96:'big',color:retoon.theme==='night'?'#bfccd6':'#8292a0'});
+      tile.icon('mdi:'+icons[target],{align:'top-mid',y:8,size:height>=200?96:'big',color:state.tileInk || 'muted'});
       tile.text(title,{x:12,y:height-85,w:width-24,textAlign:'center',font:'head'});
       tile.text(sub,{x:12,y:height-48,w:width-24,textAlign:'center',font:'body',color:'muted'});
       tile.onClick(()=>{

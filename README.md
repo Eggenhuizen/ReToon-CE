@@ -150,7 +150,7 @@ Install the optional apps under **Apps → Available**. For schedule editing, gr
 
 Verified on a physical Toon 2. The running display software and installed files matched this build. The settings service responded and the boiler connection was healthy.
 
-Show boiler connectivity and burner status in the web overview. Show Home warnings and send optional Home Assistant phone alerts for boiler faults or five minutes offline. Use a contrast-adjusted theme accent for the active Classic preset a.
+Show boiler connectivity and burner status in the web overview. Show Home warnings and send optional Home Assistant phone alerts for boiler faults or five minutes offline. Use a contrast-adjusted theme accent for the active Classic preset and navigation icon.
 
 ### 1.112-rc31 · tested on Toon 2
 

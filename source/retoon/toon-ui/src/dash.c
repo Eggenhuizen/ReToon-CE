@@ -1448,6 +1448,19 @@ static float relative_light(lv_color_t c)
 		+ .0722f * linear_channel(c.blue);
 }
 
+lv_color_t ui_readable_ink(uint32_t accent, lv_color_t fill)
+{
+	lv_color_t ink = lv_color_hex(accent);
+	float y = relative_light(fill) + .05f;
+	lv_color_t end = lv_color_hex(y > .22913f ? 0 : 0xffffff);
+	for (int mix = 0; mix <= 255; mix += 15) {
+		ink = lv_color_mix(end, lv_color_hex(accent), mix);
+		float v = relative_light(ink) + .05f;
+		if (v >= 4.5f*y || y >= 4.5f*v) break;
+	}
+	return ink;
+}
+
 /* Keep the theme hue. Adjust only when the selected fill masks the accent. */
 static lv_color_t selection_ink(void)
 {
@@ -1460,13 +1473,7 @@ static lv_color_t selection_ink(void)
 	valid = true;
 	last_bg = bg;
 	last_accent = accent;
-	float y = relative_light(fill) + .05f;
-	lv_color_t end = lv_color_hex(y > .22913f ? 0 : 0xffffff);
-	for (int mix = 0; mix <= 255; mix += 15) {
-		ink = lv_color_mix(end, lv_color_hex(accent), mix);
-		float v = relative_light(ink) + .05f;
-		if (v >= 4.5f*y || y >= 4.5f*v) break;
-	}
+	ink = ui_readable_ink(accent, fill);
 	return ink;
 }
 
