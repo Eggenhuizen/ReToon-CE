@@ -83,6 +83,7 @@ retoon.screen(el => {
   if (section==='status') {
     data = device('status');
     text('ReToon CE '+data.version+data.suffix,8,h-50,w-254,'body','muted');
+    const ink=retoon.theme==='night'?['#65dfa3','#ffbd68','#ff8994']:['#117442','#a44900','#ba2336'];
     const load=(data.load||'').split('/');
     const width=Math.floor((w-48)/3);
     [1,5,15].forEach((minutes,i)=>{
@@ -91,7 +92,7 @@ retoon.screen(el => {
       const valid=Number.isFinite(value)&&value>=0;
       const level=value>=1?2:value>=0.7?1:0;
       el.box({x,y:72,w:width,h:176,bg:'card',radius:14});
-      const center=(s,y,font)=>el.text(s,{x,y,w:width,textAlign:'center',font});
+      const center=(s,y,font,color='text')=>el.text(s,{x,y,w:width,textAlign:'center',font,color});
       center(tr('Belasting','Load')+' · '+minutes+' min',82,'body');
       const point=(v,r)=>{
         const angle=Math.PI*v/1.5;
@@ -104,7 +105,8 @@ retoon.screen(el => {
       });
       if(valid)el.line([cx,184,...point(Math.min(value,1.5),55)],{width:5,color:'text'});
       const status=tr(['Normaal','Verhoogd','Hoog'],['Normal','Elevated','High'])[level];
-      center(valid?value.toFixed(2).replace('.',tr(',','.'))+' · '+status:tr('Onbekend','Unavailable'),202,'head');
+      center(valid?value.toFixed(2).replace('.',tr(',','.')):'—',190,'head');
+      center(valid?status:tr('Onbekend','Unavailable'),218,'body',valid?ink[level]:'muted');
     });
     const half=Math.floor((w-32)/2);
     [data.memory,data.storage].forEach((raw,i)=>{
