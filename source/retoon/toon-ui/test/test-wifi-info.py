@@ -7,7 +7,7 @@ source = (Path(__file__).resolve().parents[1] / 'src/wifi.c').read_text()
 for file, button in [('wifi.c','close_btn'),('main.c','b'),('apps.c','b')]:
     code = (Path(__file__).resolve().parents[1] / 'src' / file).read_text()
     assert f'lv_obj_set_size({button}, S(140), S(48));' in code
-    assert f'lv_obj_align({button}, LV_ALIGN_TOP_RIGHT, -S(16), S(8));' in code
+    assert f'lv_obj_align({button}, LV_ALIGN_TOP_RIGHT, -S(24), S(8));' in code
 assert 'button(win, tr("Close"), on_close, NULL)' in source
 listing = function(source, 'show_list')
 footer = listing[listing.index('b = button(body, tr(scanning'):]

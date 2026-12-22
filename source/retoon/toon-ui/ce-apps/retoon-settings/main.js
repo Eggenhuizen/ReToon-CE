@@ -55,7 +55,7 @@ retoon.screen(el => {
   const icons = {presets:'thermometer',week:'calendar-week',sound:'volume-high',wifi:'wifi',screen:'brightness-6',status:'information-outline'};
   el.icon('mdi:'+(section ? icons[section] : 'apps'),{x:8,y:8,size:'mid',color:'accent'});
   if (!section) {
-    text('CE Settings',50,10,w-214,'head');
+    text('CE Settings',50,10,w-222,'head');
     const tiles = [
       ['presets',tr('Temperatuurstanden','Presets'),tr('Comfort, Thuis, Slapen, Weg','Comfort, Home, Sleep, Away')],
       ['week',tr('Weekprogramma','Weekly schedule'),tr('Schakelmomenten','Time and preset')],
@@ -66,7 +66,7 @@ retoon.screen(el => {
     ];
     const width = Math.floor((w-48)/3), height = Math.floor((h-168)/2);
     tiles.forEach(([target,title,sub],i) => {
-      const tile = el.box({x:8+i%3*(width+16),y:68+Math.floor(i/3)*(height+16),w:width,h:height,bg:'card',radius:16});
+      const tile = el.box({x:8+Math.floor((i%3)*(w-16-width)/2),y:92+Math.floor(i/3)*(height+16),w:width,h:height,bg:'card',radius:16});
       tile.icon('mdi:'+icons[target],{align:'top-mid',y:8,size:height>=200?96:'big',color:state.tileInk || 'muted'});
       tile.text(title,{x:12,y:height-85,w:width-24,textAlign:'center',font:'head'});
       tile.text(sub,{x:12,y:height-48,w:width-24,textAlign:'center',font:'body',color:'muted'});
@@ -81,10 +81,10 @@ retoon.screen(el => {
     text(message,10,h-50,w-20,'body','muted');
     return;
   }
-  text(section==='sound'?tr('Geluid','Sound'):section==='screen'?tr('Scherm','Display'):tr('Systeem','System'),50,10,w-214,'head');
+  text(section==='sound'?tr('Geluid','Sound'):section==='screen'?tr('Scherm','Display'):tr('Systeem','System'),50,10,w-222,'head');
   if (section==='status') {
     data = device('status');
-    el.text('ReToon CE '+data.version+data.suffix,{x:w-560,y:12,w:392,font:'body',textAlign:'right',color:'muted'});
+    el.text('ReToon CE '+data.version+data.suffix,{x:w-564,y:12,w:392,font:'body',textAlign:'right',color:'muted'});
     // Center the 400 px group while leaving the header clear on shorter screens.
     const top=Math.max(56,Math.floor((h-400)/2)), hubY=top+162;
     el.box({x:8,y:top,w:w-16,h:258,bg:'card',radius:14});
@@ -126,7 +126,7 @@ retoon.screen(el => {
       const fraction=valid?used/total:0;
       const amount=valid?Math.round(used/1024)+' / '+Math.round(total/1024)+' MiB':'—';
       el.box({x,y:top+274,w:half,h:126,bg:'card',radius:14});
-      text(i?tr('Opslag','Storage'):tr('Werkgeheugen','Memory'),x+18,top+286,half-36,'body','muted');
+      text(i?tr('Dataopslag','Data storage'):tr('Werkgeheugen','Memory'),x+18,top+286,half-36,'body','muted');
       text(valid?amount+' · '+Math.round(100*fraction)+'% '+tr('in gebruik','used'):'—',x+18,top+321,half-36,'head');
       const bar={x:x+18,y:top+366,w:half-36,h:10,radius:5};
       el.box({...bar,bg:retoon.theme==='night'?'#374458':'#dde6f0'});
@@ -136,7 +136,7 @@ retoon.screen(el => {
     return;
   }
   const step = (key,title,x,y,width,min) => {
-    text(title,x,y,width,'body','muted');
+    el.text(title,{x,y,w:width,font:'body',color:'muted',textAlign:section==='sound'?'center':'left'});
     [-1,1].forEach((sign,i)=> btn(i?'+':'−',i?x+width-78:x,y+34,78,()=>{
       if (pending) return;
       data[key]=clamp(data[key]+5*sign,min);
@@ -145,15 +145,18 @@ retoon.screen(el => {
     el.text(data[key]+'%',{x:x+80,y:y+40,w:width-160,font:'mid',textAlign:'center'});
   };
   if (section==='sound') {
-    step('volume',tr('Volume','Volume'),28,104,w-56,0);
-    text(tr('Tikgeluid','Tap sound'),28,240,w-56,'body','muted');
+    const width=Math.min(408,w-56), left=Math.floor((w-width)/2);
+    step('volume',tr('Volume','Volume'),left,104,width,0);
+    el.text(tr('Tikgeluid','Tap sound'),{x:left,y:240,w:width,font:'body',color:'muted',textAlign:'center'});
     const names={off:tr('Uit','Off'),click:tr('Klik','Click'),beep:tr('Piep','Beep')};
     const options=data.choices;
-    [-1,1].forEach((n,i)=>btn(i?'>':'<',i?w-106:28,280,78,()=>{
+    [-1,1].forEach((n,i)=>btn(i?'>':'<',i?left+width-78:left,280,78,()=>{
       if (pending) return;
       data.tap=options[(options.indexOf(data.tap)+options.length+n)%options.length];message='';refresh();
     }));
-    el.text(Object.prototype.hasOwnProperty.call(names,data.tap)?names[data.tap]:data.tap,{x:112,y:294,w:w-224,font:'head',textAlign:'center'});
+    const name=Object.prototype.hasOwnProperty.call(names,data.tap)?names[data.tap]:data.tap;
+    const caption=name.length>26?name.slice(0,12)+'…'+name.slice(-12):name;
+    el.text(caption,{x:left+84,y:294,w:width-168,font:name.length>12?'small':'head',textAlign:'center'});
     btn(tr('Voorbeeld','Preview'),Math.floor((w-220)/2),350,220,()=>{
       if (pending || previewTimer) return;
       const {tap,volume}=data, id=session;

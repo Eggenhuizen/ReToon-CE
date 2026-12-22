@@ -403,7 +403,7 @@ void wifi_open(bool is_automatic)
 	lv_obj_set_height(status_lbl, S(30));
 	close_btn = button(win, tr("Close"), on_close, NULL);
 	lv_obj_set_size(close_btn, S(140), S(48));
-	lv_obj_align(close_btn, LV_ALIGN_TOP_RIGHT, -S(16), S(8));
+	lv_obj_align(close_btn, LV_ALIGN_TOP_RIGHT, -S(24), S(8));
 
 	body = lv_obj_create(win);
 	lv_obj_remove_style_all(body);

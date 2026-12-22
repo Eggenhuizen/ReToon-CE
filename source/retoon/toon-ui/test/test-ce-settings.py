@@ -97,6 +97,7 @@ const el={width:992,height:580,text(s,o){labels.push(s);inkByText[s]=o.color},ci
   headings++;return;
  }
  if(o.color!==(current.tileInk)||o.align!=='top-mid'||o.size!==(this.height>=568?96:'big'))throw Error('icon alignment')},box(o){
+ if(o.radius===16&&o.y!==92+Math.floor(boxes.length/3)*(o.h+16))throw Error('tile spacing');
  if(o.h===258||o.h===126)cards.push(o.y);
  if(o.h===10){
   if(o.y!==cards[0]+366)throw Error('bar offset');
@@ -106,6 +107,10 @@ const el={width:992,height:580,text(s,o){labels.push(s);inkByText[s]=o.color},ci
  return this;
 },onClick(fn){boxes.push(fn)},button(s,o,fn){
  if(o.x<0||o.y<0||o.x+o.w>this.width||o.y+o.h>this.height)throw Error('bounds '+s);
+ if(section==='sound'&&['−','+','<','>'].includes(s)){
+   const left=Math.floor((this.width-408)/2);
+   if(o.x!==left+(['+','>'].includes(s)?330:0)||o.h!==56||o.w!==78)throw Error('sound spacing');
+ }
  buttons[s]=fn;
 }};
 let headings;
@@ -129,7 +134,7 @@ buttons.Save();
 if(calls.pop().join()!=='sound,||,75,click')throw Error('sound');
 current.result=1;draw();if(buttons.Back||!ceBack()||ceBack())throw Error('back');draw();boxes[4]();draw();buttons.Day();buttons.Save();
 if(calls.pop().join()!=='screen,|||||,80,80,10,10,day')throw Error('screen');
-current.session++;current.tileInk="#283040";current.nl=true;el.height=540;draw();boxes[5]();draw();if(lines!==24||!['0,69','0,70','1,80','Normaal','Verhoogd','Hoog','43 / 489 MiB · 9% in gebruik','0 / 100 MiB · 0% in gebruik'].every(s=>labels.includes(s)))throw Error('meters');
+current.session++;current.tileInk="#283040";current.nl=true;el.height=540;draw();boxes[5]();draw();if(lines!==24||!['0,69','0,70','1,80','Normaal','Verhoogd','Hoog','Dataopslag','43 / 489 MiB · 9% in gebruik','0 / 100 MiB · 0% in gebruik'].every(s=>labels.includes(s)))throw Error('meters');
 if(bars.join()!=='444,39,444')throw Error('used bars');
 function colors(expected){
  if(['Normaal','Verhoogd','Hoog'].some((s,i)=>inkByText[s]!==expected[i])||

@@ -1639,7 +1639,7 @@ static void screen_open(struct app *a, cJSON *cfg)
 
 	b = lv_button_create(screen_win);
 	lv_obj_set_size(b, S(140), S(48));
-	lv_obj_align(b, LV_ALIGN_TOP_RIGHT, -S(16), S(8));
+	lv_obj_align(b, LV_ALIGN_TOP_RIGHT, -S(24), S(8));
 	lv_obj_set_style_bg_color(b, lv_color_hex(C_CARD_HI), 0);
 	lv_obj_set_style_shadow_width(b, 0, 0);
 	lv_obj_add_event_cb(b, screen_close, LV_EVENT_CLICKED, NULL);

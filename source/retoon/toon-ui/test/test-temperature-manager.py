@@ -137,11 +137,11 @@ let render, buttons=[], tiles=[];
 const retoon={heating:cap, theme:'day',tile(){},screen(fn){render=fn;},update(){}};
 let heading, rim, programLabel, track, knob;
 const el={width:992,height:580,icon(s,o){
- if(s!==(page==='presets'?'mdi:thermometer':'mdi:calendar-week')||o.x!==(page==='week'?296:8)||o.size!=='mid')throw Error('heading icon');
+ if(s!==(page==='presets'?'mdi:thermometer':'mdi:calendar-week')||o.x!==8||o.size!=='mid')throw Error('heading icon');
  heading=o;
 },text(s,o){
  if(s==='Program on'||s==='Program off')programLabel=s;
- if(o.y===10 && (!heading||o.x<heading.x+32||o.x+o.w>this.width-156))throw Error('heading bounds');
+ if(o.y===10 && (!heading||o.x<heading.x+32||o.x+o.w>this.width-(page==='edit'?164:429)))throw Error('heading bounds');
  if(s.startsWith('Changes also apply') && (o.y<tiles[3]+160||o.y+32>this.height))throw Error('hint');
 },box(o){
  if(o.w===72&&o.h===64)return {onClick:fn=>{rim={...o,fn};}};
@@ -167,9 +167,8 @@ const el={width:992,height:580,icon(s,o){
    rim=null;
  }
  if(o.x<0||o.y<0||o.x+o.w>this.width||o.y+o.h>this.height) throw Error('bounds '+s);
- if(o.y===0 && (o.h!==48||o.x+o.w>this.width-156))throw Error('close overlap '+s);
- if(s==='Weekly schedule' && (o.x!==288||o.y!==0))throw Error('schedule tab');
- if(s==='Presets' && o.y===0 && o.x!==0)throw Error('presets tab');
+ if(o.y===0 && (o.h!==48||o.x+o.w>this.width-164))throw Error('close overlap '+s);
+ if((s==='Weekly schedule'||s==='Presets')&&(o.x+o.w!==this.width-164||o.y!==0))throw Error('switch next to close');
  buttons.push([s,fn]);
 }};
 function tap(s,n=0){

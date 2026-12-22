@@ -105,14 +105,11 @@ retoon.screen((el, card) => {
   const overview = tr('Weekoverzicht','Week overview');
   const night = retoon.theme === 'night';
   if (page === 'presets' || page === 'week') {
-    [presets,program].forEach((title,i)=>{
-      const target=i?'week':'presets', x=i*288;
-      if (page===target) {
-        el.icon(i?'mdi:calendar-week':'mdi:thermometer',{x:x+8,y:8,size:'mid',color:'accent'});
-        label(title,x+50,10,238,'head');
-      }
-      else btn(title,x,0,265,()=>go(target),'card',48);
-    });
+    const isWeek=page==='week';
+    el.icon(isWeek?'mdi:calendar-week':'mdi:thermometer',{x:8,y:8,size:'mid',color:'accent'});
+    label(isWeek?program:presets,50,10,w-495,'head');
+    // Reserve the 8 px inset, 140 px for native Close and a 16 px gap between buttons.
+    btn(isWeek?presets:program,w-164-265,0,265,()=>go(isWeek?'presets':'week'),'card',48);
   }
   if (page === 'presets') {
     const tileHeight=160, pitch=tileHeight+17, gridHeight=pitch+tileHeight;
@@ -181,8 +178,8 @@ retoon.screen((el, card) => {
       label(names[i],x+28,footer+15,slot-28);
     });
   } else if (page === 'day') {
-    btn(presets,0,0,265,()=>go('presets'),'card',48);
-    btn(overview,288,0,265,()=>go('week'),'card',48);
+    btn(presets,w-164-265,0,265,()=>go('presets'),'card',48);
+    btn(overview,0,0,265,()=>go('week'),'card',48);
     const dw=Math.floor(w/7);
     days.forEach((s,i)=>btn(s,i*dw,70,dw-8,()=>changeDay(i),day===i?'accent':'card'));
     rows.slice(offset,offset+3).forEach(([clock,key],n)=>{
@@ -202,7 +199,7 @@ retoon.screen((el, card) => {
     if (offset+3<rows.length) btn('›',w-110,355,100,()=>{offset+=3;go('day');});
   } else {
     el.icon('mdi:calendar-week',{x:8,y:8,size:'mid',color:'accent'});
-    label(days[day]+'  ·  '+tr('Schakelmoment','Transition'),50,10,w-214,'head');
+    label(days[day]+'  ·  '+tr('Schakelmoment','Transition'),50,10,w-222,'head');
     const shift = delta => {
       edit.clock=time((minutes(edit.clock)+delta+1440)%1440);
       go('edit');
