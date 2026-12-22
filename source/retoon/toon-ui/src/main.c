@@ -38,6 +38,8 @@ extern lv_obj_t *test_ta;
 static volatile sig_atomic_t stop;
 static void on_signal(int sig) { (void)sig; stop = 1; }
 static bool custom_dashboard_font;
+/* ReToon CE, 2026-12-22. Keep only the validated dashboard face names. */
+static char clock_digits[48], clock_date[48];
 
 /* ---- fonts and icons --------------------------------------------------- */
 
@@ -111,6 +113,8 @@ static void dashboard_fonts(bool rescue)
 			break;
 		}
 	}
+	snprintf(clock_digits, sizeof(clock_digits), "%s", regular);
+	snprintf(clock_date, sizeof(clock_date), "%s", medium);
 	f_small = font(regular, S(16), 256);
 	f_body = font(regular, S(19), 256);
 	f_head = font(heading, S(22), 160);
@@ -122,7 +126,7 @@ const lv_font_t *clock_date_font(void)
 	static lv_font_t *date;
 
 	if (!date)
-		date = font("Inter-Medium.ttf", S(30), 48);
+		date = font(clock_date, S(30), 48);
 	return date ? date : f_mid;
 }
 
@@ -183,7 +187,7 @@ lv_font_t *icon_font(int px)
  * clock_fonts_new() (its labels are gone). When that does not help either:
  * the largest kept size below the one asked for but above min, else NULL.
  */
-static struct { int size, users; lv_font_t *f; unsigned int gen; } clocks[6];
+static struct { int size, users; bool digits; lv_font_t *f; unsigned int gen; } clocks[6];
 static unsigned int clock_gen;
 
 void clock_fonts_new(void)
@@ -208,20 +212,18 @@ void clock_font_put(const lv_font_t *f)
 			clocks[i].users--;
 }
 
-lv_font_t *clock_font(int size, int min)
+lv_font_t *clock_font(int size, int min, bool digits)
 {
-	static void *data;
-	static size_t len;
 	unsigned int i, n = sizeof(clocks) / sizeof(clocks[0]), near = n;
 
 	for (i = 0; i < n; i++)
-		if (clocks[i].f && clocks[i].size == size)
+		if (clocks[i].f && clocks[i].digits == digits && clocks[i].size == size)
 			return clock_take(i);
 	for (i = 0; i < n && clocks[i].f; i++)
 		;
 	if (i == n) {
 		for (i = 0; i < n && clocks[i].gen == clock_gen && clocks[i].users > 0; i++)
-			if (clocks[i].size < size && clocks[i].size > min &&
+			if (clocks[i].digits == digits && clocks[i].size < size && clocks[i].size > min &&
 			    (near == n || clocks[i].size > clocks[near].size))
 				near = i;
 		if (i == n)
@@ -229,9 +231,9 @@ lv_font_t *clock_font(int size, int min)
 		lv_tiny_ttf_destroy(clocks[i].f);
 		clocks[i].f = NULL;
 	}
-	if (!data)
-		data = load_file("InterDisplay-Light.ttf", &len);
-	clocks[i].f = lv_tiny_ttf_create_data_ex(data, len, size, LV_FONT_KERNING_NONE, 12);
+	/* Fill tiles stay on InterDisplay Light. Both faces reuse the shared TTF bytes. */
+	clocks[i].digits = digits;
+	clocks[i].f = font(digits ? clock_digits : "InterDisplay-Light.ttf", size, 12);
 	if (!clocks[i].f)
 		return NULL;
 	clocks[i].size = size;
@@ -393,7 +395,7 @@ static void info_line(lv_obj_t *parent, int y, const char *key, const char *valu
 	lv_obj_set_pos(l, S(300), y);
 }
 
-const char ce_suffix[] = "-rc6";
+const char ce_suffix[] = "-rc7";
 
 void info_open(void)
 {

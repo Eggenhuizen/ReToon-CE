@@ -1,5 +1,6 @@
 #!/bin/sh
 # SPDX-License-Identifier: GPL-2.0-or-later
+# ReToon CE, 2026-12-22. Allow local theme scheduling.
 # Private CE helper. Only fixed keys and validated values reach the settings files.
 set -eu
 umask 077
@@ -26,7 +27,7 @@ screen)
     test "$#" = 7
     file=$dir/ui.conf
     percent "$3" 5; percent "$4" 5; percent "$5" 0; percent "$6" 0
-    case "$7" in day|night|auto) ;; *) exit 1;; esac
+    case "$7" in day|night|auto|time) ;; *) exit 1;; esac
     keys='^(brightness|night_brightness|dim_level|night_dim_level|theme_mode)=' ;;
 *) exit 1;;
 esac

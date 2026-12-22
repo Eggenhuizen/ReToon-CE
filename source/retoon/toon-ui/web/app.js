@@ -2525,13 +2525,30 @@ $('#f-ui').onsubmit = saveUi;
 $('#f-home').onsubmit = saveUi;
 $('#f-off').onsubmit = saveUi;
 $('#f-theme').onsubmit = saveUi;
-/* the times only matter for Automatic, night while dimmed not for Night */
+/* Automatic uses the same local schedule when sun data is unavailable. */
 const themeTimes = () => {
   const mode = $('#f-theme').theme_mode.value;
-  $('#theme-times').hidden = mode !== 'auto';
+  const scheduled = mode === 'auto' || mode === 'time';
+  $('#theme-times').hidden = !scheduled;
+  $('#theme-auto-help').hidden = mode !== 'auto';
+  $('#theme-time-help').hidden = mode !== 'time';
+  const {theme_day_from: day, theme_night_from: night} = $('#f-theme').elements;
+  day.required = night.required = scheduled;
+  if (!scheduled) for (const field of [day, night]) {
+    if (field.validity.patternMismatch || !field.value)
+      field.value = lastSettings[field.name] || themeDefaults[field.name];
+  }
+  night.setCustomValidity(scheduled && day.value && day.value === night.value
+    ? T('Choose different start times for day and night.') : '');
   $('#theme-dimnight').hidden = mode === 'night';
 };
 $('#f-theme').theme_mode.addEventListener('change', themeTimes);
+// Numeric keyboards can enter 2030 without a colon. Always show 24-hour time.
+$('#theme-times').addEventListener('input', ({target}) => {
+  if (/^[0-9]{4}$/.test(target.value))
+    target.value = target.value.slice(0, 2) + ':' + target.value.slice(2);
+  themeTimes();
+});
 $('#theme-reset').onclick = () => {
   const f = $('#f-theme');
   for (const [key, value] of Object.entries(themeDefaults)) if (f.elements[key].type === 'color') {
@@ -2595,7 +2612,7 @@ $('#reset-dash').onclick = async () => {
 
 async function loadStatus() {
   const s = await (await api('status')).json();
-  const rows = [['ReToon CE', s.version ? s.version + '-rc6' : 'own build'], ['Name', s.hostname], ['Address', s.ip], ['WiFi signal', s.wifi_signal ? `${s.wifi_signal} dBm` : '-'],
+  const rows = [['ReToon CE', s.version ? s.version + '-rc7' : 'own build'], ['Name', s.hostname], ['Address', s.ip], ['WiFi signal', s.wifi_signal ? `${s.wifi_signal} dBm` : '-'],
     ['Home Assistant', s.ha || '-'], ['MQTT', s.mqtt || '-'], ['Installation', s.boiler_link === 'ok' ? `${s.boiler_mode} — ${s.boiler_message}` : (s.boiler_message || 'not found')],
     ['Room', `${s.temperature} °C` + (s.humidity ? `, ${s.humidity} %` : '')], ['Running for', T`${Math.floor(s.uptime / 3600)} h ${Math.floor(s.uptime % 3600 / 60)} min`],
     ['System', s.system]];

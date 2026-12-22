@@ -46,9 +46,9 @@ int main(void){
     char label[32];
     struct card c={1,"toon.thermostat"};
     target_text(&c,label,sizeof(label),20);
-    assert(!strcmp(label,"20°C"));
+    assert(!strcmp(label,"20°"));
     target_text(&c,label,sizeof(label),20.5);
-    assert(!strcmp(label,"20.5°C"));
+    assert(!strcmp(label,"20.5°"));
     c.classic=0;
     target_text(&c,label,sizeof(label),20);
     assert(!strcmp(label,"20.0°"));

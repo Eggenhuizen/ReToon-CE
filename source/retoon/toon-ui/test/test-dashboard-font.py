@@ -63,6 +63,7 @@ typedef struct { const void *fallback; char file[64]; } lv_font_t;
 static lv_font_t fonts[32], *f_small, *f_body, *f_head, *f_mid;
 static int count;
 static bool custom_dashboard_font;
+static char clock_digits[48], clock_date[48];
 static const char *selected = "nunito";
 static int file_value(const char *p, const char *k, char *out, size_t n) {
     snprintf(out,n,"%s",selected);
@@ -86,6 +87,9 @@ int main(void) {
     dashboard_fonts(false);
     assert(!strcmp(f_body->file,"nunito-Regular.ttf") && !strcmp(f_head->file,"nunito-Heading.ttf"));
     assert(count==12);
+    assert(!strcmp(clock_digits,"nunito-Regular.ttf"));
+    assert(!strcmp(clock_date,"nunito-Heading.ttf"));
+    /* Third-party Clock Studio still has its own typography. */
     assert(!strcmp(clock_text_font(f_body)->file,"Inter-Regular.ttf"));
     assert(clock_text_font(f_body)==clock_text_font(f_body) && count==13);
 }

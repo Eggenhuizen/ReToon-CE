@@ -20,9 +20,9 @@ int main(void) {
     cJSON_Delete(doc);
     char out[64];
     format_next(out,sizeof(out),"07:00",next_setpoint("home",false));
-    assert(!strcmp(out,"Om 07:00 op 19.5°C"));
+    assert(!strcmp(out,"Om 07:00 op 19.5°"));
     format_next(out,sizeof(out),"23:00",next_setpoint("sleep",false));
-    assert(!strcmp(out,"Om 23:00 op 20°C"));
+    assert(!strcmp(out,"Om 23:00 op 20°"));
     assert(next_setpoint("home",true)==24);
     assert(!next_setpoint("missing",false));
     read_next_degrees(NULL);

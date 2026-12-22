@@ -82,7 +82,7 @@ extern lv_font_t *i_tiny, *i_small, *i_mid, *i_big;
 lv_font_t *icon_font(int px);	/* 96 or 144: made on first use */
 const lv_font_t *clock_date_font(void);
 const lv_font_t *clock_text_font(const lv_font_t *normal);
-lv_font_t *clock_font(int size, int min);	/* the clock's digits at another size */
+lv_font_t *clock_font(int size, int min, bool digits); /* CE 2026-12-22: clock or fill tile */
 void clock_font_put(const lv_font_t *f);	/* ... no longer used by a label */
 void clock_fonts_new(void);		/* the pages are built again: old sizes may go */
 /* UTF-8 text of an "mdi:name" icon; fallback when the name is unknown */

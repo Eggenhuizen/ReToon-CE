@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
+// ReToon CE, 2026-12-22. Select a local daylight schedule.
 // ReToon CE, 2026-12-22. Use native arcs and one needle per meter.
 // CE Settings. Only the verified foreground app receives the device function.
 'use strict';
@@ -179,9 +180,12 @@ retoon.screen(el => {
     step('dim_level',tr('Dag gedimd','Day dimmed'),24,186,width,0);
     step('night_dim_level',tr('Nacht gedimd','Night dimmed'),w/2+26,186,width,0);
     text(tr('Thema','Theme'),24,300,w-48,'body','muted');
-    const size=Math.floor((w-72)/3);
-    [['day',tr('Dag','Day')],['night',tr('Nacht','Night')],['auto',tr('Automatisch','Automatic')]].forEach(([key,label],i)=>
+    const size=Math.floor((w-84)/4);
+    [['day',tr('Dag','Day')],['night',tr('Nacht','Night')],['auto',tr('Automatisch','Automatic')],['time',tr('Op tijd','By time')]].forEach(([key,label],i)=>
       btn(label,24+i*(size+12),336,size,()=>{if(!pending){data.theme_mode=key;message='';refresh();}},key===data.theme_mode?'accent':'card'));
+    if (data.theme_mode==='time' || data.theme_mode==='auto')
+      text(data.theme_mode==='time' ? tr('Stel de tijden in via de webadmin bij Scherm > Thema.','Set times in the web admin under Screen > Theme.') :
+        tr('Volgt de zon via Home Assistant.','Follows the sun via Home Assistant.'),140,302,w-164,'small','muted');
   }
   text(message,20,h-50,w-270);
   btn(pending?tr('Bezig…','Saving…'):tr('Opslaan','Save'),w-228,h-64,220,()=>{

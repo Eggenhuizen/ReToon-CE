@@ -10,7 +10,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="stylesheet" href="style.css?v=ce118rc6">
+<link rel="stylesheet" href="style.css?v=ce118rc7">
 </head>
 <body>
 <header>
@@ -136,7 +136,7 @@
         </fieldset>
       </div>
       <label>Dim after (seconds, 0 = never) <input name="dim_after" inputmode="numeric" placeholder="0"></label>
-      <p class="hint" id="dim-help">Brightness follows the active theme. Choose Automatic under Theme to switch between day and night. Set dimmed brightness to 0% to turn the screen off when dimmed.</p>
+      <p class="hint" id="dim-help">Brightness follows the active theme. Choose Automatic or By time under Theme to switch between day and night. Set dimmed brightness to 0% to turn the screen off when dimmed.</p>
       <label class="check"><input type="checkbox" name="dim_grey">Grey instead of colour while dimmed</label>
       <label class="check"><input type="checkbox" name="dim_touch">Buttons work at once on the dimmed screen</label>
       <p class="hint">Without this, the first touch only wakes the screen. It always does when the screen is off, or shows its own page while dimmed.</p>
@@ -160,12 +160,14 @@
         <label>Theme <select name="theme_mode">
           <option value="night">Night</option>
           <option value="day">Day</option>
-          <option value="auto">Automatic</option>
+          <option value="auto">Automatic (Home Assistant)</option>
+          <option value="time">By time</option>
         </select></label>
         <div id="theme-times">
-          <p class="hint">Automatic follows the sun in Home Assistant; without Home Assistant it uses these times.</p>
-          <label>Day from <input type="time" name="theme_day_from"></label>
-          <label>Night from <input type="time" name="theme_night_from"></label>
+          <p class="hint" id="theme-auto-help">Follow sunrise and sunset in Home Assistant. If sun data is unavailable, use these times.</p>
+          <p class="hint" id="theme-time-help" hidden>Switch at these local times, independently of Home Assistant.</p>
+          <label>Day from <input type="text" inputmode="numeric" name="theme_day_from" maxlength="5" placeholder="07:00" pattern="([01][0-9]|2[0-3]):[0-5][0-9]"></label>
+          <label>Night from <input type="text" inputmode="numeric" name="theme_night_from" maxlength="5" placeholder="20:00" pattern="([01][0-9]|2[0-3]):[0-5][0-9]"></label>
         </div>
         <label class="check" id="theme-dimnight"><input type="checkbox" name="dim_night">Always night theme while dimmed</label>
         <label>Dashboard font <select name="dashboard_font" aria-describedby="font-help">
@@ -184,7 +186,7 @@
           <div id="font-sample" aria-hidden="true"><strong>Living room</strong><span>Home</span> · <span>20.5 °C</span></div>
           <span id="font-status" role="status"></span>
         </div>
-        <p class="hint" id="font-help">Preview only. Saving a different font restarts the display. Clocks keep their own font.</p>
+        <p class="hint" id="font-help">Preview only. Saving a different font restarts the display. The digital clock and date use this font too.</p>
       </div>
       <div class="card" id="theme-details">
         <h2>Colours</h2>
@@ -856,8 +858,8 @@
     </div>
   </form>
 </dialog>
-<script src="i18n.js?v=ce118rc6"></script>
+<script src="i18n.js?v=ce118rc7"></script>
 <script src="toonbus.js?v=53"></script>
-<script src="app.js?v=ce118rc6"></script>
+<script src="app.js?v=ce118rc7"></script>
 </body>
 </html>

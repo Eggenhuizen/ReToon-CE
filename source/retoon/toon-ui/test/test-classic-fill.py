@@ -101,3 +101,11 @@ int main(void) {
     }
 }
 """)
+
+# A visual change must leave program and step button placement unchanged.
+assert 'spare / 2 - S(9), S(7)' in classic and '0, y + gap);' in classic
+assert 'if (stacked && with_row && !read_only) {\n\t\tc->focus_row = row;' in classic
+step = function(src, 'on_step')
+assert 'c->focus_row && t != previous' in step
+assert 'classic_focus(c->big, 104)' in step and 'classic_focus(c->focus_row, zoom)' in step
+assert 'classic_focus(c->focus_row, 256)' in function(src, 'dash_dim')
