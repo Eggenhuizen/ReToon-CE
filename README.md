@@ -117,6 +117,10 @@ Install the optional apps under **Apps → Available**. For schedule editing, gr
 
 ## Versions and updates
 
+### 1.112-rc31
+
+Move the Classic temperature, side controls and schedule up 8 px to leave more room above the presets. Keep the same readout position while dimmed.
+
 ### 1.112-rc30 · tested on Toon 2
 
 Verified on a physical Toon 2. The running display software and installed files matched this build. The settings service responded and the boiler connection was healthy.
