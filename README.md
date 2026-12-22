@@ -65,6 +65,10 @@ We verify the source commit because an official release tag can point to an earl
 
 ## Versions and updates
 
+### 1.112-rc22
+
+Add eight pixels of clearance above the Classic temperature controls. Keep the buttons in place and match the dimmed layout.
+
 ### 1.112-rc21
 
 Keep Presets and Weekly schedule side by side in Temperature Manager. Move the program switch to the bottom right beside the legend.
