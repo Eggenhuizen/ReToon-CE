@@ -12,7 +12,7 @@ We share the same foundation and have different priorities for the display. We w
 
 ## Screenshots
 
-Select an image to open it at full size. Home shows 1.118-rc11 with Plus Jakarta Sans. Dimmed Home and the [enlarged target temperature](assets/screenshots/target.png) show 1.118-rc9, before the current temperature gained a label. The two electricity charts and System status show 1.118-rc6 on Toon 2 with CE Settings 1.0.16 and the [optional SpotEnergy colours](source/optional/spotenergy/README.md). The other display captures show 1.118-rc5 unless marked otherwise. Dimmed Home shows the layout without the backlight effect. Scroll down on Home to see the current electricity rate and hourly prices. Both camera examples use privacy placeholders. The four-camera layout comes from 1.112-rc27.
+Select an image to open it at full size. Home and Dimmed Home show 1.118-rc12 with Plus Jakarta Sans. The [enlarged target temperature](assets/screenshots/target.png) shows 1.118-rc9, before the current temperature gained a label. The two electricity charts and System status show 1.118-rc6 on Toon 2 with CE Settings 1.0.16 and the [optional SpotEnergy colours](source/optional/spotenergy/README.md). The other display captures show 1.118-rc5 unless marked otherwise. Dimmed Home shows the layout without the backlight effect. Scroll down on Home to see the current electricity rate and hourly prices. Both camera examples use privacy placeholders. The four-camera layout comes from 1.112-rc27.
 
 | **Home** | **Dimmed Home** |
 | --- | --- |
@@ -95,7 +95,7 @@ Both channels are tracked on the local build machine. **Changing a channel never
 | **Development** | The build machine checks official ReToon releases daily. After a successful merge, ARM build and automated tests, it publishes the CE source to `main` with a release candidate tag such as `ce-1.110-rc12`. Development follows that tag. |
 | **Stable** | A maintainer selects a specific candidate for review. It stays fixed even if Development advances. A Stable release requires a review of the hardware tests and monitoring results, followed by explicit approval. The first planned release is **ReToon CE 2.0** (tag `ce-2.0`). CE has its own version number. The current 2.0 preview uses ReToon 1.118. |
 
-**The first Stable release is pending.** We are monitoring `1.118-rc11` for one week on a physical Toon 2. We check for restarts, loss of the boiler connection, memory growth and gaps in the measurements. We also check the controls on the display. A **tested on Toon 2** label in the [release notes](#versions-and-updates) records a hardware check. It does not by itself qualify a build for Stable.
+**The first Stable release is pending.** We are monitoring `1.118-rc12` for one week on a physical Toon 2. We check for restarts, loss of the boiler connection, memory growth and gaps in the measurements. We also check the controls on the display. A **tested on Toon 2** label in the [release notes](#versions-and-updates) records a hardware check. It does not by itself qualify a build for Stable.
 
 The screenshots show Development on ReToon 1.118. The 2.0 preview is based on the frozen 1.118-rc6 candidate. Screen restarts display ReToon CE. The early boot image remains unchanged. It includes the card background control, **System → Connections**, on-demand memory and storage rankings, a 30 px date on large digital clocks and an optional expand icon for app cards. The Classic thermostat keeps the temperature in place when the flame disappears at rest. The setpoint uses regular text above the next scheduled time and temperature. Classic uses round 50 px buttons and centres the target below the room temperature. The program switch stays in place when the program is off and is read-only while dimmed.
 
@@ -107,7 +107,7 @@ GitHub source archives cannot be installed on a Toon.
 
 **Maintainer workflow.** GitHub hosts the source and version tags. The maintainer keeps the installation package on the local build machine and transfers it directly to the Toon over SSH. The Toon needs no GitHub account or internet access for this step.
 
-The rc11 package updates an existing CE installation on ReToon 1.118 with a matching previous version and an authorised Temperature Manager app. **Do not flash the package as a firmware image.** For a fresh build, see [Start contributing](#start-contributing). The local deployment tools are separate from this repository.
+The rc12 package updates an existing CE installation on ReToon 1.118 with a matching previous version and an authorised Temperature Manager app. **Do not flash the package as a firmware image.** For a fresh build, see [Start contributing](#start-contributing). The local deployment tools are separate from this repository.
 
 After a successful installation, the local installer keeps the running version and its three installed predecessors. It archives older packages off the device and verifies the copy before removal. A skipped build does not take a recovery slot. A package from an older firmware line requires its matching base for recovery.
 
@@ -142,7 +142,7 @@ Thank you to Igor and the ToonSoftwareCollective contributors for bringing the T
 - A target icon replaces the setpoint label. Whole degrees lose the trailing zero. The next transition shows its time and target temperature beside a fixed switch. Turning the schedule off changes the text to **Program off** and keeps the switch in place.
 - An orange flame indicates active heating. The idle label and flame disappear at rest. The temperature stays in place. Timer and lock indicators remain visible when relevant.
 - The active preset uses the same light background tint as the selected Home icon. The lighter round buttons sit to the right of the room temperature with plus above minus and show this tint while pressed. Compact cards keep a horizontal row. Extra space separates the schedule from the preset buttons.
-- Large digital clocks have a more legible 30 px date in the main text colour. Digits fit the available space without resizing each minute.
+- Large clocks show a 30 px regular-weight date in the day theme, with blue-grey text on light cards. The night theme keeps its original date style. Large air-conditioning tile titles also use regular weight. Digits fit the available space without resizing each minute.
 
 ### Navigation, cards and dimming
 
@@ -173,6 +173,13 @@ The first Stable release is pending hardware review and approval. The candidate 
 Install the optional apps under **Apps → Available**. For schedule editing, grant Temperature Manager permission under **Apps → Installed**. Hiding an icon is a display preference and does not restrict access to administration.
 
 ## Versions and updates
+
+### 1.118-rc12 · tested on Toon 2
+
+- Large digital clocks use a regular 30 px date by day. Light cards use blue-grey (#718096). The clock digits and night date keep their previous styling.
+- Standard tiles with the air-conditioner icon and large names use the selected regular font at 22 px. Temperature values and touch areas stay the same.
+
+All 33 automated checks passed. Verified the display binary, Home, Dimmed Home and boiler link on a physical Toon 2. A new seven-day monitoring run started with rc12.
 
 ### 1.118-rc11 · tested on Toon 2
 
