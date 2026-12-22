@@ -2,6 +2,8 @@
 
 ReToon CE is an independent edition of [ReToon](https://github.com/ToonSoftwareCollective/ReToon-images) for Toon thermostats. It lets you edit heating presets and the weekly schedule on the wall display and keep your most-used pages within one tap.
 
+[Read the draft release notes for ReToon CE 2.0](#retoon-ce-20-release-notes)
+
 ## Thank you, Igor
 
 This project exists thanks to [Igor](https://github.com/IgorYbema) and everyone at [ToonSoftwareCollective](https://github.com/ToonSoftwareCollective). They gave the Toon a second life and made the software open enough for others to build on. We particularly appreciate the care Igor takes with real hardware. He tested our [Classic thermostat layout fix](https://github.com/ToonSoftwareCollective/ReToon-images/pull/37) and [navigation settings](https://github.com/ToonSoftwareCollective/ReToon-images/pull/38) on both generations of the Toon. Those changes shipped in ReToon 1.109 and 1.110.
@@ -62,6 +64,56 @@ The upstream setup app and built-in firmware updater install official ReToon ima
 ### How we track upstream changes
 
 We verify the source commit because an official release tag can point to an earlier revision. For example, the source for 1.110 is [d321e76](https://github.com/ToonSoftwareCollective/ReToon-images/commit/d321e76bcb4ca54e9d86b9471910824f892c20ae). Merge conflicts or failed checks leave the previous CE version in place. If `main` has independent contributions, publication pauses for review. The next daily check retries a failed push.
+
+## ReToon CE 2.0 release notes
+
+**Draft for the first Stable release** · Based on [official ReToon 1.112](https://github.com/ToonSoftwareCollective/ReToon-images/releases/tag/1.112) · Toon 2
+
+You can now change tomorrow’s heating schedule at the thermostat, check how the device is running and adjust the screen for night-time use. CE 2.0 is the Community Edition version. The underlying firmware stays at 1.112.
+
+Thank you to Igor and the ToonSoftwareCollective contributors for bringing the Toon back to life and for testing changes on both generations of hardware. CE builds on that work. The changes below are relative to the official 1.112 release.
+
+### Heating at the wall
+
+- **Temperature Manager** is an optional app in the local catalogue. Adjust Comfort, Home, Sleep and Away in 0.5 °C steps. Changes save immediately and apply wherever the weekly schedule uses that preset.
+- See all seven days in a colour-coded timeline. Tap a day to add, change or remove a transition. Adjust the time in five-minute steps or tap the time for exact minutes. You can undo a removal. The schedule switch sits beside the legend.
+- Switch between presets and the week in the same header. A dedicated app page opens the editor directly. On a shared page, tap the card. Home retains its quick temperature controls.
+- Only the verified Temperature Manager package can use the CE schedule editor interface, and only after you grant access. It checks for conflicting edits. Revoking access or removing the app leaves your presets and schedule intact.
+
+### Classic thermostat and Home
+
+- A target icon replaces the setpoint label. Whole degrees lose the trailing zero. The next transition shows its time and target temperature beside a fixed switch. Turning the schedule off changes the text to **Program off** and keeps the switch in place.
+- An orange flame and a neutral radiator indicate active heating. The idle label and flame disappear at rest. The temperature stays in place. Timer and lock indicators remain visible when relevant.
+- The active preset uses the same light background tint as the selected Home icon. The plus and minus buttons show it while pressed. Extra spacing separates the controls from the schedule.
+- Large digital clocks have a more legible 30 px date in the main text colour. The clock digits keep their size.
+
+### Navigation, cards and dimming
+
+- Pin up to five pages to a fixed secondary row beside the system icons. Extra shortcuts on imported dashboards remain available in the main navigation. The settings or information shortcut has its own visibility control.
+- On Home grids with up to seven rows, dimming hides the primary icons and keeps the fixed shortcuts on a transparent bar. Eight-row layouts retain the full screen. The first tap normally wakes the screen. The Classic schedule switch is read-only while dimmed.
+- Tap the moon to dim immediately when the upper-right Home cell is free. Set normal and dimmed brightness independently for day and night. Both columns share a timer. Theme changes can adjust brightness without waking the screen. A dim level of 0% turns the screen off and scheduled screen-off rules take priority.
+- Choose a transparent background per card. App cards can hide the expand arrow while retaining tap-to-open. Existing cards keep their defaults.
+- Read-only sensor cards, including air conditioner readings, can shrink from 3×2 to 3×1. Cards with working preset buttons still need two rows. Resize existing cards in the editor.
+
+### CE Settings and system health
+
+- The optional **CE Settings** app opens from a nine-square grid. Its six shortcuts lead to presets, the week, sound, WiFi, display settings and system status. Each page has a single heading and icon. **Close** in the upper right returns one level.
+- Preview a tap sound at the chosen volume before saving. Adjust brightness and theme on the device. Open **Info** from WiFi or **Web admin** from Settings. The administration screen reveals login details. The guest WiFi QR shortcut stays separate.
+- On the display and in the browser, gauges show 1, 5 and 15 minute load averages. Green, amber and red status words accompany neutral readings. Memory and storage bars show **used** capacity, totals and percentages. Readings refresh every 30 seconds while visible.
+- In the web overview, tap the information buttons to see the ten largest processes by resident memory or the largest items on the data partition. These lists load on request and omit command lines and file contents.
+
+### Web administration and appearance
+
+- **System** groups Overview, Settings, Connections, Security and Maintenance. Existing connection shortcuts still work. Renaming the device requires confirmation because it replaces the certificate and briefly interrupts web and MQTT connections.
+- The dashboard editor checks for changes when you return and every ten seconds while visible. It refreshes clean dashboards automatically and protects unsaved edits if another session saves first.
+- Preview ten locally stored dashboard fonts under **Screen → Theme**. Inter remains the default. Alternatives are Lato, Montserrat, Mulish, Noto Sans, Nunito, Plus Jakarta Sans, Roboto, Rubik and Source Sans 3. Only saving a different font restarts the display. Native clocks and Clock Studio retain their own fonts.
+- The screen restart logo and web administration identify ReToon CE. The early boot image stays unchanged.
+
+### Before upgrading
+
+The first Stable release is pending hardware review and approval. The candidate runs on Toon 2. Toon 1 has not been verified for CE 2.0. Back up your configuration and check the matching base firmware before using the [local installation procedure](#local-installation-on-toon-2). The CE display package is not a full firmware image.
+
+Install the optional apps under **Apps → Available**. For schedule editing, grant Temperature Manager permission under **Apps → Installed**. Hiding an icon is a display preference and does not restrict access to administration.
 
 ## Versions and updates
 
