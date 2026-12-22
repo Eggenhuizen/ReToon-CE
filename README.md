@@ -158,6 +158,10 @@ Install the optional apps under **Apps → Available**. For schedule editing, gr
 
 ## Versions and updates
 
+### 1.118-rc2
+
+Use the Toon 1 sensor type when the device identifier is incomplete or too long. Temperature readings are unchanged.
+
 ### 1.118-rc1
 
 Development includes [ReToon 1.118](https://github.com/ToonSoftwareCollective/ReToon-images/releases/tag/1.118) and the changes in 1.116 and 1.117.
