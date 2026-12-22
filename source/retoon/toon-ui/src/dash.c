@@ -2433,19 +2433,38 @@ static lv_obj_t *thermostat_classic(lv_obj_t *parent, cJSON *cfg, const char *en
 	/* Reserve the same space when a configured button row is hidden. */
 	if (with_row && read_only)
 		bot -= 2 * CL_BTN + 2 * CL_GAP;
-	bot -= CL_STEP;
-	int step_width = (w - S(28) - CL_GAP) / 2;
-	int step_inset = own ? classic_step_inset(step_width, CL_STEP) : 0;
+	/* Keep the same geometry when controls are hidden on the dimmed copy. */
+	bool stacked = own && large && w >= S(288) &&
+		lv_text_get_width("-88.8°", strlen("-88.8°"), fb, 0) <= w - S(96);
+	int column_h = 2 * CL_STEP + CL_GAP;
+	int step_width = stacked ? CL_STEP : (w - S(28) - CL_GAP) / 2;
+	int step_inset = own && !stacked ? classic_step_inset(step_width, CL_STEP) : 0;
 	step_width -= step_inset;
-	c->steps = box(c->root, w - S(28), CL_STEP);
-	lv_obj_set_pos(c->steps, S(14), bot);
+	if (stacked) {
+		c->steps = box(c->root, CL_STEP, column_h);
+	} else {
+		bot -= CL_STEP;
+		c->steps = box(c->root, w - S(28), CL_STEP);
+		lv_obj_set_pos(c->steps, S(14), bot);
+		bot -= CL_GAP;
+	}
 	for (int dir = -1; dir <= 1; dir += 2) {
 		b = small_button(c->steps, dir < 0 ? "−" : "+", f_mid);
 		lv_obj_set_size(b, step_width, CL_STEP);
-		lv_obj_align(b, dir < 0 ? LV_ALIGN_LEFT_MID : LV_ALIGN_RIGHT_MID, -dir * step_inset, 0);
+		if (stacked)
+			lv_obj_align(b, dir > 0 ? LV_ALIGN_TOP_MID : LV_ALIGN_BOTTOM_MID, 0, 0);
+		else
+			lv_obj_align(b, dir < 0 ? LV_ALIGN_LEFT_MID : LV_ALIGN_RIGHT_MID, -dir * step_inset, 0);
 		lv_obj_set_user_data(b, (void *)(intptr_t)dir);
 		if (own) {
 			classic_step_feedback(b, step_width, CL_STEP);
+			lv_obj_set_style_bg_color(b, lv_color_mix(lv_color_hex(0xffffff), lv_color_hex(C_CARD_HI),
+							      dash_theme_day() ? 68 : 18), 0);
+			if (stacked) {
+				/* Paint a 42 px circle in the full 48 px touch target. */
+				lv_obj_set_style_transform_width(b, -S(3), 0);
+				lv_obj_set_style_transform_height(b, -S(3), 0);
+			}
 			/* The middle of the glyphs sits below the middle of the font line. */
 			lv_obj_align(lv_obj_get_child(b, 0), LV_ALIGN_CENTER, 0, -S(4));
 		}
@@ -2454,7 +2473,6 @@ static lv_obj_t *thermostat_classic(lv_obj_t *parent, cJSON *cfg, const char *en
 	}
 	if (read_only)
 		lv_obj_add_flag(c->steps, LV_OBJ_FLAG_HIDDEN);
-	bot -= CL_GAP;
 
 	/* Move the complete readout together, including the reserved warning
 	 * line. Keep the same touch areas and geometry on the dimmed copy. */
@@ -2471,14 +2489,17 @@ static lv_obj_t *thermostat_classic(lv_obj_t *parent, cJSON *cfg, const char *en
 	spare = bot - y - (lv_font_get_line_height(fb) + CL_TARGET + CL_INFO);
 	y += LV_MAX(0, spare) / 2 - lift;
 	c->big = text(c->root, fb, C_TEXT, "–");
-	lv_obj_align(c->big, LV_ALIGN_TOP_MID, 0, y);
+	lv_obj_align(c->big, LV_ALIGN_TOP_MID, stacked ? -S(30) : 0, y);
+	if (stacked)
+		lv_obj_align(c->steps, LV_ALIGN_TOP_RIGHT, -S(20),
+			     y + ((int)lv_font_get_line_height(fb) + CL_TARGET - column_h) / 2);
 	y += lv_font_get_line_height(fb);
 
 	row = box(c->root, LV_SIZE_CONTENT, CL_TARGET);
 	lv_obj_set_flex_flow(row, LV_FLEX_FLOW_ROW);
 	lv_obj_set_flex_align(row, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
 	lv_obj_set_style_pad_column(row, S(6), 0);
-	lv_obj_align(row, LV_ALIGN_TOP_MID, 0, y);
+	lv_obj_align(row, LV_ALIGN_TOP_MID, stacked ? -S(30) : 0, y);
 	if (own)
 		text(row, i_small, C_TEXT, mdi("mdi:target", tr("Target")));
 	else

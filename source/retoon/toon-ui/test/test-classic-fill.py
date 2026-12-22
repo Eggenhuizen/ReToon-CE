@@ -9,6 +9,13 @@ classic = function(src, 'thermostat_classic')
 assert 'step_width -= step_inset;' in classic
 assert '-dir * step_inset, 0)' in classic
 assert 'lv_obj_align(lv_obj_get_child(b, 0), LV_ALIGN_CENTER, 0, -S(4))' in classic
+assert 'bool stacked = own && large' in classic
+assert 'dir > 0 ? LV_ALIGN_TOP_MID : LV_ALIGN_BOTTOM_MID' in classic
+assert 'lv_obj_align(c->steps, LV_ALIGN_TOP_RIGHT' in classic
+assert 'stacked ? CL_STEP :' in classic
+assert 'lv_obj_set_style_transform_height(b, -S(3), 0)' in classic
+assert 'lv_obj_set_style_transform_width(b, -S(3), 0)' in classic
+assert 'lv_obj_add_flag(c->steps, LV_OBJ_FLAG_HIDDEN)' in classic
 options = function(src, 'set_options')
 assert '!classic_preset(c)' in options
 block = options.split('if (classic_preset(c)) {')[1].split('} else if')[0]
