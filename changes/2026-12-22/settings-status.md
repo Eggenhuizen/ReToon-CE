@@ -1,6 +1,6 @@
 # Live system readings and accessible CE Settings colors
 
-System samples load averages, available memory and free storage at entry and every 30 seconds while visible. Dimming pauses sampling. Waking resumes it. The numbers stay neutral. Status words use green below 0.70, orange from 0.70 and red from 1.00. The six menu icons use a separate blue-grey palette.
+System displays load averages, memory in use and storage in use at entry and every 30 seconds while visible. Dimming pauses sampling. Waking resumes it. The numbers stay neutral. Status words use green below 0.70, orange from 0.70 and red from 1.00. The six menu icons support separate day and night colours.
 
 ## Verification
 
