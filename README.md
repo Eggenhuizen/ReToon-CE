@@ -65,6 +65,10 @@ We verify the source commit because an official release tag can point to an earl
 
 ## Versions and updates
 
+### 1.112-rc19
+
+Use lighter blue-grey icons on the six CE Settings tiles in both themes. Preserve the status colors and neutral readings.
+
 ### 1.112-rc18
 
 Color the System load status words green, orange or red for each theme. Keep numeric readings neutral.
