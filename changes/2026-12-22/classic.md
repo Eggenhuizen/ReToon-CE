@@ -2,7 +2,7 @@
 
 The built-in Classic thermostat shows an orange flame during a heat request. At rest it hides both the flame and the idle label. The layout reserves their space. Cooling and fault messages retain their own indicators. A heat request does not independently confirm burner activity.
 
-The selected preset and the Home icon share the theme accent. The plus and minus buttons use it while pressed. Both day and night accents are configurable. Amber selections now lean towards yellow, with a stronger fill during the day. Large digital clocks use a 32 px date at reference resolution, up from 19 px, in the main text colour. Compact clocks retain the smaller size.
+The selected preset and the Home icon share the theme accent. The plus and minus buttons show an accent tint while pressed. Both day and night accents are configurable. The selection background can follow the accent or use a custom colour. Large digital clocks use a 30 px date at reference resolution, up from 19 px, in the main text colour. Compact clocks retain the smaller size.
 
 ## Verification
 
