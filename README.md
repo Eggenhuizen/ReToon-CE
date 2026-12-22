@@ -64,7 +64,9 @@ We verify the source commit because an official release tag can point to an earl
 
 ## Versions and updates
 
-### 1.112-rc16
+### 1.112-rc16 · tested on Toon 2
+
+Verified on a physical Toon 2. The running display software and installed files matched this build. The settings service responded and the boiler connection was healthy.
 
 Reduce the date below the large digital clock from 32 to 30 px while preserving the clock digits.
 
