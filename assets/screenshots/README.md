@@ -1,3 +1,7 @@
+## ReToon CE 2.1-rc2 · CE Settings 1.0.19
+
+See the [local previews with sample data](../../README.md#screenshots).
+
 ## ReToon CE 2.0 · Toon 2
 
 De opnamen tonen ReToon CE 2.0 op een Toon 2. De dimstand toont de indeling zonder het effect van de achtergrondverlichting. De vergrote doeltemperatuur is lokaal gesimuleerd. De cameravoorbeelden bevatten geen echte beelden. De tariefgrafieken tonen de optionele SpotEnergy-aanpassing.
