@@ -313,7 +313,7 @@ retoon.screen(el => {
   if(data.theme_mode==='time'){
     const time=(key,label,x)=>{
       const top=y+64, start=x+col-272;
-      text(label,x,top+12,121,'body','muted');
+      el.text(label,{x,y:top+12,w:start-x-16,font:'body',color:'muted',textAlign:'right'});
       const adjust=delta=>{
         const [hour,minute]=data[key].split(':').map(Number);
         const t=(hour*60+minute+delta+1440)%1440;
