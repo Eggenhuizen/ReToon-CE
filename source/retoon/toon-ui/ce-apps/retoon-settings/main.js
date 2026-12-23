@@ -149,6 +149,7 @@ retoon.screen(el => {
       el.text(label,{x,y:top-96,w:cell,font:'body',color:'muted',textAlign:'center'});
       el.text(value,{x,y:top-66,w:cell,font:'mid',textAlign:'center'});
     });
+    const pressure=number('water_pressure',' bar',1);
     const groups=[
       [tr('Ketelstatus','Boiler status'),[
         [tr('Verbinding','Connection'),connection,link==='unavailable'],
@@ -157,7 +158,7 @@ retoon.screen(el => {
         [tr('Warm water','Hot water'),flag('hot_water_active')],
         [tr('Storing','Fault'),error,fault==='on']]],
       [tr('Metingen','Readings'),[
-        [tr('Waterdruk','Water pressure'),number('water_pressure',' bar',1)],
+        [tr('Cv-druk','CH pressure'),pressure==='—' && ot?tr('Niet gemeld','Not reported'):pressure],
         [tr('Aanvoer','Flow'),number('boiler_water','°',1)],
         [tr('Retour','Return'),number('return_water','°',1)],
         [tr('Doel aanvoer','Target flow'),number('flow_setpoint','°',1)],
@@ -174,7 +175,10 @@ retoon.screen(el => {
         el.text(value,{x:x+200,y:y-2,w:width-224,font:'head',textAlign:'right',color:alert?warning:'text'});
       });
     });
-    text(tr('—  Geen meetgegevens beschikbaar','—  No data available'),12,h-36,w-24,'body','muted');
+    const missing=groups.some(([,rows])=>rows.some(([,v])=>v==='—'));
+    const note=missing?tr('—  Geen meetgegevens beschikbaar','—  No data available'):
+      pressure==='—'?tr('De ketel geeft geen cv-druk door via OpenTherm.','The boiler is not reporting pressure via OpenTherm.'):'';
+    if(note) text(note,12,h-36,w-24,'body','muted');
     return;
   }
   if (section==='status') {
@@ -227,53 +231,61 @@ retoon.screen(el => {
     });
     return;
   }
-  const left=12, col=Math.floor((w-56)/2), right=w-left-col;
-  const stride=Math.floor((h-246)/5), row=i=>60+i*stride;
+  const left=24, col=Math.floor((w-64)/2), right=w-left-col;
+  const panelH=h-300, split=564, center=Math.floor((split+16+w-8)/2);
+  const row=i=>116+i*Math.floor((panelH-120)/2);
   const change=(key,value)=>{
     if (pending) return;
     data[key]=value;message='';refresh();
   };
-  const button=(label,x,y,width,fn,bg='card')=>
+  const button=(label,x,y,width,fn,bg)=>
     el.button(label,{x,y,w:width,h:48,radius:12,bg},()=>{if(!pending)fn();});
-  const control=(key,label,index,min)=>{
-    const y=row(index), start=left+col-224;
-    const value=data[key], delay=key==='dim_after';
+  const centered=(s,x,y,width,font='body',color='muted')=>
+    el.text(s,{x,y,w:width,font,color,textAlign:'center'});
+  el.box({x:8,y:64,w:split-8,h:panelH,bg:'card',radius:14});
+  el.box({x:split+16,y:64,w:w-split-24,h:panelH,bg:'card',radius:14});
+  text(tr('Helderheid','Brightness'),left,76,138,'head');
+  centered(tr('Dag','Day'),158,78,184);
+  centered(tr('Nacht','Night'),360,78,184);
+  text(tr('Normaal','Normal'),left,row(0)+12,128,'body','muted');
+  text(tr('Gedimd','Dimmed'),left,row(1)+12,128,'body','muted');
+  text(tr('Tijd tot dimmen','Dim after'),left,row(2)+12,292,'body','muted');
+  const control=(key,start,index,min)=>{
+    const y=row(index), value=data[key], delay=key==='dim_after';
+    const width=delay?234:184;
     const caption=!delay?value+'%':!value?tr('Nooit','Never'):
       value%60===0&&value>=120?value/60+' min':value+' s';
-    text(label,left,y+12,col-232,'body','muted');
-    el.text(caption,{x:start+60,y:y+10,w:104,font:'head',textAlign:'center'});
-    [-1,1].forEach((n,i)=>button(i?'+':'−',start+i*164,y,60,()=>{
+    centered(caption,start+48,y+10,width-96,'head','text');
+    [-1,1].forEach((n,i)=>button(i?'+':'−',start+i*(width-48),y,48,()=>{
       if (!delay) return change(key,clamp(value+n*5,min));
       const delays=[0,5,10,15,20,30,45,60,90,120,180,300,600,900,1800,3600];
       const next=(n>0?delays:delays.reverse()).find(t=>n>0?t>value:t<value);
       if(next!==undefined)change(key,next);
     }));
   };
-  control('brightness',tr('Dag','Day'),0,5);
-  control('night_brightness',tr('Nacht','Night'),1,5);
-  control('dim_level',tr('Dag gedimd','Day dimmed'),2,0);
-  control('night_dim_level',tr('Nacht gedimd','Night dimmed'),3,0);
-  control('dim_after',tr('Tijd tot dimmen','Dim after'),4,0);
-
-  const center=right+Math.floor(col/2), width=Math.min(408,col);
-  const centered=(s,y,font='body',color='muted')=>
-    el.text(s,{x:right,y,w:col,font,color,textAlign:'center'});
-  centered('Volume',row(0)+4);
-  centered(tr('Tikgeluid','Tap sound'),row(2)+4);
+  control('brightness',158,0,5);
+  control('night_brightness',360,0,5);
+  control('dim_level',158,1,0);
+  control('night_dim_level',360,1,0);
+  control('dim_after',310,2,0);
+  text(tr('Geluid','Sound'),split+32,76,220,'head');
+  text('Volume',split+32,row(0)+12,110,'body','muted');
+  text(tr('Tikgeluid','Tap sound'),split+32,row(1)+12,110,'body','muted');
   const names={off:tr('Uit','Off'),click:tr('Klik','Click'),beep:tr('Piep','Beep')};
   const name=Object.prototype.hasOwnProperty.call(names,data.tap)?names[data.tap]:data.tap;
-  const caption=name.length>20?name.slice(0,9)+'…'+name.slice(-9):name;
-  centered(data.volume+'%',row(1)+9,'head','text');
-  centered(caption,row(3)+10,name.length>12?'small':'head','text');
+  const caption=name.length>13?name.slice(0,6)+'…'+name.slice(-6):name;
+  const start=split+144, end=w-72;
+  centered(data.volume+'%',start+48,row(0)+10,end-start-48,'head','text');
+  centered(caption,start+48,row(1)+11,end-start-48,name.length>9?'small':'body','text');
   [-1,1].forEach((n,i)=>{
-    const x=center-Math.floor(width/2)+i*(width-72);
-    button(i?'+':'−',x,row(1),72,()=>change('volume',clamp(data.volume+n*5,0)));
-    button(i?'>':'<',x,row(3),72,()=>{
+    const x=i?end:start;
+    button(i?'+':'−',x,row(0),48,()=>change('volume',clamp(data.volume+n*5,0)));
+    button(i?'>':'<',x,row(1),48,()=>{
       const list=data.choices;
       change('tap',list[(list.indexOf(data.tap)+list.length+n)%list.length]);
     });
   });
-  button(tr('Voorbeeld','Preview'),center-110,row(4),220,()=>{
+  button(tr('Voorbeeld','Preview'),center-110,row(2),220,()=>{
     if (pending || previewTimer) return;
     const {tap,volume}=data, id=session;
     if (tap==='off'||!volume) {
@@ -290,17 +302,18 @@ retoon.screen(el => {
       refresh();
     },600);
   });
-  const y=h-184;
-  text(tr('Thema','Theme'),left,y+12,108,'body','muted');
-  const size=Math.floor((w-156)/4);
+  const y=h-208;
+  el.box({x:8,y:y-12,w:w-16,h:136,bg:'card',radius:14});
+  text(tr('Thema','Theme'),left,y+10,92,'head');
+  const size=Math.floor((w-168)/4);
   [['day',tr('Dag','Day')],['night',tr('Nacht','Night')],['auto',tr('Automatisch','Automatic')],['time',tr('Op tijd','By time')]].forEach(([key,label],i)=>
-    button(label,120+i*(size+8),y,size,()=>change('theme_mode',key),key===data.theme_mode?'accent':'card'));
+    button(label,120+i*(size+8),y,size,()=>change('theme_mode',key),key===data.theme_mode?'accent':undefined));
   if(data.theme_mode==='auto')
     text(tr('Volgt de zon via Home Assistant','Follows the sun via Home Assistant'),left,y+70,w-24,'body','muted');
   if(data.theme_mode==='time'){
     const time=(key,label,x)=>{
-      const top=y+60, bw=Math.floor((col-232)/4);
-      text(label,x,top+12,110,'body','muted');
+      const top=y+64, bw=Math.floor((col-244)/4);
+      text(label,x,top+12,121,'body','muted');
       const adjust=delta=>{
         const [hour,minute]=data[key].split(':').map(Number);
         const t=(hour*60+minute+delta+1440)%1440;
@@ -308,10 +321,10 @@ retoon.screen(el => {
       };
       [-60,-5,5,60].forEach((delta,i)=>{
         const value=(delta<0?'−':'+')+(Math.abs(delta)===60?tr('1 u','1 h'):'5 m');
-        const start=i<2?x+112:x+col-2*bw-6;
+        const start=i<2?x+124:x+col-2*bw-6;
         button(value,start+(i%2)*(bw+6),top,bw,()=>adjust(delta));
       });
-      el.text(data[key],{x:x+118+2*bw,y:top+10,w:col-124-4*bw,font:'head',textAlign:'center'});
+      el.text(data[key],{x:x+130+2*bw,y:top+10,w:col-136-4*bw,font:'head',textAlign:'center'});
     };
     time('theme_day_from',tr('Dag vanaf','Day starts'),left);
     time('theme_night_from',tr('Nacht vanaf','Night starts'),right);

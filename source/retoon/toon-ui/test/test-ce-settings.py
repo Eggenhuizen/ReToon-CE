@@ -133,8 +133,8 @@ const el={width:992,height:580,text(s,o){labels.push(s);inkByText[s]=o.color},ci
    if(o.h<48||o.w<48)throw Error('touch target '+s);
    if(rects.some(b=>o.x<b.x+b.w&&b.x<o.x+o.w&&o.y<b.y+b.h&&b.y<o.y+o.h))throw Error('overlap '+s);
    rects.push(o);
-   if(s==='+' && o.x<this.width/2)buttons.delayPlus=fn;
-   if(s==='−' && o.x<this.width/2)buttons.delayMinus=fn;
+   if(s==='+' && o.x<564)buttons.delayPlus=fn;
+   if(s==='−' && o.x<564)buttons.delayMinus=fn;
  }
  buttons[s]=fn;
 }};
@@ -159,6 +159,8 @@ readings={thermostat:{state:'heat',attributes:{current_temperature:22.28,tempera
           modulation:{value:0},flame:{state:'on'},boiler_fault:{state:'on'},fault_code:{state:'42'}};
 draw();
 if(!['22.28°','22.0°','48.5%','Heating','1.6 bar','63.2°','0%','Active','Code 42'].every(t=>labels.includes(t)))throw Error('measurements');
+delete readings.water_pressure; draw();
+if(!labels.includes('Not reported')||labels.includes('0.0 bar'))throw Error('pressure absent');
 readings.boiler_fault.state='off';draw();
 if(!labels.includes('None')||labels.includes('Code 42'))throw Error('fault cleared');
 for (const state of ['unavailable','On/off','Detecting']){
