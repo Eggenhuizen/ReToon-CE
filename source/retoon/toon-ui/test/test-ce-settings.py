@@ -133,8 +133,11 @@ const el={width:992,height:580,text(s,o){labels.push(s);inkByText[s]=o.color},ci
    if(o.h<48||o.w<48)throw Error('touch target '+s);
    if(rects.some(b=>o.x<b.x+b.w&&b.x<o.x+o.w&&o.y<b.y+b.h&&b.y<o.y+o.h))throw Error('overlap '+s);
    rects.push(o);
-   if(s==='+' && o.x<564)buttons.delayPlus=fn;
-   if(s==='−' && o.x<564)buttons.delayMinus=fn;
+   if(o.y===this.height-144){
+     if(!['−','+'].includes(s))throw Error('time label');
+     buttons[(o.x<this.width/2?'day':'night')+s]=fn;
+   } else if(s==='+' && o.x<564)buttons.delayPlus=fn;
+   else if(s==='−' && o.x<564)buttons.delayMinus=fn;
  }
  buttons[s]=fn;
 }};
@@ -184,9 +187,14 @@ current.result=1;draw();buttons['By time']();buttons.Save();
 if(calls.pop().join()!=='screen,||||||||,80,80,10,10,time,0,07:00,20:00')throw Error('time');
 current.result=1;draw();buttons['By time']();draw();
 if(!labels.includes('07:00')||!labels.includes('20:00'))throw Error('schedule');
-data.theme_night_from='23:55';buttons['+5 m']();draw();
-if(!labels.includes('00:00'))throw Error('midnight');
-buttons['−1 h']();draw();if(!labels.includes('23:00'))throw Error('hour');
+buttons['day+']();draw();
+if(data.theme_day_from!=='07:30'||data.theme_night_from!=='20:00')throw Error('day step');
+buttons['day−']();draw();
+data.theme_night_from='23:30';buttons['night+']();draw();
+if(!labels.includes('00:00')||data.theme_day_from!=='07:00')throw Error('midnight');
+buttons['night−']();draw();if(!labels.includes('23:30'))throw Error('previous day');
+data.theme_night_from='23:55';buttons['night+']();draw();
+if(!labels.includes('00:25'))throw Error('custom start');
 data.theme_night_from='07:00';buttons.Save();if(pending||!message)throw Error('equal');
 buttons.delayPlus();draw();if(!labels.includes('5 s'))throw Error('dim');
 buttons.delayMinus();draw();if(!labels.includes('Never'))throw Error('never');

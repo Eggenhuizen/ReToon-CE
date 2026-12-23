@@ -312,19 +312,16 @@ retoon.screen(el => {
     text(tr('Volgt de zon via Home Assistant','Follows the sun via Home Assistant'),left,y+70,w-24,'body','muted');
   if(data.theme_mode==='time'){
     const time=(key,label,x)=>{
-      const top=y+64, bw=Math.floor((col-244)/4);
+      const top=y+64, start=x+col-272;
       text(label,x,top+12,121,'body','muted');
       const adjust=delta=>{
         const [hour,minute]=data[key].split(':').map(Number);
         const t=(hour*60+minute+delta+1440)%1440;
         change(key,[Math.floor(t/60),t%60].map(n=>String(n).padStart(2,'0')).join(':'));
       };
-      [-60,-5,5,60].forEach((delta,i)=>{
-        const value=(delta<0?'−':'+')+(Math.abs(delta)===60?tr('1 u','1 h'):'5 m');
-        const start=i<2?x+124:x+col-2*bw-6;
-        button(value,start+(i%2)*(bw+6),top,bw,()=>adjust(delta));
-      });
-      el.text(data[key],{x:x+130+2*bw,y:top+10,w:col-136-4*bw,font:'head',textAlign:'center'});
+      button('−',start,top,72,()=>adjust(-30));
+      centered(data[key],start+72,top+10,128,'head','text');
+      button('+',start+200,top,72,()=>adjust(30));
     };
     time('theme_day_from',tr('Dag vanaf','Day starts'),left);
     time('theme_night_from',tr('Nacht vanaf','Night starts'),right);
