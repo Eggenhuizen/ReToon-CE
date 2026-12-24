@@ -550,6 +550,8 @@ JSON
 		sleep_off off_from off_to
 	new_font=$(val "$DIR/ui.conf" dashboard_font)
 	if [ "${old_font:-inter}" != "${new_font:-inter}" ]; then
+		# CE 2026-12-24: the new UI must not inherit the settings lock.
+		exec 9>&-
 		(/etc/init.d/S50toon-ui restart >/dev/null 2>&1 &)
 	fi
 	ok
