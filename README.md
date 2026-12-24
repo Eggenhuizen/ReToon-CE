@@ -7,7 +7,7 @@ ReToon CE is an independent edition of [ReToon](https://github.com/ToonSoftwareC
 | Version | Base firmware | Status |
 | --- | --- | --- |
 | [CE 2.0](https://github.com/Eggenhuizen/ReToon-CE/releases/tag/ce-2.0) | ReToon 1.118 | Stable release |
-| [CE 2.1-rc2](#screenshots) | ReToon 1.119 | Release candidate frozen for a seven-day test on Toon 2 |
+| [CE 2.1-rc3](#versions-and-updates) | ReToon 1.119 | Release candidate frozen for a seven-day test on Toon 2 |
 
 ## Thank you, Igor
 
@@ -205,9 +205,15 @@ Install the optional apps under **Apps → Available**. For schedule editing, gr
 
 ## Versions and updates
 
-### 2.1-rc2 · Release candidate · ReToon 1.119
+### 2.1-rc3 · Release candidate · ReToon 1.119
 
-The [tested build](https://github.com/Eggenhuizen/ReToon-CE/commit/11e5990b83c6d25edc4767f088a02166a441b1ab) is frozen for a seven-day stability check from 24 to 31 December 2026. A sample every five minutes tracks service restarts, memory, load, storage and boiler connectivity. Release approval follows a separate review of the results.
+After a font change, the web admin now releases the settings lock before restarting the display. This lets you save further changes to your theme and other display settings. Concurrent writes remain protected.
+
+All 33 automated checks passed. On Toon 2, two successive saves succeeded using a temporary configuration and a simulated display process. After installation, the settings lock was available and the original settings were unchanged. The gallery still shows rc2 because the layout is unchanged.
+
+The rc2 observation period ended early after the font issue. A separate seven-day check of rc3 runs from 24 to 31 December 2026 with samples every five minutes. CE 2.0 remains Stable pending review.
+
+### 2.1-rc2 · ReToon 1.119
 
 - CE Settings 1.0.19 combines display and audio controls on one page. Adjust day and night start times in 30-minute steps using the right-aligned controls.
 - The new read-only Boiler page shows connection and burner status alongside available measurements. Unsupported readings such as central heating pressure are marked as unavailable.
