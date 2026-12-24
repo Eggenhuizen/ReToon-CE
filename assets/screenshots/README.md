@@ -1,6 +1,6 @@
-## ReToon CE 2.1-rc2 · CE Settings 1.0.19
+## ReToon CE 2.1-rc2 · Toon 2
 
-See the [local previews with sample data](../../README.md#screenshots).
+[See the five night-theme captures](../../README.md#screenshots). Home and dimmed Home show the same dashboard. The CE Settings overview, combined display and sound page and boiler page show CE Settings 1.0.19. These are device captures at 1024 × 600. The physical backlight effect is excluded.
 
 ## ReToon CE 2.0 · Toon 2
 

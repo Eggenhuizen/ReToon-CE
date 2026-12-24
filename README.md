@@ -4,6 +4,11 @@ ReToon CE is an independent edition of [ReToon](https://github.com/ToonSoftwareC
 
 [Install or recover a Toon 2](INSTALL.md) · [Screenshots](#screenshots) · [Read the release notes for ReToon CE 2.0](#retoon-ce-20-release-notes)
 
+| Version | Base firmware | Status |
+| --- | --- | --- |
+| [CE 2.0](https://github.com/Eggenhuizen/ReToon-CE/releases/tag/ce-2.0) | ReToon 1.118 | Stable release |
+| [CE 2.1-rc2](#screenshots) | ReToon 1.119 | Release candidate frozen for a seven-day test on Toon 2 |
+
 ## Thank you, Igor
 
 This project exists thanks to [Igor](https://github.com/IgorYbema) and everyone at [ToonSoftwareCollective](https://github.com/ToonSoftwareCollective). They gave the Toon a second life and made the software open enough for others to build on. We particularly appreciate the care Igor takes with real hardware. He tested our [Classic thermostat layout fix](https://github.com/ToonSoftwareCollective/ReToon-images/pull/37) and [navigation settings](https://github.com/ToonSoftwareCollective/ReToon-images/pull/38) on both generations of the Toon. Those changes shipped in ReToon 1.109 and 1.110.
@@ -12,13 +17,19 @@ We share the same foundation and have different priorities for the display. We w
 
 ## Screenshots
 
-### CE Settings 1.0.19 · 2.1-rc2
+### CE 2.1-rc2 · Toon 2
 
-Local previews with sample data. Colours depend on the selected theme.
+These captures show the night theme on a Toon 2. Select an image for the full 1024 × 600 view. The dimmed capture shows the layout only. Physical backlight brightness is not captured.
 
-| Settings | Display and sound | Boiler |
+| Home | Dimmed Home |
+| --- | --- |
+| [![Home with clock, Classic thermostat and quick controls](assets/screenshots/home-rc2.png)](assets/screenshots/home-rc2.png) | [![Dimmed Home with fixed shortcuts and hidden controls](assets/screenshots/dim-rc2.png)](assets/screenshots/dim-rc2.png) |
+
+Open the grid at the bottom right to reach **CE Settings 1.0.19**. Choose **Scherm en geluid** at the top right for brightness, dimming, theme timing and sound. Choose **Ketel** at the bottom centre for read-only boiler information. **Niet gemeld** means the boiler did not report a value.
+
+| CE Settings | Display and sound | Boiler |
 | --- | --- | --- |
-| [![CE Settings overview with six tiles](assets/screenshots/settings-rc2.png)](assets/screenshots/settings-rc2.png) | [![Display and audio settings with day and night controls](assets/screenshots/display-sound-rc2.png)](assets/screenshots/display-sound-rc2.png) | [![Boiler connection, burner and sample measurements](assets/screenshots/boiler-rc2.png)](assets/screenshots/boiler-rc2.png) |
+| [![Six settings tiles with the new boiler shortcut](assets/screenshots/settings-rc2.png)](assets/screenshots/settings-rc2.png) | [![Day and night brightness, theme schedule, volume and tap sound](assets/screenshots/display-sound-rc2.png)](assets/screenshots/display-sound-rc2.png) | [![OpenTherm connection, burner and water temperatures with pressure unavailable](assets/screenshots/boiler-rc2.png)](assets/screenshots/boiler-rc2.png) |
 
 ### Stable 2.0
 
@@ -194,7 +205,9 @@ Install the optional apps under **Apps → Available**. For schedule editing, gr
 
 ## Versions and updates
 
-### 2.1-rc2 · Development · ReToon 1.119 · tested on Toon 2
+### 2.1-rc2 · Release candidate · ReToon 1.119
+
+The [tested build](https://github.com/Eggenhuizen/ReToon-CE/commit/11e5990b83c6d25edc4767f088a02166a441b1ab) is frozen for a seven-day stability check from 24 to 31 December 2026. A sample every five minutes tracks service restarts, memory, load, storage and boiler connectivity. Release approval follows a separate review of the results.
 
 - CE Settings 1.0.19 combines display and audio controls on one page. Adjust day and night start times in 30-minute steps using the right-aligned controls.
 - The new read-only Boiler page shows connection and burner status alongside available measurements. Unsupported readings such as central heating pressure are marked as unavailable.
