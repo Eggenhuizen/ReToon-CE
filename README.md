@@ -7,7 +7,7 @@ ReToon CE is an independent edition of [ReToon](https://github.com/ToonSoftwareC
 | Version | Base firmware | Status |
 | --- | --- | --- |
 | [CE 2.0](https://github.com/Eggenhuizen/ReToon-CE/releases/tag/ce-2.0) | ReToon 1.118 | Stable release |
-| [CE 2.1-rc3](#versions-and-updates) | ReToon 1.119 | Release candidate frozen for a seven-day test on Toon 2 |
+| [CE 2.1-rc4](#versions-and-updates) | ReToon 1.119 | Release candidate frozen for a seven-day test on Toon 2 |
 
 ## Thank you, Igor
 
@@ -205,13 +205,23 @@ Install the optional apps under **Apps → Available**. For schedule editing, gr
 
 ## Versions and updates
 
-### 2.1-rc3 · Release candidate · ReToon 1.119
+### 2.1-rc4 · Release candidate · ReToon 1.119
+
+Install **CE Seasons 1.0.0** from **Apps → Available**. In **Apps → Installed → CE Seasons**, select holidays and save. No dashboard card is needed. The app uses the local date and follows the display theme. Static artwork on Home and dimmed Home leaves the navigation bar and touch controls available.
+
+All twelve holidays start enabled. The calendar includes Valentine’s Day, Good Friday, Easter Sunday and Monday, King’s Day (26 April if the 27th is Sunday), Liberation Day, Ascension Day, both days of Pentecost, Halloween, St Martin’s Day, Sinterklaas (5 December), Christmas (25–26 December) and New Year (31 December and 1 January). A fixed holiday takes priority if two dates coincide.
+
+All 34 automated checks passed. On a Toon 2, the Christmas artwork appeared on Home and dimmed Home, disappeared when disabled and returned after re-enabling it. The other dates were checked in software. Toon 1 has not been tested.
+
+The rc3 observation period ended early. The separate rc4 stability check runs from 25 December 2026 to 1 January 2027. CE 2.0 remains Stable pending review.
+
+### 2.1-rc3 · ReToon 1.119
 
 After a font change, the web admin now releases the settings lock before restarting the display. This lets you save further changes to your theme and other display settings. Concurrent writes remain protected.
 
 All 33 automated checks passed. On Toon 2, two successive saves succeeded using a temporary configuration and a simulated display process. After installation, the settings lock was available and the original settings were unchanged. The gallery still shows rc2 because the layout is unchanged.
 
-The rc2 observation period ended early after the font issue. A separate seven-day check of rc3 runs from 24 to 31 December 2026 with samples every five minutes. CE 2.0 remains Stable pending review.
+The rc2 observation period ended early after the font issue. The rc3 check was superseded by rc4. CE 2.0 remains Stable pending review.
 
 ### 2.1-rc2 · ReToon 1.119
 
