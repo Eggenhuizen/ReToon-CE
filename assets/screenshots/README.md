@@ -1,5 +1,7 @@
 ## CE Seasons 1.0.0 · ReToon CE 2.1-rc4
 
+[CE Seasons Gallery · 12 holidays, day and night](seasons/README.md) · Local design previews
+
 [Christmas on Home](seasons-home-rc4.png) · [Dimmed Home](seasons-dim-rc4.png) · [Holiday switches](seasons-options-rc4.png)
 
 Both Home images were captured on Toon 2. The settings preview was rendered locally from the rc4 web admin with the default choices. The [release notes](../../RELEASE-2.1.md) describe the checks and supported holidays.

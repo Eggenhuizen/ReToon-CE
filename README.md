@@ -19,6 +19,8 @@ We share the same foundation and have different priorities for the display. We w
 
 ### CE Seasons · 2.1-rc4 · Toon 2
 
+[CE Seasons Gallery · Compare all 12 holidays in day and night themes](assets/screenshots/seasons/README.md) · 24 local design previews
+
 Christmas on the same Toon 2, awake and dimmed. The artwork follows the local date and theme. The dimmed capture shows the grayscale setting, without the physical backlight effect. Select an image for a full-size view.
 
 | Home · Christmas | Dimmed Home · Christmas |

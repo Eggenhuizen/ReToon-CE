@@ -42,6 +42,10 @@ The new read-only **Boiler** tile shows the connection, burner, central heating 
 
 **Upgrading from 2.0** requires the matching ReToon 1.119 firmware. Back up your configuration first. The CE display package alone cannot update the base firmware.
 
+## CE Seasons Gallery
+
+[Alle 12 feestdagen bij dag en nacht · All 12 holidays by day and night](assets/screenshots/seasons/README.md) · 24 lokale ontwerpen / local design previews
+
 ## CE Seasons · Toon 2 · 2.1-rc4
 
 | Start · Home | Dimstand · Dimmed Home |
