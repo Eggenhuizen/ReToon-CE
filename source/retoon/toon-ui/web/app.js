@@ -369,6 +369,8 @@ function move(arr, i, d) {
 const iconBtn = (txt, title, fn, cls = '') => el('button', { className: 'icon ' + cls, textContent: txt, title,
   onclick: ev => { ev.stopPropagation(); fn(); render(); dirty(); } });
 
+// CE 2026-12-25: Seasons is managed from Apps, never added as a card.
+const SEASONS_APP = 'retoon-seasons';
 const SETTINGS_APP = 'retoon-settings';
 const TEMPERATURE_APP = 'retoon-temperature';
 
@@ -1050,7 +1052,7 @@ function editCard(cards, index, at) {
       }
       if (c.type === 'custom:retoon-app') {
         const sel = el('select', {}, el('option', { value: '', textContent: 'Choose…' }),
-          apps.map(a => el('option', { value: a.dir, textContent: a.manifest.name || a.dir, selected: c.app === a.dir })));
+          apps.filter(a => a.dir !== SEASONS_APP).map(a => el('option', { value: a.dir, textContent: a.manifest.name || a.dir, selected: c.app === a.dir })));
         sel.onchange = () => { if (sel.value) c.app = sel.value; else delete c.app; draw(); };
         kids.push(el('label', { textContent: 'App' }, sel));
         const hide = el('input', { type: 'checkbox', name: 'hide_expand_icon', checked: c.hide_expand_icon === true });
@@ -1160,11 +1162,9 @@ function editCard(cards, index, at) {
     if (c.type === 'custom:retoon-app' && !c.app) return alert('Choose an app first.');
     if (c.type === 'custom:retoon-app' && cardInputs) {
       const out = {};
-      for (const [k, get] of Object.entries(cardInputs)) {
-        const v = get();
-        if (typeof v === 'number' && isNaN(v)) return alert(T`${k}: not a number`);
-        out[k] = v;
-      }
+      for (const [k, get] of Object.entries(cardInputs)) out[k] = get();
+      const bad = badNumber(out);
+      if (bad) return alert(T`${bad}: not a number`);
       c.settings = out;
     }
     if (c.type !== 'tile') {
@@ -2612,7 +2612,7 @@ $('#reset-dash').onclick = async () => {
 
 async function loadStatus() {
   const s = await (await api('status')).json();
-  const rows = [['ReToon CE', s.version ? '2.0 (ReToon ' + s.version + ')' : 'own build'], ['Name', s.hostname], ['Address', s.ip], ['WiFi signal', s.wifi_signal ? `${s.wifi_signal} dBm` : '-'],
+  const rows = [['ReToon CE', s.version ? '2.1-rc4 (ReToon ' + s.version + ')' : 'own build'], ['Name', s.hostname], ['Address', s.ip], ['WiFi signal', s.wifi_signal ? `${s.wifi_signal} dBm` : '-'],
     ['Home Assistant', s.ha || '-'], ['MQTT', s.mqtt || '-'], ['Installation', s.boiler_link === 'ok' ? `${s.boiler_mode} — ${s.boiler_message}` : (s.boiler_message || 'not found')],
     ['Room', `${s.temperature} °C` + (s.humidity ? `, ${s.humidity} %` : '')], ['Running for', T`${Math.floor(s.uptime / 3600)} h ${Math.floor(s.uptime % 3600 / 60)} min`],
     ['System', s.system]];
@@ -2763,12 +2763,59 @@ function locationSetting(s, v, inputs) {
       el('button', { type: 'button', textContent: "This device's location", onclick: browser })));
 }
 
-function settingRow(s, v, inputs) {
+/* a "list" setting (level 19): its fields as a small form per entry, which the
+   user adds and removes; the value is a list of { <field>: value }. Fields may
+   be any setting but a list of their own; showIf looks at the entry's fields
+   first, then at the settings around it. */
+function listSetting(s, v, inputs, other) {
+  const fields = (Array.isArray(s.fields) ? s.fields : []).filter(f => f && f.key && !['list', 'entities', 'section'].includes(f.type));
+  const max = s.max > 0 ? s.max : 50, rows = [];
+  const box = el('div', { className: 'app-list' });
+  const add = el('button', { type: 'button', textContent: s.addLabel || 'Add' });
+  const title = r => {
+    const name = s.itemLabel && r.inputs[s.itemLabel] ? String(r.inputs[s.itemLabel]() || '') : '';
+    return name || T`Item ${rows.indexOf(r) + 1}`;
+  };
+  const show = () => {
+    for (const r of rows) r.name.textContent = title(r);
+    add.disabled = rows.length >= max;
+  };
+  const addRow = (vals, open) => {
+    const r = { inputs: {}, name: el('span', { translate: false }) };
+    const form = settingsForm(fields, f => f.key in vals ? vals[f.key] : f.default, r.inputs, other);
+    r.node = el('details', { className: 'app-item', open }, el('summary', {}, r.name), form,
+      el('button', { type: 'button', className: 'danger', textContent: 'Remove',
+        onclick: () => { rows.splice(rows.indexOf(r), 1); r.node.remove(); show(); } }));
+    for (const ev of ['input', 'change', 'click']) form.addEventListener(ev, () => setTimeout(show));
+    rows.push(r);
+    box.append(r.node);
+  };
+  for (const x of (Array.isArray(v) ? v : []).slice(0, max)) if (x && typeof x === 'object') addRow(x, false);
+  add.onclick = () => { if (rows.length < max) { addRow({}, true); show(); } };
+  show();
+  inputs[s.key] = () => rows.map(r => Object.fromEntries(Object.entries(r.inputs).map(([k, get]) => [k, get()])));
+  return el('div', {}, el('label', { textContent: s.label || s.key }), box, add);
+}
+
+/* the first number field without a number in the values of a form */
+function badNumber(out) {
+  for (const [k, v] of Object.entries(out)) {
+    if (typeof v === 'number' && isNaN(v)) return k;
+    if (Array.isArray(v)) for (const x of v) {
+      const b = x && typeof x === 'object' ? badNumber(x) : '';
+      if (b) return `${k}: ${b}`;
+    }
+  }
+  return '';
+}
+
+function settingRow(s, v, inputs, other) {
   /* "units": only entities whose state is in one of these units */
   const unitOk = Array.isArray(s.units) && s.units.length ?
     e => s.units.includes((e.state || '').split(' ').slice(1).join(' ')) : undefined;
   let inp;
   if (s.type === 'location') return locationSetting(s, v, inputs);
+  if (s.type === 'list') return listSetting(s, v, inputs, other);
   if (s.type === 'entity') {
     let cur = typeof v === 'string' ? v : '';
     inputs[s.key] = () => cur;
@@ -2833,6 +2880,7 @@ function settingRow(s, v, inputs) {
    Watch the returned box for changes: update() hides and shows again. */
 function settingsForm(list, valueOf, inputs, other = () => undefined) {
   const box = el('div', { className: 'app-settings' }), conds = [];
+  const val = k => k in inputs ? inputs[k]() : other(k);
   let group = null;
   for (const s of Array.isArray(list) ? list : []) {
     if (!s || typeof s !== 'object') continue;
@@ -2843,16 +2891,18 @@ function settingsForm(list, valueOf, inputs, other = () => undefined) {
       continue;
     }
     if (!s.key) continue;
-    const row = settingRow(s, valueOf(s), inputs);
+    const row = settingRow(s, valueOf(s), inputs, val);
     (group || box).append(row);
     if (s.showIf) conds.push([row, s.showIf]);
   }
-  const val = k => k in inputs ? inputs[k]() : other(k);
   const update = () => {
     for (const [node, cond] of conds)
       node.hidden = !(cond && typeof cond === 'object' && Object.entries(cond).every(([k, want]) =>
         (Array.isArray(want) ? want : [want]).some(w => String(w) === String(val(k)))));
+    /* the entries of a list: their fields can depend on the settings here */
+    for (const f of box.querySelectorAll('.app-settings')) f.update();
   };
+  box.update = update;
   for (const ev of ['input', 'change', 'click']) box.addEventListener(ev, () => setTimeout(update));
   update();
   return box;
@@ -2892,7 +2942,14 @@ async function drawApps() {
   const available = !apps.some(a => a.dir === TEMPERATURE_APP);
   const local = $('#ce-available');
   const offerSettings = !apps.some(a => a.dir === SETTINGS_APP);
+  const offerSeasons = !apps.some(a => a.dir === SEASONS_APP);
   local.replaceChildren();
+  if (offerSeasons) {
+    const install = el('button', { type: 'button', className: 'primary', textContent: 'Install' });
+    install.onclick = appAction('install', SEASONS_APP, 'CE Seasons', install);
+    local.append(el('div', { className: 'card' }, el('h2', { textContent: 'CE Seasons' }),
+      el('p', { className: 'hint', textContent: 'Automatische versiering op Start voor twaalf feestdagen. Kies per feestdag wat je wilt zien.' }), install));
+  }
   if (offerSettings) {
     const install = el('button', { type: 'button', className: 'primary', textContent: 'Install' });
     install.onclick = appAction('install', SETTINGS_APP, 'CE Settings', install);
@@ -2946,11 +3003,9 @@ async function drawApps() {
     form.onsubmit = async ev => {
       ev.preventDefault();
       const out = {};
-      for (const [k, get] of Object.entries(inputs)) {
-        const v = get();
-        if (typeof v === 'number' && isNaN(v)) return say(T`${k}: not a number`, 'bad');
-        out[k] = v;
-      }
+      for (const [k, get] of Object.entries(inputs)) out[k] = get();
+      const bad = badNumber(out);
+      if (bad) return say(T`${bad}: not a number`, 'bad');
       try { await api(`apps/${a.dir}/settings`, JSON.stringify(out)); say('Saved', 'ok'); } catch (e) { fail(e); }
     };
     return form;
@@ -2961,7 +3016,7 @@ async function drawApps() {
   const got = await cat;
   if (run !== appsDraw) return;
   const offered = {}, level = got.api || 1;
-  for (const c of (got.index || {}).apps || []) if (c.id !== SETTINGS_APP && c.id !== TEMPERATURE_APP) offered[c.id] = c;
+  for (const c of (got.index || {}).apps || []) if (c.id !== SEASONS_APP && c.id !== SETTINGS_APP && c.id !== TEMPERATURE_APP) offered[c.id] = c;
   for (const [id, { manage, name, version }] of Object.entries(manages)) {
     const c = offered[id];
     if (!c || cmpVersion(c.version, version) <= 0) continue;
@@ -2971,10 +3026,10 @@ async function drawApps() {
     manage.prepend(b);
   }
   const more = Object.values(offered).filter(c => !apps.some(a => a.dir === c.id));
-  apCount('available', more.length + Number(available) + Number(offerSettings));
+  apCount('available', more.length + Number(available) + Number(offerSettings) + Number(offerSeasons));
   $('#catalogue').dataset.done = '1';
   const hint = got.error ? got.error :
-    !available && !offerSettings && !more.length ? 'Every app in the catalogue is installed.' : '';
+    !available && !offerSettings && !offerSeasons && !more.length ? 'Every app in the catalogue is installed.' : '';
   $('#catalogue').replaceChildren(hint ? el('p', { className: 'hint', textContent: hint }) : '', ...more.map(c => {
     const b = el('button', { className: 'primary', type: 'button', textContent: 'Install' });
     if (c.api > level) Object.assign(b, { disabled: true, textContent: 'Needs a newer ReToon' });

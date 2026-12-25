@@ -799,8 +799,10 @@ static void do_tap(struct card *c)
 		domain_of(c->ent, domain, sizeof(domain));
 	if (action && !strcmp(action, "none"))
 		return;
-	if (action && !strcmp(action, "more-info") && group_open(c))
+	if (action && !strcmp(action, "more-info")) {
+		group_open(c);	/* only a group has something to show here */
 		return;
+	}
 	if (action && !strcmp(action, "navigate")) {
 		const char *path = jstr(ta, "navigation_path"), *last;
 		int i = 0;
@@ -845,6 +847,9 @@ static void do_tap(struct card *c)
 		ha_call(d, strchr(svc, '.') + 1, ent, data ? cJSON_Duplicate(data, 1) : NULL);
 		return;
 	}
+	/* url, assist...: not on the Toon, and certainly no reason to switch */
+	if (action && strcmp(action, "toggle"))
+		return;
 	/* a group that a tap would not switch: its members */
 	if (!action && !switchable(domain) && strcmp(domain, "media_player") && group_open(c))
 		return;
@@ -3932,6 +3937,28 @@ static void on_moon(lv_event_t *ev)
 	dim_now();
 }
 
+/* one app card that fills a page without the bar (or the dimmed page): it
+   gets the whole screen, without the page's margins */
+static bool full_app(lv_obj_t *page, cJSON *view)
+{
+	cJSON *list = cJSON_GetObjectItemCaseSensitive(view, "cards"), *c = cJSON_GetArrayItem(list, 0);
+	cJSON *pos = cJSON_GetObjectItemCaseSensitive(c, "position");
+	lv_obj_t *o;
+
+	if (page_rows != DIM_ROWS || cJSON_GetArraySize(list) != 1 || !is_type(c, "custom:retoon-app") ||
+	    pos_int(pos, "x", 0, GRID_COLS, 0) || pos_int(pos, "y", 0, MAX_ROWS, 0) ||
+	    pos_int(pos, "w", 0, GRID_COLS, 0) != GRID_COLS || pos_int(pos, "h", 0, 16, 0) < DIM_ROWS)
+		return false;
+	lv_obj_set_style_pad_all(page, 0, 0);
+	o = make_card(page, c, SCREEN_W);
+	if (o) {
+		apps_card_full(o);
+		lv_obj_set_size(o, SCREEN_W, SCREEN_H);
+		lv_obj_set_pos(o, 0, 0);
+	}
+	return true;
+}
+
 static void build_grid(lv_obj_t *page, cJSON *view)
 {
 	cJSON *c;
@@ -3939,6 +3966,8 @@ static void build_grid(lv_obj_t *page, cJSON *view)
 	bool corner = nviews == 1 && page == views[0];
 
 	lv_obj_set_layout(page, LV_LAYOUT_NONE);
+	if (full_app(page, view))
+		return;
 	cJSON_ArrayForEach(c, cJSON_GetObjectItemCaseSensitive(view, "cards")) {
 		cJSON *pos = cJSON_GetObjectItemCaseSensitive(c, "position");
 		int x = pos_int(pos, "x", 0, GRID_COLS - 1, 0);
@@ -4890,6 +4919,11 @@ void dash_load(void)
 		}
 		recording = false;
 		page_rows = FIT_ROWS;
+	}
+	/* CE 2026-12-25: keep the artwork inside Home and above the bar. */
+	if (nviews && !nobar[0]) {
+		apps_seasons(views[0], SCREEN_H - BAR_H);
+		if (dimpage) apps_seasons(dimpage, SCREEN_H - BAR_H);
 	}
 	layout_navigation(secondary_count);
 	pages_status(list);

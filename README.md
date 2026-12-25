@@ -2,7 +2,12 @@
 
 ReToon CE is an independent edition of [ReToon](https://github.com/ToonSoftwareCollective/ReToon-images) for Toon thermostats. It lets you edit heating presets and the weekly schedule on the wall display and keep your most-used pages within one tap.
 
-[Install or recover a Toon 2](INSTALL.md) · [Screenshots](#screenshots) · [Read the release notes for ReToon CE 2.0](#retoon-ce-20-release-notes)
+[Install or recover a Toon 2](INSTALL.md) · [Screenshots](#screenshots) · [2.1 release notes](RELEASE-2.1.md) · [Read the release notes for ReToon CE 2.0](#retoon-ce-20-release-notes)
+
+| Version | Base firmware | Status |
+| --- | --- | --- |
+| [CE 2.0](https://github.com/Eggenhuizen/ReToon-CE/releases/tag/ce-2.0) | ReToon 1.118 | Stable release |
+| [CE 2.1-rc4](#versions-and-updates) | ReToon 1.119 | Release candidate frozen for a seven-day test on Toon 2 |
 
 ## Thank you, Igor
 
@@ -11,6 +16,41 @@ This project exists thanks to [Igor](https://github.com/IgorYbema) and everyone 
 We share the same foundation and have different priorities for the display. We want someone standing at the thermostat to be able to change tomorrow’s heating schedule without reaching for a phone and thus making the display more standalone with the core features enabling this hence with the benefits of ReToon. CE gives us a place to explore that direction and take responsibility for maintaining it. We continue to follow official releases. The CE maintainers handle CE releases, support and design decisions independently.
 
 ## Screenshots
+
+### CE Seasons · 2.1-rc4 · Toon 2
+
+[CE Seasons Gallery · Compare all 12 holidays in day and night themes](assets/screenshots/seasons/README.md) · 24 local design previews
+
+Christmas on the same Toon 2, awake and dimmed. The artwork follows the local date and theme. The dimmed capture shows the grayscale setting, without the physical backlight effect. Select an image for a full-size view.
+
+| Home · Christmas | Dimmed Home · Christmas |
+| --- | --- |
+| [![Christmas branches and baubles around the clock and thermostat](assets/screenshots/seasons-home-rc4.png)](assets/screenshots/seasons-home-rc4.png) | [![Grayscale Christmas decorations on dimmed Home with fixed shortcuts visible](assets/screenshots/seasons-dim-rc4.png)](assets/screenshots/seasons-dim-rc4.png) |
+
+Install **CE Seasons** from **Apps → Available** in the web admin. Open **Apps → Installed → CE Seasons**, select the holidays you want and choose **Save**. All twelve are enabled by default. You can leave the dashboard layout as it is.
+
+<details>
+<summary>Show the twelve holiday switches · local web admin preview</summary>
+
+[![CE Seasons 1.0.0 settings with all twelve holidays enabled](assets/screenshots/seasons-options-rc4.png)](assets/screenshots/seasons-options-rc4.png)
+
+</details>
+
+### Earlier 2.1-rc2 captures · Toon 2
+
+These captures show the night theme on a Toon 2. Select an image for the full 1024 × 600 view. The dimmed capture shows the layout only. Physical backlight brightness is not captured.
+
+| Home | Dimmed Home |
+| --- | --- |
+| [![Home with clock, Classic thermostat and quick controls](assets/screenshots/home-rc2.png)](assets/screenshots/home-rc2.png) | [![Dimmed Home with fixed shortcuts and hidden controls](assets/screenshots/dim-rc2.png)](assets/screenshots/dim-rc2.png) |
+
+Open the grid at the bottom right to reach **CE Settings 1.0.19**. Choose **Scherm en geluid** at the top right for brightness, dimming, theme timing and sound. Choose **Ketel** at the bottom centre for read-only boiler information. **Niet gemeld** means the boiler did not report a value.
+
+| CE Settings | Display and sound | Boiler |
+| --- | --- | --- |
+| [![Six settings tiles with the new boiler shortcut](assets/screenshots/settings-rc2.png)](assets/screenshots/settings-rc2.png) | [![Day and night brightness, theme schedule, volume and tap sound](assets/screenshots/display-sound-rc2.png)](assets/screenshots/display-sound-rc2.png) | [![OpenTherm connection, burner and water temperatures with pressure unavailable](assets/screenshots/boiler-rc2.png)](assets/screenshots/boiler-rc2.png) |
+
+### Stable 2.0
 
 Select an image to open it at full size. The display captures show ReToon CE 2.0 on a Toon 2 with Plus Jakarta Sans. The dimmed layout excludes the physical backlight effect. The enlarged setpoint is simulated locally to avoid changing the heating. The camera examples use privacy placeholders.
 
@@ -64,7 +104,8 @@ The web examples use CE 2.0 with sample data and a Home capture from the same To
 | Presets and weekly schedule | The four presets are centered vertically below the shared header. Preset changes save immediately. Tap **Weekly schedule** next to **Close** to edit a switching time. In the weekly schedule, **Presets** occupies the same spot. The program switch is at the bottom right beside the legend. These controls affect your actual heating settings. |
 | Dim now | Tap the moon in the top-right corner of Home to enter the configured dim mode. Tap again to wake. The moon appears on grid dashboards when the top-right cell is free. Night-time screen-off rules still apply. |
 | Fixed shortcuts | In the page editor, choose **Page navigation → Secondary navigation**. Up to five shortcuts stay beside the system icons. Extra shortcuts from imported dashboards appear in the main bar. |
-| CE Settings | Install **CE Settings** under **Apps → Available**. The overview alone is titled **CE Settings**. Each detail page has one heading with its icon on the left. **Close** aligns with the right edge of the tiles. The nine-square grid opens presets, the weekly schedule, sound, WiFi, display settings and system status. Temperature controls require Temperature Manager with permission. **Close** steps back one level. Under **Sound**, use − and + to adjust volume and the arrows to select a tap sound. Tap **Preview** to listen before saving. Under **System**, the load gauges and capacity bars refresh every 30 seconds while visible and resume on wake. Both interfaces show used capacity as a share of the total. Memory use excludes available memory. **Data storage** (**Dataopslag** in Dutch) covers the data partition, including apps, configuration, CE packages and backups. Reserved free blocks do not count as used. The meter excludes other partitions. The numbers stay neutral. Green, orange and red labels indicate normal, elevated and high load. The Guest WiFi QR shortcut stays separate. **WiFi → Info** reveals login details. |
+| CE Seasons (2.1-rc4) | [CE Seasons](source/retoon/toon-ui/ce-apps/retoon-seasons) adds seasonal artwork on Home. Choose individual dates in **Apps → Installed → CE Seasons**. [See the screenshots](#screenshots). |
+| CE Settings | Install **CE Settings** under **Apps → Available**. The overview alone is titled **CE Settings**. Each detail page has one heading with its icon on the left. **Close** aligns with the right edge of the tiles. The nine-square grid opens presets, the weekly schedule, display and sound, WiFi, boiler information and system status. Temperature controls require Temperature Manager with permission. **Close** steps back one level. Under **Display and sound**, use − and + to adjust volume and the arrows to select a tap sound. Tap **Preview** to listen before saving. Under **System**, the load gauges and capacity bars refresh every 30 seconds while visible and resume on wake. Both interfaces show used capacity as a share of the total. Memory use excludes available memory. **Data storage** (**Dataopslag** in Dutch) covers the data partition, including apps, configuration, CE packages and backups. Reserved free blocks do not count as used. The meter excludes other partitions. The numbers stay neutral. Green, orange and red labels indicate normal, elevated and high load. The Guest WiFi QR shortcut stays separate. **WiFi → Info** reveals login details. |
 | Information shortcut | The information toggle under **Screen → Other → Secondary navigation** controls the grid. Without CE Settings it controls the information icon. Hiding the icon does not restrict access. |
 
 ### Web settings
@@ -162,7 +203,7 @@ Thank you to Igor and the ToonSoftwareCollective contributors for bringing the T
 
 ### CE Settings and system health
 
-- The optional **CE Settings** app opens from a nine-square grid. Its six shortcuts lead to presets, the week, sound, WiFi, display settings and system status. Each page has a single heading and icon. **Close** in the upper right returns one level.
+- The optional **CE Settings** app opens from a nine-square grid. Its six shortcuts lead to presets, the week, display and sound, WiFi, boiler information and system status. Each page has a single heading and icon. **Close** in the upper right returns one level.
 - Preview a tap sound at the chosen volume before saving. Adjust brightness and theme on the device. Open **WiFi → Info** from CE Settings. The administration screen reveals login details. The guest WiFi QR shortcut stays separate.
 - On the display and in the browser, gauges show 1, 5 and 15 minute load averages. Green, amber and red status words accompany neutral readings. Memory and storage bars show **used** capacity, totals and percentages. The display centers the three gauges and both usage bars as a group. Readings refresh every 30 seconds while visible.
 - In the web overview, tap the information buttons to see the ten largest processes by resident memory or the largest items on the data partition. These lists load on request and omit command lines and file contents.
@@ -183,6 +224,41 @@ Install the optional apps under **Apps → Available**. For schedule editing, gr
 [English release notes](source/ReToon-CE-2.0.md) · [Nederlandse release notes](source/ReToon-CE-2.0-NL.md)
 
 ## Versions and updates
+
+### 2.1-rc4 · Release candidate · ReToon 1.119
+
+[Release notes in Dutch and English](RELEASE-2.1.md) · [CE Seasons screenshots](#screenshots)
+
+Install **CE Seasons 1.0.0** from **Apps → Available**. In **Apps → Installed → CE Seasons**, select holidays and save. No dashboard card is needed. The app uses the local date and follows the display theme. Static artwork on Home and dimmed Home leaves the navigation bar and touch controls available.
+
+All twelve holidays start enabled. The calendar includes Valentine’s Day, Good Friday, Easter Sunday and Monday, King’s Day (26 April if the 27th is Sunday), Liberation Day, Ascension Day, both days of Pentecost, Halloween, St Martin’s Day, Sinterklaas (5 December), Christmas (25–26 December) and New Year (31 December and 1 January). A fixed holiday takes priority if two dates coincide.
+
+All 34 automated checks passed. On a Toon 2, the Christmas artwork appeared on Home and dimmed Home, disappeared when disabled and returned after re-enabling it. The other dates were checked in software. Toon 1 has not been tested.
+
+The rc3 observation period ended early. The separate rc4 stability check runs from 25 December 2026 to 1 January 2027. CE 2.0 remains Stable pending review.
+
+### 2.1-rc3 · ReToon 1.119
+
+After a font change, the web admin now releases the settings lock before restarting the display. This lets you save further changes to your theme and other display settings. Concurrent writes remain protected.
+
+All 33 automated checks passed. On Toon 2, two successive saves succeeded using a temporary configuration and a simulated display process. After installation, the settings lock was available and the original settings were unchanged.
+
+The rc2 observation period ended early after the font issue. The rc3 check was superseded by rc4. CE 2.0 remains Stable pending review.
+
+### 2.1-rc2 · ReToon 1.119
+
+- CE Settings 1.0.19 combines display and audio controls on one page. Adjust day and night start times in 30-minute steps using the right-aligned controls.
+- The new read-only Boiler page shows connection and burner status alongside available measurements. Unsupported readings such as central heating pressure are marked as unavailable.
+- The ARM build passed 33 automated checks. On a Toon 2, we checked the version after a full reboot, opened the boiler overview and adjusted both times before restoring them without saving. Saving was tested in software only. Toon 1 remains untested.
+
+### 2.1-rc1 · Development · ReToon 1.119
+
+This local candidate combines the CE 2.0 feature set with official [ReToon 1.119](https://github.com/ToonSoftwareCollective/ReToon-images/releases/tag/1.119). Stable remains on CE 2.0 with ReToon 1.118. Hardware verification is pending.
+
+- CE Settings 1.0.18 adds a shared dim delay and separate day and night start times to **Display**. Choose **By time**, adjust in one-hour or five-minute steps, then save. The web admin uses the same settings. Equal start times are rejected.
+- The upstream changes cover MQTT reconnects, Home Assistant entity errors, meter history, tile actions, edge-to-edge app pages and repeatable settings at app API level 19.
+- Upgrading from 2.0 also requires the matching 1.119 firmware. The CE display package alone cannot upgrade the base system.
+
 
 ### 2.0 · Stable · 22 December 2026
 

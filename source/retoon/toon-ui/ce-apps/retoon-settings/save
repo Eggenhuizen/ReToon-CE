@@ -24,11 +24,17 @@ sound)
     esac
     keys='^(volume|tap)=' ;;
 screen)
-    test "$#" = 7
+    test "$#" = 10
     file=$dir/ui.conf
     percent "$3" 5; percent "$4" 5; percent "$5" 0; percent "$6" 0
     case "$7" in day|night|auto|time) ;; *) exit 1;; esac
-    keys='^(brightness|night_brightness|dim_level|night_dim_level|theme_mode)=' ;;
+    case "$8" in ''|*[!0-9]*|??????*) exit 1;; esac
+    test "$8" -le 86400 || exit 1
+    for t in "$9" "${10}"; do
+        case "$t" in [01][0-9]:[0-5][0-9]|2[0-3]:[0-5][0-9]) ;; *) exit 1;; esac
+    done
+    [ "$7" != time ] || [ "$9" != "${10}" ] || exit 1
+    keys='^(brightness|night_brightness|dim_level|night_dim_level|theme_mode|dim_after|theme_day_from|theme_night_from)=' ;;
 *) exit 1;;
 esac
 test ! -L "$file"
@@ -43,7 +49,7 @@ actual=$(awk -F= -v group="$1" '
     {v[$1]=$2}
     END {
         if (group=="sound") printf "%s|%s|",v["volume"],v["tap"]
-        else printf "%s|%s|%s|%s|%s|",v["brightness"],v["night_brightness"],v["dim_level"],v["night_dim_level"],v["theme_mode"]
+        else printf "%s|%s|%s|%s|%s|%s|%s|%s|",v["brightness"],v["night_brightness"],v["dim_level"],v["night_dim_level"],v["theme_mode"],v["dim_after"],v["theme_day_from"],v["theme_night_from"]
     }' "$source")
 test "$actual" = "$2" || exit 2
 mount -o remount,rw /mnt/data
@@ -58,7 +64,7 @@ if [ -f "$file" ]; then awk -v keys="$keys" '$0 !~ keys' "$file" > "$tmp"; fi
 if [ "$1" = sound ]; then
     printf 'volume=%s\ntap=%s\n' "$3" "$4" >> "$tmp"
 else
-    printf 'brightness=%s\nnight_brightness=%s\ndim_level=%s\nnight_dim_level=%s\ntheme_mode=%s\n' "$3" "$4" "$5" "$6" "$7" >> "$tmp"
+    printf 'brightness=%s\nnight_brightness=%s\ndim_level=%s\nnight_dim_level=%s\ntheme_mode=%s\ndim_after=%s\ntheme_day_from=%s\ntheme_night_from=%s\n' "$3" "$4" "$5" "$6" "$7" "$8" "$9" "${10}" >> "$tmp"
 fi
 test ! -e /run/toon/update.lock
 test "$before" = "$(snapshot)" || exit 2
