@@ -1,3 +1,9 @@
+## Development web admin
+
+[Brightness](brightness-dev.png) · [CE Seasons settings](seasons-settings-dev.png) · [Day and night preview](seasons-comparison-dev.png)
+
+Captured in a browser using Development web files on a Toon 2 running ReToon 1.119. The dialog shows local examples. The underlying 2.1-rc4 package is unchanged. [How to use these controls](../../README.md#development-web-admin).
+
 ## CE Seasons 1.0.0 · ReToon CE 2.1-rc4
 
 [CE Seasons Gallery · 12 holidays, day and night](seasons/README.md) · Local design previews

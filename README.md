@@ -9,6 +9,8 @@ ReToon CE is an independent edition of [ReToon](https://github.com/ToonSoftwareC
 | [CE 2.0](https://github.com/Eggenhuizen/ReToon-CE/releases/tag/ce-2.0) | ReToon 1.118 | Stable release |
 | [CE 2.1-rc4](#versions-and-updates) | ReToon 1.119 | Release candidate frozen for a seven-day test on Toon 2 |
 
+[Development preview · Holiday previews and dimmed brightness](#development-web-admin)
+
 ## Thank you, Igor
 
 This project exists thanks to [Igor](https://github.com/IgorYbema) and everyone at [ToonSoftwareCollective](https://github.com/ToonSoftwareCollective). They gave the Toon a second life and made the software open enough for others to build on. We particularly appreciate the care Igor takes with real hardware. He tested our [Classic thermostat layout fix](https://github.com/ToonSoftwareCollective/ReToon-images/pull/37) and [navigation settings](https://github.com/ToonSoftwareCollective/ReToon-images/pull/38) on both generations of the Toon. Those changes shipped in ReToon 1.109 and 1.110.
@@ -93,6 +95,22 @@ The web examples use CE 2.0 with sample data and a Home capture from the same To
 | **Screen → Pages → Enlarge** | **Screen → Theme → Colours** |
 | --- | --- |
 | [![Enlarged live view](assets/screenshots/enlarge.png)](assets/screenshots/enlarge.png) | [<img src="assets/screenshots/theme.png" width="480" alt="One table with seven rows of day and night colours and live previews">](assets/screenshots/theme.png) |
+
+### Development web admin
+
+These changes are in Development. Stable 2.0 and the frozen 2.1-rc4 package keep their original web admin. The screenshots below show the Development web files tested separately on a Toon 2.
+
+| Screen → Brightness | Apps → Installed → CE Seasons |
+| --- | --- |
+| [![Day and night brightness with the night theme option above the grayscale setting](assets/screenshots/brightness-dev.png)](assets/screenshots/brightness-dev.png) | [![Twelve holiday switches, each with a separate Preview button](assets/screenshots/seasons-settings-dev.png)](assets/screenshots/seasons-settings-dev.png) |
+
+**Dimmed screen.** Open **Screen → Brightness**, choose **Always night theme while dimmed** and save. This changes the palette while dimmed. Day and night brightness levels still follow the normal schedule. The option is hidden when Night is already selected as the permanent theme. Existing preferences carry over.
+
+**Holiday previews.** Open **Apps → Installed → CE Seasons** and select **Preview** beside any holiday, even one that is turned off. Day and night appear side by side or stacked on narrow screens. Only the selected pair loads, directly from the Toon. Close the preview with **Close** or Escape. Previewing leaves your switches and the wall display unchanged.
+
+[![Christmas preview dialog with the sample Home dashboard in day and night colours](assets/screenshots/seasons-comparison-dev.png)](assets/screenshots/seasons-comparison-dev.png)
+
+The preview uses a sample dashboard. [Compare all 12 holidays in the gallery](assets/screenshots/seasons/README.md).
 
 ## What you can try
 
