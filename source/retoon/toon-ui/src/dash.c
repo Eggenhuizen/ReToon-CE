@@ -4920,6 +4920,11 @@ void dash_load(void)
 		recording = false;
 		page_rows = FIT_ROWS;
 	}
+	/* CE 2026-12-25: keep the artwork inside Home and above the bar. */
+	if (nviews && !nobar[0]) {
+		apps_seasons(views[0], SCREEN_H - BAR_H);
+		if (dimpage) apps_seasons(dimpage, SCREEN_H - BAR_H);
+	}
 	layout_navigation(secondary_count);
 	pages_status(list);
 	dash_show(keep < nviews ? keep : 0);

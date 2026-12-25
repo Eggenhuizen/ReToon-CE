@@ -24,7 +24,7 @@ rw() { mount -o remount,rw /mnt/data && rw=1; }
 # not while toon-update is writing its download there
 ro() { sync; [ -d /run/toon/update.lock ] || mount -o remount,ro /mnt/data 2>/dev/null; rw=; }
 check_id() {
-	case "$1" in retoon-temperature|retoon-settings) fail "Use the CE app manager" ;; ""|-*|*[!a-z0-9-]*) fail "Not an app name: $1" ;; esac
+	case "$1" in retoon-temperature|retoon-settings|retoon-seasons) fail "Use the CE app manager" ;; ""|-*|*[!a-z0-9-]*) fail "Not an app name: $1" ;; esac
 }
 
 case "$1" in
@@ -78,7 +78,7 @@ update)
 	for m in $APPS/*/manifest.json; do
 		[ -f "$m" ] || continue
 		id=$(basename "$(dirname "$m")")
-		case "$id" in retoon-temperature|retoon-settings) continue ;; esac
+		case "$id" in retoon-temperature|retoon-settings|retoon-seasons) continue ;; esac
 		have=$(sed -n 's/.*"version": *"\([^"]*\)".*/\1/p' "$m" | head -n 1)
 		set -- $(awk -v id="$id" '$1 == id' $TMP/index.txt)
 		[ $# = 5 ] || continue			# not (or no longer) in the catalogue

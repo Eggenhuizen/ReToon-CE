@@ -369,6 +369,8 @@ function move(arr, i, d) {
 const iconBtn = (txt, title, fn, cls = '') => el('button', { className: 'icon ' + cls, textContent: txt, title,
   onclick: ev => { ev.stopPropagation(); fn(); render(); dirty(); } });
 
+// CE 2026-12-25: Seasons is managed from Apps, never added as a card.
+const SEASONS_APP = 'retoon-seasons';
 const SETTINGS_APP = 'retoon-settings';
 const TEMPERATURE_APP = 'retoon-temperature';
 
@@ -1050,7 +1052,7 @@ function editCard(cards, index, at) {
       }
       if (c.type === 'custom:retoon-app') {
         const sel = el('select', {}, el('option', { value: '', textContent: 'Choose…' }),
-          apps.map(a => el('option', { value: a.dir, textContent: a.manifest.name || a.dir, selected: c.app === a.dir })));
+          apps.filter(a => a.dir !== SEASONS_APP).map(a => el('option', { value: a.dir, textContent: a.manifest.name || a.dir, selected: c.app === a.dir })));
         sel.onchange = () => { if (sel.value) c.app = sel.value; else delete c.app; draw(); };
         kids.push(el('label', { textContent: 'App' }, sel));
         const hide = el('input', { type: 'checkbox', name: 'hide_expand_icon', checked: c.hide_expand_icon === true });
@@ -2610,7 +2612,7 @@ $('#reset-dash').onclick = async () => {
 
 async function loadStatus() {
   const s = await (await api('status')).json();
-  const rows = [['ReToon CE', s.version ? '2.1-rc3 (ReToon ' + s.version + ')' : 'own build'], ['Name', s.hostname], ['Address', s.ip], ['WiFi signal', s.wifi_signal ? `${s.wifi_signal} dBm` : '-'],
+  const rows = [['ReToon CE', s.version ? '2.1-rc4 (ReToon ' + s.version + ')' : 'own build'], ['Name', s.hostname], ['Address', s.ip], ['WiFi signal', s.wifi_signal ? `${s.wifi_signal} dBm` : '-'],
     ['Home Assistant', s.ha || '-'], ['MQTT', s.mqtt || '-'], ['Installation', s.boiler_link === 'ok' ? `${s.boiler_mode} — ${s.boiler_message}` : (s.boiler_message || 'not found')],
     ['Room', `${s.temperature} °C` + (s.humidity ? `, ${s.humidity} %` : '')], ['Running for', T`${Math.floor(s.uptime / 3600)} h ${Math.floor(s.uptime % 3600 / 60)} min`],
     ['System', s.system]];
@@ -2940,7 +2942,14 @@ async function drawApps() {
   const available = !apps.some(a => a.dir === TEMPERATURE_APP);
   const local = $('#ce-available');
   const offerSettings = !apps.some(a => a.dir === SETTINGS_APP);
+  const offerSeasons = !apps.some(a => a.dir === SEASONS_APP);
   local.replaceChildren();
+  if (offerSeasons) {
+    const install = el('button', { type: 'button', className: 'primary', textContent: 'Install' });
+    install.onclick = appAction('install', SEASONS_APP, 'CE Seasons', install);
+    local.append(el('div', { className: 'card' }, el('h2', { textContent: 'CE Seasons' }),
+      el('p', { className: 'hint', textContent: 'Automatische versiering op Start voor twaalf feestdagen. Kies per feestdag wat je wilt zien.' }), install));
+  }
   if (offerSettings) {
     const install = el('button', { type: 'button', className: 'primary', textContent: 'Install' });
     install.onclick = appAction('install', SETTINGS_APP, 'CE Settings', install);
@@ -3007,7 +3016,7 @@ async function drawApps() {
   const got = await cat;
   if (run !== appsDraw) return;
   const offered = {}, level = got.api || 1;
-  for (const c of (got.index || {}).apps || []) if (c.id !== SETTINGS_APP && c.id !== TEMPERATURE_APP) offered[c.id] = c;
+  for (const c of (got.index || {}).apps || []) if (c.id !== SEASONS_APP && c.id !== SETTINGS_APP && c.id !== TEMPERATURE_APP) offered[c.id] = c;
   for (const [id, { manage, name, version }] of Object.entries(manages)) {
     const c = offered[id];
     if (!c || cmpVersion(c.version, version) <= 0) continue;
@@ -3017,10 +3026,10 @@ async function drawApps() {
     manage.prepend(b);
   }
   const more = Object.values(offered).filter(c => !apps.some(a => a.dir === c.id));
-  apCount('available', more.length + Number(available) + Number(offerSettings));
+  apCount('available', more.length + Number(available) + Number(offerSettings) + Number(offerSeasons));
   $('#catalogue').dataset.done = '1';
   const hint = got.error ? got.error :
-    !available && !offerSettings && !more.length ? 'Every app in the catalogue is installed.' : '';
+    !available && !offerSettings && !offerSeasons && !more.length ? 'Every app in the catalogue is installed.' : '';
   $('#catalogue').replaceChildren(hint ? el('p', { className: 'hint', textContent: hint }) : '', ...more.map(c => {
     const b = el('button', { className: 'primary', type: 'button', textContent: 'Install' });
     if (c.api > level) Object.assign(b, { disabled: true, textContent: 'Needs a newer ReToon' });

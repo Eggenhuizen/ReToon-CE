@@ -1,0 +1,83 @@
+{
+  "id": "retoon-seasons",
+  "name": "CE Seasons",
+  "version": "1.0.0",
+  "api": 18,
+  "author": "ReToon CE",
+  "main": "main.js",
+  "description": "Subtiele versiering op Start op de feestdag zelf. Volgt automatisch de lokale datum en het dag- of nachtthema.",
+  "settings": [
+    {
+      "key": "valentine",
+      "type": "bool",
+      "label": "Valentijnsdag · 14 februari",
+      "default": true
+    },
+    {
+      "key": "friday",
+      "type": "bool",
+      "label": "Goede Vrijdag",
+      "default": true
+    },
+    {
+      "key": "easter",
+      "type": "bool",
+      "label": "Pasen · beide dagen",
+      "default": true
+    },
+    {
+      "key": "king",
+      "type": "bool",
+      "label": "Koningsdag · 27 april of 26 april",
+      "default": true
+    },
+    {
+      "key": "liberation",
+      "type": "bool",
+      "label": "Bevrijdingsdag · 5 mei",
+      "default": true
+    },
+    {
+      "key": "ascension",
+      "type": "bool",
+      "label": "Hemelvaart",
+      "default": true
+    },
+    {
+      "key": "pentecost",
+      "type": "bool",
+      "label": "Pinksteren · beide dagen",
+      "default": true
+    },
+    {
+      "key": "halloween",
+      "type": "bool",
+      "label": "Halloween · 31 oktober",
+      "default": true
+    },
+    {
+      "key": "martin",
+      "type": "bool",
+      "label": "Sint Maarten · 11 november",
+      "default": true
+    },
+    {
+      "key": "nicholas",
+      "type": "bool",
+      "label": "Sinterklaas · 5 december",
+      "default": true
+    },
+    {
+      "key": "christmas",
+      "type": "bool",
+      "label": "Kerst · 25 en 26 december",
+      "default": true
+    },
+    {
+      "key": "newyear",
+      "type": "bool",
+      "label": "Oud en nieuw · 31 december en 1 januari",
+      "default": true
+    }
+  ]
+}
