@@ -1,3 +1,9 @@
+## CE Seasons 1.0.0 · ReToon CE 2.1-rc4
+
+[Christmas on Home](seasons-home-rc4.png) · [Dimmed Home](seasons-dim-rc4.png) · [Holiday switches](seasons-options-rc4.png)
+
+Both Home images were captured on Toon 2. The settings preview was rendered locally from the rc4 web admin with the default choices. The [release notes](../../RELEASE-2.1.md) describe the checks and supported holidays.
+
 ## ReToon CE 2.1-rc2 · Toon 2
 
 [See the five night-theme captures](../../README.md#screenshots). Home and dimmed Home show the same dashboard. The CE Settings overview, combined display and sound page and boiler page show CE Settings 1.0.19. These are device captures at 1024 × 600. The physical backlight effect is excluded.

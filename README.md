@@ -2,7 +2,7 @@
 
 ReToon CE is an independent edition of [ReToon](https://github.com/ToonSoftwareCollective/ReToon-images) for Toon thermostats. It lets you edit heating presets and the weekly schedule on the wall display and keep your most-used pages within one tap.
 
-[Install or recover a Toon 2](INSTALL.md) · [Screenshots](#screenshots) · [Read the release notes for ReToon CE 2.0](#retoon-ce-20-release-notes)
+[Install or recover a Toon 2](INSTALL.md) · [Screenshots](#screenshots) · [2.1 release notes](RELEASE-2.1.md) · [Read the release notes for ReToon CE 2.0](#retoon-ce-20-release-notes)
 
 | Version | Base firmware | Status |
 | --- | --- | --- |
@@ -17,7 +17,24 @@ We share the same foundation and have different priorities for the display. We w
 
 ## Screenshots
 
-### CE 2.1-rc2 · Toon 2
+### CE Seasons · 2.1-rc4 · Toon 2
+
+Christmas on the same Toon 2, awake and dimmed. The artwork follows the local date and theme. The dimmed capture shows the grayscale setting, without the physical backlight effect. Select an image for a full-size view.
+
+| Home · Christmas | Dimmed Home · Christmas |
+| --- | --- |
+| [![Christmas branches and baubles around the clock and thermostat](assets/screenshots/seasons-home-rc4.png)](assets/screenshots/seasons-home-rc4.png) | [![Grayscale Christmas decorations on dimmed Home with fixed shortcuts visible](assets/screenshots/seasons-dim-rc4.png)](assets/screenshots/seasons-dim-rc4.png) |
+
+Install **CE Seasons** from **Apps → Available** in the web admin. Open **Apps → Installed → CE Seasons**, select the holidays you want and choose **Save**. All twelve are enabled by default. You can leave the dashboard layout as it is.
+
+<details>
+<summary>Show the twelve holiday switches · local web admin preview</summary>
+
+[![CE Seasons 1.0.0 settings with all twelve holidays enabled](assets/screenshots/seasons-options-rc4.png)](assets/screenshots/seasons-options-rc4.png)
+
+</details>
+
+### Earlier 2.1-rc2 captures · Toon 2
 
 These captures show the night theme on a Toon 2. Select an image for the full 1024 × 600 view. The dimmed capture shows the layout only. Physical backlight brightness is not captured.
 
@@ -85,6 +102,7 @@ The web examples use CE 2.0 with sample data and a Home capture from the same To
 | Presets and weekly schedule | The four presets are centered vertically below the shared header. Preset changes save immediately. Tap **Weekly schedule** next to **Close** to edit a switching time. In the weekly schedule, **Presets** occupies the same spot. The program switch is at the bottom right beside the legend. These controls affect your actual heating settings. |
 | Dim now | Tap the moon in the top-right corner of Home to enter the configured dim mode. Tap again to wake. The moon appears on grid dashboards when the top-right cell is free. Night-time screen-off rules still apply. |
 | Fixed shortcuts | In the page editor, choose **Page navigation → Secondary navigation**. Up to five shortcuts stay beside the system icons. Extra shortcuts from imported dashboards appear in the main bar. |
+| CE Seasons (2.1-rc4) | [CE Seasons](source/retoon/toon-ui/ce-apps/retoon-seasons) adds seasonal artwork on Home. Choose individual dates in **Apps → Installed → CE Seasons**. [See the screenshots](#screenshots). |
 | CE Settings | Install **CE Settings** under **Apps → Available**. The overview alone is titled **CE Settings**. Each detail page has one heading with its icon on the left. **Close** aligns with the right edge of the tiles. The nine-square grid opens presets, the weekly schedule, display and sound, WiFi, boiler information and system status. Temperature controls require Temperature Manager with permission. **Close** steps back one level. Under **Display and sound**, use − and + to adjust volume and the arrows to select a tap sound. Tap **Preview** to listen before saving. Under **System**, the load gauges and capacity bars refresh every 30 seconds while visible and resume on wake. Both interfaces show used capacity as a share of the total. Memory use excludes available memory. **Data storage** (**Dataopslag** in Dutch) covers the data partition, including apps, configuration, CE packages and backups. Reserved free blocks do not count as used. The meter excludes other partitions. The numbers stay neutral. Green, orange and red labels indicate normal, elevated and high load. The Guest WiFi QR shortcut stays separate. **WiFi → Info** reveals login details. |
 | Information shortcut | The information toggle under **Screen → Other → Secondary navigation** controls the grid. Without CE Settings it controls the information icon. Hiding the icon does not restrict access. |
 
@@ -207,6 +225,8 @@ Install the optional apps under **Apps → Available**. For schedule editing, gr
 
 ### 2.1-rc4 · Release candidate · ReToon 1.119
 
+[Release notes in Dutch and English](RELEASE-2.1.md) · [CE Seasons screenshots](#screenshots)
+
 Install **CE Seasons 1.0.0** from **Apps → Available**. In **Apps → Installed → CE Seasons**, select holidays and save. No dashboard card is needed. The app uses the local date and follows the display theme. Static artwork on Home and dimmed Home leaves the navigation bar and touch controls available.
 
 All twelve holidays start enabled. The calendar includes Valentine’s Day, Good Friday, Easter Sunday and Monday, King’s Day (26 April if the 27th is Sunday), Liberation Day, Ascension Day, both days of Pentecost, Halloween, St Martin’s Day, Sinterklaas (5 December), Christmas (25–26 December) and New Year (31 December and 1 January). A fixed holiday takes priority if two dates coincide.
@@ -219,7 +239,7 @@ The rc3 observation period ended early. The separate rc4 stability check runs fr
 
 After a font change, the web admin now releases the settings lock before restarting the display. This lets you save further changes to your theme and other display settings. Concurrent writes remain protected.
 
-All 33 automated checks passed. On Toon 2, two successive saves succeeded using a temporary configuration and a simulated display process. After installation, the settings lock was available and the original settings were unchanged. The gallery still shows rc2 because the layout is unchanged.
+All 33 automated checks passed. On Toon 2, two successive saves succeeded using a temporary configuration and a simulated display process. After installation, the settings lock was available and the original settings were unchanged.
 
 The rc2 observation period ended early after the font issue. The rc3 check was superseded by rc4. CE 2.0 remains Stable pending review.
 
