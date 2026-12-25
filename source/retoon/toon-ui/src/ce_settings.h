@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: GPL-2.0-or-later
+ * ReToon CE, 2026-12-23. Share visible status polling with the boiler view.
  * Private CE Settings bridge, included by apps.c. The verified foreground
  * app may launch native screens, never read their credentials. */
 #include <sys/statvfs.h>
@@ -59,11 +60,13 @@ static void settings_saved(int status, char *out, void *user)
 {
 	(void)out;
 	(void)user;
-	if (saving_session == settings_session) {
+	/* A redraw may immediately start the second half of a combined save. */
+	int completed = saving_session;
+	saving_session = 0;
+	if (completed == settings_session) {
 		save_result = status == 0 ? 1 : status == 2 ? -2 : -1;
 		if (screen_app == settings_app) draw_screen();
 	}
-	saving_session = 0;
 }
 
 static void device_fields(JSContext *ctx, JSValue obj, bool sound)
@@ -180,14 +183,14 @@ static JSValue device_api(JSContext *ctx, JSValueConst self, int argc, JSValueCo
 	}
 	const char *op = args[0];
 	bool sound = !strcmp(op,"sound"), screen = !strcmp(op,"screen");
-	if (argc==1 && (sound || screen || !strcmp(op,"status"))) {
+	if (argc==1 && (sound || screen || !strcmp(op,"status") || !strcmp(op,"boiler"))) {
 		result = JS_NewObject(ctx);
 		if (sound || screen) device_fields(ctx,result,sound);
 		else {
 			status_visible = true;
 			status_paused = dash_is_dimmed();
 			if (!status_paused) {
-				device_status(ctx,result);
+				if (!strcmp(op,"status")) device_status(ctx,result);
 				status_sampled = now_ms();
 			}
 		}

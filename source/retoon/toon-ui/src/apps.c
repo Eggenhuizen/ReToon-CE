@@ -172,7 +172,10 @@
 #define APPS_API	19
 #define APPS_DIR	"/mnt/data/toon-os/apps"
 #define APPS_CONF	CONFIG_DIR "/apps"
-#define MAX_APPS	16
+/* CE 2026-12-25: an optional verified, touch-through Home decoration. */
+#define SEASONS_ID "retoon-seasons"
+#define SEASONS_PACKAGE "/usr/share/toon/ce-apps/" SEASONS_ID
+#define MAX_APPS	17
 #define MEM_LIMIT	(24 << 20)
 #define CALL_LIMIT_MS	2000
 #define MAX_BODY	(4 << 20)
@@ -1374,7 +1377,7 @@ struct card {
 	lv_obj_t *root, *area;
 	cJSON *cfg;
 	int h;			/* the height it was drawn for */
-	bool drawing, resized;
+	bool drawing, resized, decoration;
 	bool full;		/* alone on a whole screen: no rounded corners */
 	struct card *next;
 };
@@ -1506,7 +1509,8 @@ static void draw_card(struct card *c)
 	c->drawing = true;
 	lv_obj_update_layout(c->root);
 	c->h = lv_obj_get_height(c->root);
-	frame_reset(c->root, C_CARD, c->full ? 0 : S(14));
+	if (!c->decoration)
+		frame_reset(c->root, C_CARD, c->full ? 0 : S(14));
 	area = fresh(c->area);
 
 	if (!a->failed && JS_IsFunction(a->ctx, a->tile_fn)) {
@@ -1516,7 +1520,9 @@ static void draw_card(struct card *c)
 		JS_FreeValue(a->ctx, args[0]);
 		JS_FreeValue(a->ctx, args[1]);
 	}
-	if (!ok)
+	if (!ok && c->decoration)
+		lv_obj_clean(c->area);
+	else if (!ok)
 		show_error(fresh(c->area), a);
 	c->drawing = false;
 }
@@ -1740,6 +1746,28 @@ static struct app *find_app(const char *id)
 		if (!strcmp(apps[i].id, id))
 			return &apps[i];
 	return NULL;
+}
+
+/* Use the existing app tile renderer, without a dashboard entry, touch
+   handler, card background or any extra privileges for the app. */
+void apps_seasons(lv_obj_t *page, int height)
+{
+	struct app *a = find_app(SEASONS_ID);
+	if (!a || a->failed || !JS_IsFunction(a->ctx, a->tile_fn)) return;
+	struct card *c = calloc(1, sizeof(*c));
+	if (!c) return;
+	c->a = a;
+	c->decoration = true;
+	c->root = plain_box(page);
+	lv_obj_add_flag(c->root, LV_OBJ_FLAG_FLOATING);
+	lv_obj_set_size(c->root, SCREEN_W, height);
+	lv_obj_set_pos(c->root, -lv_obj_get_style_pad_left(page, 0), -lv_obj_get_style_pad_top(page, 0));
+	c->area = plain_box(c->root);
+	lv_obj_set_size(c->area, lv_pct(100), lv_pct(100));
+	c->next = cards;
+	cards = c;
+	lv_obj_add_event_cb(c->root, card_delete, LV_EVENT_DELETE, c);
+	draw_card(c);
 }
 
 /* the card is alone on a page without the bar and fills it: to the edges of
@@ -4300,6 +4328,11 @@ static void load_app(const char *dir)
 
 	snprintf(path, sizeof(path), APPS_DIR "/%s/manifest.json", dir);
 	src = read_file(path, &len);
+	bool seasons = !strcmp(dir, SEASONS_ID);
+	if (seasons && !same_package_file(SEASONS_PACKAGE "/manifest.json", src, len)) {
+		free(src);
+		return;
+	}
 	bool settings = !strcmp(dir, SETTINGS_ID);
 	if (settings && (!src || !same_package_file(SETTINGS_PACKAGE "/manifest.json",src,len))) {
 		free(src);
@@ -4317,7 +4350,8 @@ static void load_app(const char *dir)
 		return;
 	}
 	const char *id = cJSON_GetStringValue(cJSON_GetObjectItemCaseSensitive(m, "id"));
-	if (settings != (id && !strcmp(id, SETTINGS_ID)) || reserved != (id && !strcmp(id, TM_ID))) {
+	if (seasons != (id && !strcmp(id, SEASONS_ID)) ||
+	    settings != (id && !strcmp(id, SETTINGS_ID)) || reserved != (id && !strcmp(id, TM_ID))) {
 		cJSON_Delete(m);
 		return;
 	}
@@ -4379,6 +4413,12 @@ static void load_app(const char *dir)
 	src = read_file(path, &len);
 	if (!src) {
 		snprintf(a->error, sizeof(a->error), "%s is missing", main_js);
+		a->failed = true;
+		return;
+	}
+	if (seasons && (strcmp(main_js, "main.js") ||
+	    !same_package_file(SEASONS_PACKAGE "/main.js", src, len))) {
+		free(src);
 		a->failed = true;
 		return;
 	}

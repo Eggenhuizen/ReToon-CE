@@ -299,10 +299,14 @@ case "$REQUEST_METHOD $PATH_INFO" in
 	printf '}'
 	rm -f $tmp $tmp.err
 	;;
-"POST /apps/retoon-settings/install"|"POST /apps/retoon-settings/remove")
+"POST /apps/retoon-settings/install"|"POST /apps/retoon-settings/remove"|\
+"POST /apps/retoon-seasons/install"|"POST /apps/retoon-seasons/remove")
+	# CE 2026-12-25: only the two literal package names above.
 	umask 077
-	pkg=/usr/share/toon/ce-apps/retoon-settings
-	dest=/mnt/data/toon-os/apps/retoon-settings
+	id=${PATH_INFO#/apps/}
+	id=${id%/*}
+	pkg=/usr/share/toon/ce-apps/$id
+	dest=/mnt/data/toon-os/apps/$id
 	exec 9>>/run/toon/ce-settings.lock
 	flock -n 9 || fail "Try again" "409 Conflict"
 	[ ! -e /run/toon/update.lock ] || fail "Update in progress" "409 Conflict"
@@ -312,11 +316,11 @@ case "$REQUEST_METHOD $PATH_INFO" in
 		[ ! -e "$dest" ] && [ ! -L "$dest" ] || fail "Already installed" "409 Conflict"
 		mkdir -p /mnt/data/toon-os/apps || fail "Cannot prepare apps"
 		stage=$(mktemp -d /mnt/data/toon-os/apps/.settings.XXXXXX) || fail "Cannot stage app"
-		if ! (cp "$pkg/main.js" "$pkg/manifest.json" "$stage/" && mv "$stage" "$dest"); then
-			rm -rf "$stage"; fail "Cannot install CE Settings" "500 Internal Server Error"
+		if ! (cp "$pkg"/* "$stage/" && mv "$stage" "$dest"); then
+			rm -rf "$stage"; fail "Cannot install CE app" "500 Internal Server Error"
 		fi
 	else
-		rm -rf "$dest" "$DIR/apps/retoon-settings.json" || fail "Cannot remove CE Settings"
+		rm -rf "$dest" "$DIR/apps/$id.json" || fail "Cannot remove CE app"
 	fi
 	ro; trap - EXIT
 	exec 9>&-
@@ -550,6 +554,8 @@ JSON
 		sleep_off off_from off_to
 	new_font=$(val "$DIR/ui.conf" dashboard_font)
 	if [ "${old_font:-inter}" != "${new_font:-inter}" ]; then
+		# CE 2026-12-24: the new UI must not inherit the settings lock.
+		exec 9>&-
 		(/etc/init.d/S50toon-ui restart >/dev/null 2>&1 &)
 	fi
 	ok

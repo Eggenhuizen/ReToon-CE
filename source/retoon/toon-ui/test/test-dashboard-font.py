@@ -19,7 +19,10 @@ for name in names[1:]:
 
 api = (root / 'api.sh').read_text()
 handler = api.split('"POST /settings/ui")', 1)[1].split('\n\t;;', 1)[0]
-handler = handler.replace('/etc/init.d/S50toon-ui restart >/dev/null 2>&1 &', 'echo restart')
+# CE 2026-12-24: the replacement process must be able to take a fresh
+# lock while the restart command runs, even before the CGI returns.
+handler = handler.replace('/etc/init.d/S50toon-ui restart >/dev/null 2>&1 &',
+                          'flock -n ./ce-settings.lock echo restart')
 handler = handler.replace('/run/toon/', './')
 assert '/etc/' not in handler
 script = """

@@ -1,9 +1,14 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
+// ReToon CE, 2026-12-23. Group display and sound, add read-only boiler data.
 // ReToon CE, 2026-12-22. Select a local daylight schedule.
 // ReToon CE, 2026-12-22. Use native arcs and one needle per meter.
 // CE Settings. Only the verified foreground app receives the device function.
 'use strict';
 const device = retoon.device;
+const values = group => group==='sound' ? [data.volume,data.tap] :
+  [data.brightness,data.night_brightness,data.dim_level,data.night_dim_level,
+   data.theme_mode,data.dim_after,data.theme_day_from,data.theme_night_from];
+const write = group => device(group,data.revisions[group],...values(group).map(String));
 let previewTimer, session, section, data, message, pending;
 const refresh = () => retoon.update();
 const clamp = (n, low) => Math.min(100, Math.max(low, n));
@@ -13,12 +18,13 @@ function show(target) {
   section = target;
   message = '';
   pending = false;
-  data = target && target !== 'status' ? device(target) : null;
-  if (target === 'sound') {
+  data = null;
+  if (target==='screen') {
+    const sound=device('sound'), screen=device('screen');
+    data={...sound,...screen,revisions:{sound:sound.revision,screen:screen.revision}};
     data.volume = +(data.volume || 70);
     data.tap = data.tap || 'off';
     data.choices = [...new Set(['off','click','beep',...data.sounds,data.tap])];
-  } else if (target === 'screen') {
     data.brightness = +(data.brightness || 80);
     data.night_brightness = +(data.night_brightness || data.brightness);
     data.dim_level = +(data.dim_level || 10);
@@ -27,10 +33,12 @@ function show(target) {
     data.dim_after = Number(data.dim_after || 0);
     data.theme_day_from = data.theme_day_from || '07:00';
     data.theme_night_from = data.theme_night_from || '20:00';
+    data.original={sound:values('sound'),screen:values('screen')};
   }
 }
 globalThis.ceBack = () => {
   if (!section) return false;
+  if (pending) return true;
   show(null);
   refresh();
   return true;
@@ -52,21 +60,32 @@ retoon.screen(el => {
     show(null);
   }
   if (pending && state.result) {
-    show(section);
-    message = state.result === 1 ? tr('Opgeslagen','Saved') : state.result === -2 ?
-      tr('Elders gewijzigd. Controleer de nieuwe waarden.','Changed elsewhere. Review the new values.') :
-      tr('Opslaan mislukt','Could not save');
+    if (state.result===1 && pending.next) {
+      // The helper serialises writes. Wait for the display write before sound.
+      if (write('sound')) pending={partial:true};
+      else {
+        show(section);
+        message=tr('Scherm opgeslagen, geluid niet.','Display saved, sound not saved.');
+      }
+    } else {
+      const partial=pending.partial;
+      show(section);
+      message=state.result===1?tr('Opgeslagen','Saved'):partial?
+        tr('Scherm opgeslagen, geluid niet.','Display saved, sound not saved.'):
+        state.result===-2?tr('Elders gewijzigd. Controleer de nieuwe waarden.','Changed elsewhere. Review the new values.'):
+        tr('Opslaan mislukt','Could not save');
+    }
   }
-  const icons = {presets:'thermometer',week:'calendar-week',sound:'volume-high',wifi:'wifi',screen:'brightness-6',status:'information-outline'};
+  const icons = {boiler:'water-boiler',presets:'thermometer',week:'calendar-week',wifi:'wifi',screen:'tune',status:'information-outline'};
   el.icon('mdi:'+(section ? icons[section] : 'apps'),{x:8,y:8,size:'mid',color:'accent'});
   if (!section) {
     text('CE Settings',50,10,w-222,'head');
     const tiles = [
       ['presets',tr('Temperatuurstanden','Presets'),tr('Comfort, Thuis, Slapen, Weg','Comfort, Home, Sleep, Away')],
       ['week',tr('Weekprogramma','Weekly schedule'),tr('Schakelmomenten','Time and preset')],
-      ['sound',tr('Geluid','Sound'),tr('Volume en tikgeluid','Volume and tap sound')],
+      ['screen',tr('Scherm en geluid','Display and sound'),tr('Helderheid en volume','Brightness and volume')],
       ['wifi','Wifi',state.wifi ? tr('Verbonden','Connected') : tr('Niet verbonden','Disconnected')],
-      ['screen',tr('Scherm','Display'),tr('Helderheid en thema','Brightness and theme')],
+      ['boiler',tr('Ketel','Boiler'),tr('Verbinding en metingen','Connection and readings')],
       ['status',tr('Systeem','System'),tr('Status en versie','Status and version')]
     ];
     const width = Math.floor((w-48)/3), height = Math.floor((h-168)/2);
@@ -76,7 +95,7 @@ retoon.screen(el => {
       tile.text(title,{x:12,y:height-85,w:width-24,textAlign:'center',font:'head'});
       tile.text(sub,{x:12,y:height-48,w:width-24,textAlign:'center',font:'body',color:'muted'});
       tile.onClick(()=>{
-        if (['sound','screen','status'].includes(target)) go(target);
+        if (['boiler','screen','status'].includes(target)) go(target);
         else if (!device(target)) {
           message = tr('Installeer Temperature Manager via Apps.','Install Temperature Manager under Apps.');
           refresh();
@@ -86,7 +105,82 @@ retoon.screen(el => {
     text(message,10,h-50,w-20,'body','muted');
     return;
   }
-  text(section==='sound'?tr('Geluid','Sound'):section==='screen'?tr('Scherm','Display'):tr('Systeem','System'),50,10,w-222,'head');
+  const titles={screen:tr('Scherm en geluid','Display and sound'),
+    boiler:tr('Ketel','Boiler'),status:tr('Systeem','System')};
+  text(titles[section],50,10,w-222,'head');
+  if (section==='boiler') {
+    // Reuse the foreground refresh timer. Only read local Toon entities.
+    device('boiler');
+    const read=key=>retoon.state('toon.'+key);
+    const link=read('boiler_connection')?.state;
+    const ot=link==='OpenTherm';
+    const connection=ot?link:link==='On/off'?tr('Aan/uit','On/off'):
+      link==='Detecting'?tr('Zoeken…','Detecting…'):
+      link==='unavailable'?tr('Geen verbinding','Disconnected'):'—';
+    const flag=key=>{
+      const state=ot && read(key)?.state;
+      return state==='on'?tr('Actief','Active'):state==='off'?tr('Uit','Off'):'—';
+    };
+    const number=(key,unit,precision)=>{
+      const value=ot && read(key)?.value;
+      return Number.isFinite(value)?value.toFixed(precision).replace('.',tr(',','.'))+unit:'—';
+    };
+    const fault=ot && read('boiler_fault')?.state;
+    const code=fault==='on' && read('fault_code')?.state;
+    const error=fault==='off'?tr('Geen','None'):fault!=='on'?'—':
+      /^\d{1,3}$/.test(code)?tr('Code ','Code ')+code:tr('Actief','Active');
+    const warning=retoon.theme==='night'?'#ff707b':'#ba2336';
+    const thermostat=read('thermostat');
+    const attrs=thermostat && thermostat.state!=='unavailable'?thermostat.attributes||{}:{};
+    const fmt=(v,n,unit)=>Number.isFinite(v)?v.toFixed(n).replace('.',tr(',','.'))+unit:'—';
+    const action=['heating','idle','cooling','off'].includes(attrs.hvac_action)?{heating:tr('Verwarmt','Heating'),idle:tr('Rust','Idle'),
+      cooling:tr('Koelt','Cooling'),off:tr('Uit','Off')}[attrs.hvac_action]:'—';
+    const summary=[
+      [tr('Kamer','Room'),fmt(attrs.current_temperature,2,'°')],
+      [tr('Doeltemperatuur','Target'),fmt(attrs.temperature,1,'°')],
+      [tr('Luchtvochtigheid','Humidity'),fmt(read('humidity')?.value,1,'%')],
+      [tr('Installatie','Installation'),action]
+    ];
+    const top=172, panel=h-top-48;
+    const cell=Math.floor((w-16)/4);
+    el.box({x:8,y:top-108,w:w-16,h:92,bg:'card',radius:14});
+    summary.forEach(([label,value],i)=>{
+      const x=8+i*cell;
+      el.text(label,{x,y:top-96,w:cell,font:'body',color:'muted',textAlign:'center'});
+      el.text(value,{x,y:top-66,w:cell,font:'mid',textAlign:'center'});
+    });
+    const pressure=number('water_pressure',' bar',1);
+    const groups=[
+      [tr('Ketelstatus','Boiler status'),[
+        [tr('Verbinding','Connection'),connection,link==='unavailable'],
+        [tr('Brander','Burner'),flag('flame')],
+        [tr('Cv-circuit','Central heating'),flag('heating_active')],
+        [tr('Warm water','Hot water'),flag('hot_water_active')],
+        [tr('Storing','Fault'),error,fault==='on']]],
+      [tr('Metingen','Readings'),[
+        [tr('Cv-druk','CH pressure'),pressure==='—' && ot?tr('Niet gemeld','Not reported'):pressure],
+        [tr('Aanvoer','Flow'),number('boiler_water','°',1)],
+        [tr('Retour','Return'),number('return_water','°',1)],
+        [tr('Doel aanvoer','Target flow'),number('flow_setpoint','°',1)],
+        [tr('Modulatie','Modulation'),number('modulation','%',0)]]]
+    ];
+    const width=Math.floor((w-32)/2);
+    groups.forEach(([title,rows],i)=>{
+      const x=8+i*(width+16);
+      el.box({x,y:top,w:width,h:panel,bg:'card',radius:14});
+      text(title,x+24,top+22,width-48,'head');
+      rows.forEach(([key,value,alert],n)=>{
+        const y=top+74+n*Math.floor((panel-76)/5);
+        text(key,x+24,y,176,'body','muted');
+        el.text(value,{x:x+200,y:y-2,w:width-224,font:'head',textAlign:'right',color:alert?warning:'text'});
+      });
+    });
+    const missing=groups.some(([,rows])=>rows.some(([,v])=>v==='—'));
+    const note=missing?tr('—  Geen meetgegevens beschikbaar','—  No data available'):
+      pressure==='—'?tr('De ketel geeft geen cv-druk door via OpenTherm.','The boiler is not reporting pressure via OpenTherm.'):'';
+    if(note) text(note,12,h-36,w-24,'body','muted');
+    return;
+  }
   if (section==='status') {
     data = device('status');
     el.text('ReToon CE '+data.version+data.suffix,{x:w-564,y:12,w:392,font:'body',textAlign:'right',color:'muted'});
@@ -137,116 +231,115 @@ retoon.screen(el => {
     });
     return;
   }
-  const step = (key,title,x,y,width,min) => {
-    el.text(title,{x,y,w:width,font:'body',color:'muted',textAlign:section==='sound'?'center':'left'});
-    [-1,1].forEach((sign,i)=> btn(i?'+':'−',i?x+width-78:x,y+34,78,()=>{
-      if (pending) return;
-      data[key]=clamp(data[key]+5*sign,min);
-      message='';refresh();
-    }));
-    el.text(data[key]+'%',{x:x+80,y:y+40,w:width-160,font:'mid',textAlign:'center'});
+  const left=24, col=Math.floor((w-64)/2), right=w-left-col;
+  const panelH=h-300, split=564, center=Math.floor((split+16+w-8)/2);
+  const row=i=>116+i*Math.floor((panelH-120)/2);
+  const change=(key,value)=>{
+    if (pending) return;
+    data[key]=value;message='';refresh();
   };
-  if (section==='sound') {
-    const width=Math.min(408,w-56), left=Math.floor((w-width)/2);
-    step('volume',tr('Volume','Volume'),left,104,width,0);
-    el.text(tr('Tikgeluid','Tap sound'),{x:left,y:240,w:width,font:'body',color:'muted',textAlign:'center'});
-    const names={off:tr('Uit','Off'),click:tr('Klik','Click'),beep:tr('Piep','Beep')};
-    const options=data.choices;
-    [-1,1].forEach((n,i)=>btn(i?'>':'<',i?left+width-78:left,280,78,()=>{
-      if (pending) return;
-      data.tap=options[(options.indexOf(data.tap)+options.length+n)%options.length];message='';refresh();
+  const button=(label,x,y,width,fn,bg)=>
+    el.button(label,{x,y,w:width,h:48,radius:12,bg},()=>{if(!pending)fn();});
+  const centered=(s,x,y,width,font='body',color='muted')=>
+    el.text(s,{x,y,w:width,font,color,textAlign:'center'});
+  el.box({x:8,y:64,w:split-8,h:panelH,bg:'card',radius:14});
+  el.box({x:split+16,y:64,w:w-split-24,h:panelH,bg:'card',radius:14});
+  text(tr('Helderheid','Brightness'),left,76,138,'head');
+  centered(tr('Dag','Day'),158,78,184);
+  centered(tr('Nacht','Night'),360,78,184);
+  text(tr('Normaal','Normal'),left,row(0)+12,128,'body','muted');
+  text(tr('Gedimd','Dimmed'),left,row(1)+12,128,'body','muted');
+  text(tr('Tijd tot dimmen','Dim after'),left,row(2)+12,292,'body','muted');
+  const control=(key,start,index,min)=>{
+    const y=row(index), value=data[key], delay=key==='dim_after';
+    const width=delay?234:184;
+    const caption=!delay?value+'%':!value?tr('Nooit','Never'):
+      value%60===0&&value>=120?value/60+' min':value+' s';
+    centered(caption,start+48,y+10,width-96,'head','text');
+    [-1,1].forEach((n,i)=>button(i?'+':'−',start+i*(width-48),y,48,()=>{
+      if (!delay) return change(key,clamp(value+n*5,min));
+      const delays=[0,5,10,15,20,30,45,60,90,120,180,300,600,900,1800,3600];
+      const next=(n>0?delays:delays.reverse()).find(t=>n>0?t>value:t<value);
+      if(next!==undefined)change(key,next);
     }));
-    const name=Object.prototype.hasOwnProperty.call(names,data.tap)?names[data.tap]:data.tap;
-    const caption=name.length>26?name.slice(0,12)+'…'+name.slice(-12):name;
-    el.text(caption,{x:left+84,y:294,w:width-168,font:name.length>12?'small':'head',textAlign:'center'});
-    btn(tr('Voorbeeld','Preview'),Math.floor((w-220)/2),350,220,()=>{
-      if (pending || previewTimer) return;
-      const {tap,volume}=data, id=session;
-      if (tap==='off'||!volume) {
-        message=tr('Tikgeluid of volume staat uit','Tap sound or volume is off');
-        refresh();
-        return;
-      }
-      // Let the ordinary tap finish before playing the selected sample.
-      previewTimer=setTimeout(()=>{
-        previewTimer=null;
-        if (section!=='sound'||device()?.session!==id||pending||
-            data.tap!==tap||data.volume!==volume) return;
-        message=device('preview',tap,String(volume))?'':tr('Geen voorbeeld beschikbaar','Preview unavailable');
-        refresh();
-      },600);
+  };
+  control('brightness',158,0,5);
+  control('night_brightness',360,0,5);
+  control('dim_level',158,1,0);
+  control('night_dim_level',360,1,0);
+  control('dim_after',310,2,0);
+  text(tr('Geluid','Sound'),split+32,76,220,'head');
+  text('Volume',split+32,row(0)+12,110,'body','muted');
+  text(tr('Tikgeluid','Tap sound'),split+32,row(1)+12,110,'body','muted');
+  const names={off:tr('Uit','Off'),click:tr('Klik','Click'),beep:tr('Piep','Beep')};
+  const name=Object.prototype.hasOwnProperty.call(names,data.tap)?names[data.tap]:data.tap;
+  const caption=name.length>13?name.slice(0,6)+'…'+name.slice(-6):name;
+  const start=split+144, end=w-72;
+  centered(data.volume+'%',start+48,row(0)+10,end-start-48,'head','text');
+  centered(caption,start+48,row(1)+11,end-start-48,name.length>9?'small':'body','text');
+  [-1,1].forEach((n,i)=>{
+    const x=i?end:start;
+    button(i?'+':'−',x,row(0),48,()=>change('volume',clamp(data.volume+n*5,0)));
+    button(i?'>':'<',x,row(1),48,()=>{
+      const list=data.choices;
+      change('tap',list[(list.indexOf(data.tap)+list.length+n)%list.length]);
     });
-  } else {
-    const col = Math.floor((w-80)/2), left=24, right=w-24-col;
-    const change=(key,value)=>{
-      if (pending) return;
-      data[key]=value;message='';refresh();
-    };
-    const control=(x,y,width,label,value,adjust)=>{
-      text(label,x,y+15,width-236,'body','muted');
-      const start=x+width-224;
-      btn('−',start,y,60,()=>adjust(-1));
-      el.text(value,{x:start+60,y:y+14,w:104,font:'head',textAlign:'center'});
-      btn('+',start+164,y,60,()=>adjust(1));
-    };
-    const level=(key,label,x,y,min)=>control(x,y,col,label,data[key]+'%',
-      n=>change(key,clamp(data[key]+5*n,min)));
-    const gap=Math.floor((h-540)/5);
-    level('brightness',tr('Dag','Day'),left,66,5);
-    level('night_brightness',tr('Nacht','Night'),right,66,5);
-    level('dim_level',tr('Dag gedimd','Day dimmed'),left,134+gap,0);
-    level('night_dim_level',tr('Nacht gedimd','Night dimmed'),right,134+gap,0);
-    const delays=[0,5,10,15,20,30,45,60,90,120,180,300,600,900,1800,3600];
-    const delay=data.dim_after;
-    const duration=!delay?tr('Nooit','Never'):delay%60===0&&delay>=120?
-      delay/60+' min':delay+' s';
-    control(left,202+2*gap,col,tr('Tijd tot dimmen','Dim after'),duration,n=>{
-      const choices=n>0?delays:delays.slice().reverse();
-      const next=choices.find(t=>n>0?t>delay:t<delay);
-      if(next!==undefined)change('dim_after',next);
-    });
-    text(tr('Geldt voor dag en nacht','Applies to day and night'),right,217+2*gap,col,'body','muted');
-    const y=276+3*gap;
-    text(tr('Thema','Theme'),left,y,112,'body','muted');
-    if(data.theme_mode==='auto')
-      text(tr('Volgt de zon via Home Assistant','Follows the sun via Home Assistant'),left+116,y,w-168,'body','muted');
-    const size=Math.floor((w-84)/4);
-    [['day',tr('Dag','Day')],['night',tr('Nacht','Night')],['auto',tr('Automatisch','Automatic')],['time',tr('Op tijd','By time')]].forEach(([key,label],i)=>
-      btn(label,left+i*(size+12),y+32,size,()=>change('theme_mode',key),key===data.theme_mode?'accent':'card'));
-    if(data.theme_mode==='time'){
-      const time=(key,label,x)=>{
-        const top=382+4*gap;
-        text(label,x,top,col,'body','muted');
-        const adjust=delta=>{
-          const [hour,minute]=data[key].split(':').map(Number);
-          const t=(hour*60+minute+delta+1440)%1440;
-          change(key,[Math.floor(t/60),t%60].map(n=>String(n).padStart(2,'0')).join(':'));
-        };
-        const bw=Math.min(70,Math.floor((col-138)/4));
-        const side=2*bw+8;
-        [-60,-5,5,60].forEach((delta,i)=>{
-          const label=(delta<0?'−':'+')+(Math.abs(delta)===60?tr('1 u','1 h'):'5 m');
-          const start=i<2?x:x+col-side;
-          btn(label,start+(i%2)*(bw+8),top+30,bw,()=>adjust(delta));
-        });
-        el.text(data[key],{x:x+side,y:top+36,w:col-2*side,font:'mid',textAlign:'center'});
-      };
-      time('theme_day_from',tr('Dag vanaf','Day starts'),left);
-      time('theme_night_from',tr('Nacht vanaf','Night starts'),right);
+  });
+  button(tr('Voorbeeld','Preview'),center-110,row(2),220,()=>{
+    if (pending || previewTimer) return;
+    const {tap,volume}=data, id=session;
+    if (tap==='off'||!volume) {
+      message=tr('Tikgeluid of volume staat uit','Tap sound or volume is off');
+      refresh();
+      return;
     }
+    // Let the ordinary tap finish before playing the selected sample.
+    previewTimer=setTimeout(()=>{
+      previewTimer=null;
+      if (section!=='screen'||device()?.session!==id||pending||
+          data.tap!==tap||data.volume!==volume) return;
+      message=device('preview',tap,String(volume))?'':tr('Geen voorbeeld beschikbaar','Preview unavailable');
+      refresh();
+    },600);
+  });
+  const y=h-208;
+  el.box({x:8,y:y-12,w:w-16,h:136,bg:'card',radius:14});
+  text(tr('Thema','Theme'),left,y+10,92,'head');
+  const size=Math.floor((w-168)/4);
+  [['day',tr('Dag','Day')],['night',tr('Nacht','Night')],['auto',tr('Automatisch','Automatic')],['time',tr('Op tijd','By time')]].forEach(([key,label],i)=>
+    button(label,120+i*(size+8),y,size,()=>change('theme_mode',key),key===data.theme_mode?'accent':undefined));
+  if(data.theme_mode==='auto')
+    text(tr('Volgt de zon via Home Assistant','Follows the sun via Home Assistant'),left,y+70,w-24,'body','muted');
+  if(data.theme_mode==='time'){
+    const time=(key,label,x)=>{
+      const top=y+64, start=x+col-272;
+      el.text(label,{x,y:top+12,w:start-x-16,font:'body',color:'muted',textAlign:'right'});
+      const adjust=delta=>{
+        const [hour,minute]=data[key].split(':').map(Number);
+        const t=(hour*60+minute+delta+1440)%1440;
+        change(key,[Math.floor(t/60),t%60].map(n=>String(n).padStart(2,'0')).join(':'));
+      };
+      button('−',start,top,72,()=>adjust(-30));
+      centered(data[key],start+72,top+10,128,'head','text');
+      button('+',start+200,top,72,()=>adjust(30));
+    };
+    time('theme_day_from',tr('Dag vanaf','Day starts'),left);
+    time('theme_night_from',tr('Nacht vanaf','Night starts'),right);
   }
   text(message,20,h-50,w-270);
   btn(pending?tr('Bezig…','Saving…'):tr('Opslaan','Save'),w-228,h-64,220,()=>{
     if (pending) return;
-    const values=section==='sound'?[data.volume,data.tap]:
-      [data.brightness,data.night_brightness,data.dim_level,data.night_dim_level,data.theme_mode,
-       data.dim_after,data.theme_day_from,data.theme_night_from];
-    if(section==='screen' && data.theme_mode==='time' && data.theme_day_from===data.theme_night_from){
+    if(data.theme_mode==='time' && data.theme_day_from===data.theme_night_from){
       message=tr('Kies verschillende tijden voor dag en nacht','Choose different start times');
       refresh();return;
     }
-    pending=device(section,data.revision,...values.map(String));
-    message=pending?'':tr('Probeer het opnieuw','Try again');
+    const changed=group=>values(group).some((v,i)=>v!==data.original[group][i]);
+    const groups=['screen','sound'].filter(changed);
+    if(!groups.length) message=tr('Geen wijzigingen','No changes');
+    else if(write(groups[0])) {
+      pending={next:groups.length===2};
+      message='';
+    } else message=tr('Probeer het opnieuw','Try again');
     refresh();
   },'accent');
 });

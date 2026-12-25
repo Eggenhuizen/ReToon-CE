@@ -1,3 +1,4 @@
+/* ReToon CE, 2026-12-25. Add local CE Seasons previews. */
 /* Modified by ReToon CE, 2026-12-22. */
 /* The web interface in Dutch (the default) or English.
  * The page and app.js are written in English. Plain texts are translated as
@@ -12,6 +13,8 @@ try { LANG = localStorage.lang || 'nl'; } catch (e) { /* private window */ }
 document.documentElement.lang = LANG;
 
 const NL = {
+  'Preview': 'Voorbeeld',
+  'Sample Home screen. Your settings stay unchanged.': 'Voorbeeld van Start. Je instellingen blijven ongewijzigd.',
   'The active navigation icon and thermostat preset use the accent colour. Auto follows the theme.': 'Het actieve navigatie-icoon en de gekozen thermostaatstand volgen de accentkleur. Auto volgt het thema.',
   'Settings icons': 'Iconen instellingen', 'Active background': 'Achtergrond selectie',
   'Invalid theme setting': 'Ongeldige thema-instelling',
