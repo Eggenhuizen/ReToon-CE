@@ -1,4 +1,6 @@
+/* ReToon CE, 2026-12-25. Add local CE Seasons previews. */
 /* Modified by ReToon CE, 2026-12-22. */
+/* Modified by ReToon CE, 2026-12-25. Move the dimmed night theme option to Brightness. */
 /* Toon web interface: page editor, import from Home Assistant, settings. */
 'use strict';
 const $ = (s, el = document) => el.querySelector(s);
@@ -1510,7 +1512,8 @@ async function loadSettings() {
   loadExtraColors(s);
   const theme = $('#f-theme');
   for (const [key, fallback] of Object.entries(themeDefaults)) theme.elements[key].value = s[key] || fallback;
-  theme.dim_night.checked = s.dim_night === '1';
+  ui.dim_night.checked = s.dim_night === '1';
+  $('#theme-dimnight').hidden = theme.theme_mode.value === 'night';
   themeTimes();
   const hp = $('#f-home'); hp.home_auto.checked = s.home_auto !== '0'; hp.home_after.value = s.home_after || 10; hp.page_anim.checked = s.page_anim !== '0'; hp.nav_icons_only.checked = s.nav_icons_only === '1';
   for (const key of ['nav_mqtt', 'nav_ha', 'nav_clock'])
@@ -2501,8 +2504,8 @@ const saveUi = async ev => {
   const f = $('#f-ui'), h = $('#f-home'), o = $('#f-off');
   const theme = Object.fromEntries(Object.entries(themeDefaults).map(([key, fallback]) => [key,
     (ev.currentTarget.id === 'f-theme' ? $('#f-theme').elements[key].value : lastSettings[key]) || fallback]));
+  if (ev.currentTarget === f) theme.dim_night = f.dim_night.checked ? '1' : '0';
   if (ev.currentTarget === themeForm) {
-    theme.dim_night = themeForm.dim_night.checked ? '1' : '0';
     for (const {key,color,auto} of extraColors) theme[key] = auto.checked ? 'auto' : color.value;
   }
   try {
@@ -2517,6 +2520,7 @@ const saveUi = async ev => {
       /* the old setting for every thermostat card (now per card): kept */
       ...(lastSettings.thermostat_buttons === '0' ? { thermostat_buttons: 0 } : {}) }));
     Object.assign(lastSettings, theme);
+    $('#theme-dimnight').hidden = theme.theme_mode === 'night';
     say('Saved', 'ok');
     setTimeout(refreshScreen, 1500);
   } catch (e) { fail(e); }
@@ -2540,7 +2544,6 @@ const themeTimes = () => {
   }
   night.setCustomValidity(scheduled && day.value && day.value === night.value
     ? T('Choose different start times for day and night.') : '');
-  $('#theme-dimnight').hidden = mode === 'night';
 };
 $('#f-theme').theme_mode.addEventListener('change', themeTimes);
 // Numeric keyboards can enter 2030 without a colon. Always show 24-hour time.
@@ -2872,13 +2875,44 @@ function settingRow(s, v, inputs, other) {
   return el('label', { textContent: s.label || s.key }, inp);
 }
 
+// Use only packaged images, never a URL supplied by an app.
+const seasonKeys = new Set(['valentine', 'friday', 'easter', 'king', 'liberation', 'ascension',
+  'pentecost', 'halloween', 'martin', 'nicholas', 'christmas', 'newyear']);
+
+function seasonRow(row, s) {
+  const name = (s.label || s.key).split(' · ')[0];
+  const button = el('button', { type: 'button', textContent: T('Preview') });
+  button.setAttribute('aria-label', T('Preview') + ' · ' + name);
+  button.setAttribute('aria-haspopup', 'dialog');
+  button.onclick = () => {
+    const close = el('button', { type: 'button', textContent: T('Close'), autofocus: true });
+    const panels = ['day', 'night'].map(mode => {
+      const title = T(mode === 'day' ? 'Day' : 'Night');
+      const img = el('img', { width: 1024, height: 600, alt: name + ' · ' + title });
+      img.onerror = () => img.replaceWith(el('p', { role: 'status', textContent: T('Preview unavailable') }));
+      img.src = BASE + 'seasons/' + s.key + '-' + mode + '.png?v=1';
+      return el('figure', {}, el('figcaption', { textContent: title }), img);
+    });
+    const dialog = el('dialog', { className: 'season-preview' },
+      el('div', { className: 'row' }, el('h2', { textContent: name }), close),
+      el('p', { className: 'hint', textContent: T('Sample Home screen. Your settings stay unchanged.') }),
+      el('div', { className: 'season-pair' }, panels));
+    dialog.setAttribute('aria-label', T('Preview') + ' · ' + name);
+    close.onclick = () => dialog.close();
+    dialog.onclose = () => dialog.remove();
+    document.body.append(dialog);
+    dialog.showModal();
+  };
+  return el('div', { className: 'season-row' }, row, button);
+}
+
 /* an app's settings as form rows (level 14 in the manifest, older apps as
    before): a {"type": "section"} entry starts a folding group, "showIf":
    {"<key>": value or [values]} hides a setting or a section while another
    setting has none of those values. valueOf(s): a setting's value now;
    other(key): one that is not in this list (on a card: the app's own).
    Watch the returned box for changes: update() hides and shows again. */
-function settingsForm(list, valueOf, inputs, other = () => undefined) {
+function settingsForm(list, valueOf, inputs, other = () => undefined, appId = null) {
   const box = el('div', { className: 'app-settings' }), conds = [];
   const val = k => k in inputs ? inputs[k]() : other(k);
   let group = null;
@@ -2891,7 +2925,9 @@ function settingsForm(list, valueOf, inputs, other = () => undefined) {
       continue;
     }
     if (!s.key) continue;
-    const row = settingRow(s, valueOf(s), inputs, val);
+    let row = settingRow(s, valueOf(s), inputs, val);
+    if (appId === SEASONS_APP && s.type === 'bool' && seasonKeys.has(s.key))
+      row = seasonRow(row, s);
     (group || box).append(row);
     if (s.showIf) conds.push([row, s.showIf]);
   }
@@ -2970,7 +3006,7 @@ async function drawApps() {
   else box.replaceChildren(...apps.map(a => {
     const m = a.manifest, inputs = {};
     const rows = (m.settings || []).length ?
-      [settingsForm(m.settings, s => s.key in a.values ? a.values[s.key] : s.default, inputs)] : [];
+      [settingsForm(m.settings, s => s.key in a.values ? a.values[s.key] : s.default, inputs, undefined, a.dir)] : [];
     const name = m.name || a.dir;
     const manage = el('div', { className: 'row' });
     manages[a.dir] = { manage, name, version: m.version };
